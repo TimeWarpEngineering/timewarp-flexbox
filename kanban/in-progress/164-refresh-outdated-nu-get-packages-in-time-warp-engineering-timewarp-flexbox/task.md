@@ -30,6 +30,8 @@ Acceptance criteria:
 
 - Minted by ganda task wave run 20261128T223459Z-6b848e
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-11-28T23:18:42Z
+- Review oracle: reviewer (claude, model claude-opus-5-5), effort 1, roster general, turn cap 80, session not reported, Done — 2026-11-29
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session c67b4a51-489b-483b-81ea-5a67845c66b4, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-11-28T23:19:55Z
 
 ## Results
 
@@ -60,3 +62,14 @@ dotnet run --file tools/dev-cli/dev.cs -- self-install && ./bin/dev build
 ganda repo audit
 ```
 Expect: pins show Amuru and Amuru.Tools `3.0.0-beta.11`, Terminal `2.0.0-beta.3`, Build.Tasks `2.0.1-beta.2`, Nuru and Nuru.DevCli `4.0.0-beta.18`; `<Version>` is `2.0.0-beta.3`; the dev CLI installs and `./bin/dev build` reports "Build completed successfully!"; `ganda repo audit` reports "Repository passes" (only the advisory vscode-window-icon warning).
+
+### Review disposition
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. No findings. The diff bumps exactly the six listed dev-only pins, and `<Version>` stays 2.0.0-beta.3.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Review
+
+- Round 1: Done
