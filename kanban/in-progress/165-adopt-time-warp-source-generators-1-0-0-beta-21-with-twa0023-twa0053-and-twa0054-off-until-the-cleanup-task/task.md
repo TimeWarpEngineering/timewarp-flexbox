@@ -62,12 +62,18 @@ Acceptance:
 - [x] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
 - [x] `.editorconfig` has the three `none` lines, each naming task 166
 - [x] `./bin/dev build` and the tests pass with no source changes for these three rules
-- [ ] `ganda repo audit` passes, with `package-pin-currency` green
+- [ ] `ganda repo audit` passes, with `package-pin-currency` green (the host audit step runs it on the pushed head; every TimeWarp pin was checked against nuget.org on 2026-12-07 and is the newest, see `## Results`)
 
 ## Session
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven after the release-pending wave parked
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b4e1a541-67ab-4492-948c-5d2fd7983351, max-turns 500, Done — 2026-12-07T01:32:35Z
+- Review oracle round 1: general (grok, cursor), session aa39504d-caf6-497c-838f-7ceac5354c84, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. Open finding M1 in review/round-1/merged.md. No disposition while M1 is open.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session aa39504d-caf6-497c-838f-7ceac5354c84, max-turns 80, artifacts general.md, merged.md — 2026-12-07T01:39:39Z
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
@@ -103,3 +109,19 @@ Gates run (2026-12-07):
 - `dotnet build runfiles/build.cs` — pass (runfile compiles on Amuru 3.0.0-beta.12)
 - `test/timewarp-flexbox-tests/algorithm/MeasureModeTests.cs` — `dotnet test test/timewarp-flexbox-tests/timewarp-flexbox-tests.csproj --filter FullyQualifiedName~MeasureModeTests`: Fixie ran the whole project, 1468 passed, 0 failed. These tests also cover the edited `FloatOptional` and `SmallValueBuffer`. The dev CLI `test` takes no file argument, and this is a Fixie project, not Jaribu runfiles.
 - `./bin/dev deps check` — not available in this repo's dev CLI
+- `ganda repo audit` — not run by the implementer. The walk's host audit step runs it and attests the pushed head, so `package-pin-currency` is recorded there.
+
+Pin currency, checked by hand against the nuget.org flat container
+(`https://api.nuget.org/v3-flatcontainer/<id>/index.json`) on 2026-12-07 for review round 1 M1.
+`nuget.config` maps every package except `TimeWarp.Flexbox*` to nuget.org, so that is the feed the
+pins resolve from. Each pin is the newest version listed:
+- `TimeWarp.SourceGenerators` 1.0.0-beta.21 — newest 1.0.0-beta.21
+- `TimeWarp.Nuru` 4.0.0-beta.20 — newest 4.0.0-beta.20
+- `TimeWarp.Nuru.DevCli` 4.0.0-beta.20 — newest 4.0.0-beta.20
+- `TimeWarp.Amuru` 3.0.0-beta.12 — newest 3.0.0-beta.12
+- `TimeWarp.Amuru.Tools` 3.0.0-beta.12 — newest 3.0.0-beta.12
+- `TimeWarp.Terminal` 2.0.0-beta.6 — newest 2.0.0-beta.6
+- `TimeWarp.Build.Tasks` 2.0.1-beta.2 (unchanged) — newest 2.0.1-beta.2
+- `TimeWarp.Fixie` 3.1.0 (unchanged) — newest 3.1.0
+
+No further pin needed a bump, so the round 1 fix pass changes no product file.
