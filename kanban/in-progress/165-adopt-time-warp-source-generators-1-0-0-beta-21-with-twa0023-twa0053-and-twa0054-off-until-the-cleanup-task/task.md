@@ -42,17 +42,90 @@ dotnet_diagnostic.TWA0054.severity = none # task 166 removes: dated text in regi
 The `.editorconfig` change is the approved exception for this task. It is not an audit
 downgrade to argue about.
 
+## Goal (implementer restatement)
+
+Move this repo off the stale `TimeWarp.SourceGenerators` 1.0.0-beta.17 pin to 1.0.0-beta.21
+(the newest on nuget.org) so `package-pin-currency` passes. beta.21 turns TWA0023, TWA0053 and
+TWA0054 on, so the `[*.cs]` section of `.editorconfig` gets the exact three-line `none` block
+from the description, each line naming task 166. No source is changed to satisfy those rules.
+Other stale pins the audit would name (Nuru, Nuru.DevCli, Amuru, Amuru.Tools, Terminal) are
+bumped too when they build clean.
+
+Acceptance:
+- `Directory.Packages.props` pins `TimeWarp.SourceGenerators` at 1.0.0-beta.21 or later.
+- `.editorconfig` carries the three TWA0023/TWA0053/TWA0054 `none` lines naming task 166, one
+  line per rule.
+- `./bin/dev build` passes and the covering tests pass with no source edits for those rules.
+
 ## Checklist
 
-- [ ] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
-- [ ] `.editorconfig` has the three `none` lines, each naming task 166
-- [ ] `./bin/dev build` and the tests pass with no source changes for these three rules
-- [ ] `ganda repo audit` passes, with `package-pin-currency` green
+- [x] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
+- [x] `.editorconfig` has the three `none` lines, each naming task 166
+- [x] `./bin/dev build` and the tests pass with no source changes for these three rules
+- [ ] `ganda repo audit` passes, with `package-pin-currency` green (the host audit step runs it on the pushed head; every TimeWarp pin was checked against nuget.org on 2026-12-07 and is the newest, see `## Results`)
 
 ## Session
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven after the release-pending wave parked
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session b4e1a541-67ab-4492-948c-5d2fd7983351, max-turns 500, Done — 2026-12-07T01:32:35Z
+- Review oracle round 1: general (grok, cursor), session aa39504d-caf6-497c-838f-7ceac5354c84, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. Open finding M1 in review/round-1/merged.md. No disposition while M1 is open.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session aa39504d-caf6-497c-838f-7ceac5354c84, max-turns 80, artifacts general.md, merged.md — 2026-12-07T01:39:39Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 93317255-f823-4877-930b-25e0dac86113, max-turns 500, Done — 2026-12-07T01:40:40Z
+- Review oracle round 2: general (grok, cursor), session 3423d9b7-434c-433b-b963-9579a5df1fe7, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. M1 confirmed fixed. Disposition clean in review/disposition.md.
 
+## Review
+
+- Round 1: Blocked — open M1
+- Round 2: Done
 ## Notes
 
 Other stale pins the audit names can be bumped in the same change when they build clean.
+
+## Results
+
+Pins `TimeWarp.SourceGenerators` at 1.0.0-beta.21, the newest on nuget.org, up from
+1.0.0-beta.17. In the `[*.cs]` section of `.editorconfig`, TWA0023, TWA0053 and TWA0054 are set
+to `none`, and each line names task 166, which removes them. No `.editorconfig` line set those
+rules before. The other stale pins also move to the newest version on nuget.org and build
+clean: TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.18 → 4.0.0-beta.20, TimeWarp.Amuru and
+TimeWarp.Amuru.Tools 3.0.0-beta.11 → 3.0.0-beta.12, and TimeWarp.Terminal 2.0.0-beta.3 →
+2.0.0-beta.6. beta.21 also reports TW0007 (file-level `using` directives) in six files. That
+rule is not one of the three, so it is fixed in source:
+- `System.Collections` and `System.Globalization` move into the library's `global-usings.cs`.
+- The benchmarks project gets a `global-usings.cs` for the two BenchmarkDotNet namespaces.
+- `using TimeWarp.Flexbox;` is dropped from the AOT smoke test. The code sits in a child
+  namespace, so it already sees those types.
+- `using System.Collections.Generic;` is dropped from `MeasureModeTests.cs`. ImplicitUsings
+  already supplies it.
+No source changes for TWA0023/TWA0053/TWA0054. Task 166 does that.
+
+### How to validate
+
+Smoke: `./bin/dev build`, then `./bin/dev test`.
+Expect: the build succeeds with no TWA0023/TWA0053/TWA0054 or TW0007 errors. All 1468 tests in
+`timewarp-flexbox-tests` pass. `ganda repo audit` reports `package-pin-currency` green.
+
+Gates run (2026-12-07):
+- `./bin/dev build` — pass (first run failed on TW0007 in 6 files; fixed, rerun green)
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` — pass (dev CLI compiles on Nuru 4.0.0-beta.20)
+- `dotnet build runfiles/build.cs` — pass (runfile compiles on Amuru 3.0.0-beta.12)
+- `test/timewarp-flexbox-tests/algorithm/MeasureModeTests.cs` — `dotnet test test/timewarp-flexbox-tests/timewarp-flexbox-tests.csproj --filter FullyQualifiedName~MeasureModeTests`: Fixie ran the whole project, 1468 passed, 0 failed. These tests also cover the edited `FloatOptional` and `SmallValueBuffer`. The dev CLI `test` takes no file argument, and this is a Fixie project, not Jaribu runfiles.
+- `./bin/dev deps check` — not available in this repo's dev CLI
+- `ganda repo audit` — not run by the implementer. The walk's host audit step runs it and attests the pushed head, so `package-pin-currency` is recorded there.
+
+Pin currency, checked by hand against the nuget.org flat container
+(`https://api.nuget.org/v3-flatcontainer/<id>/index.json`) on 2026-12-07 for review round 1 M1.
+`nuget.config` maps every package except `TimeWarp.Flexbox*` to nuget.org, so that is the feed the
+pins resolve from. Each pin is the newest version listed:
+- `TimeWarp.SourceGenerators` 1.0.0-beta.21 — newest 1.0.0-beta.21
+- `TimeWarp.Nuru` 4.0.0-beta.20 — newest 4.0.0-beta.20
+- `TimeWarp.Nuru.DevCli` 4.0.0-beta.20 — newest 4.0.0-beta.20
+- `TimeWarp.Amuru` 3.0.0-beta.12 — newest 3.0.0-beta.12
+- `TimeWarp.Amuru.Tools` 3.0.0-beta.12 — newest 3.0.0-beta.12
+- `TimeWarp.Terminal` 2.0.0-beta.6 — newest 2.0.0-beta.6
+- `TimeWarp.Build.Tasks` 2.0.1-beta.2 (unchanged) — newest 2.0.1-beta.2
+- `TimeWarp.Fixie` 3.1.0 (unchanged) — newest 3.1.0
+
+No further pin needed a bump, so the round 1 fix pass changes no product file.
+
+Review: two rounds, roster general, effort 1. Round 1 raised M1 (bug, open): the pin-currency claim did not cover the unchanged TimeWarp pins. The fix pass recorded the nuget.org hand check above and changed no product file. Round 2 confirmed M1 fixed: those eight versions match `Directory.Packages.props`. Counts: bug 1 fixed, 0 open, 0 wontfix. Disposition: clean (`review/disposition.md`). No wontfix and no escalation. The implementer restatement matches the original task. Paths: `review/review-framework.md`, `review/round-2/merged.md`, `review/disposition.md`. This review did not run `./bin/dev build`, `./bin/dev test`, or `ganda repo audit`.
