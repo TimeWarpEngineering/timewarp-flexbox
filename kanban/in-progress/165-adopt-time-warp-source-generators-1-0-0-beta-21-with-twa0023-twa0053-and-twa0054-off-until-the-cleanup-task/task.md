@@ -42,11 +42,26 @@ dotnet_diagnostic.TWA0054.severity = none # task 166 removes: dated text in regi
 The `.editorconfig` change is the approved exception for this task. It is not an audit
 downgrade to argue about.
 
+## Goal (implementer restatement)
+
+Move this repo off the stale `TimeWarp.SourceGenerators` 1.0.0-beta.17 pin to 1.0.0-beta.21
+(the newest on nuget.org) so `package-pin-currency` passes. beta.21 turns TWA0023, TWA0053 and
+TWA0054 on, so the `[*.cs]` section of `.editorconfig` gets the exact three-line `none` block
+from the description, each line naming task 166. No source is changed to satisfy those rules.
+Other stale pins the audit would name (Nuru, Nuru.DevCli, Amuru, Amuru.Tools, Terminal) are
+bumped too when they build clean.
+
+Acceptance:
+- `Directory.Packages.props` pins `TimeWarp.SourceGenerators` at 1.0.0-beta.21 or later.
+- `.editorconfig` carries the three TWA0023/TWA0053/TWA0054 `none` lines naming task 166, one
+  line per rule.
+- `./bin/dev build` passes and the covering tests pass with no source edits for those rules.
+
 ## Checklist
 
-- [ ] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
-- [ ] `.editorconfig` has the three `none` lines, each naming task 166
-- [ ] `./bin/dev build` and the tests pass with no source changes for these three rules
+- [x] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
+- [x] `.editorconfig` has the three `none` lines, each naming task 166
+- [x] `./bin/dev build` and the tests pass with no source changes for these three rules
 - [ ] `ganda repo audit` passes, with `package-pin-currency` green
 
 ## Session
@@ -56,3 +71,34 @@ downgrade to argue about.
 ## Notes
 
 Other stale pins the audit names can be bumped in the same change when they build clean.
+
+## Results
+
+Pins `TimeWarp.SourceGenerators` at 1.0.0-beta.21, the newest on nuget.org, up from
+1.0.0-beta.17. In the `[*.cs]` section of `.editorconfig`, TWA0023, TWA0053 and TWA0054 are set
+to `none`, and each line names task 166, which removes them. No `.editorconfig` line set those
+rules before. The other stale pins also move to the newest version on nuget.org and build
+clean: TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.18 → 4.0.0-beta.20, TimeWarp.Amuru and
+TimeWarp.Amuru.Tools 3.0.0-beta.11 → 3.0.0-beta.12, and TimeWarp.Terminal 2.0.0-beta.3 →
+2.0.0-beta.6. beta.21 also reports TW0007 (file-level `using` directives) in six files. That
+rule is not one of the three, so it is fixed in source:
+- `System.Collections` and `System.Globalization` move into the library's `global-usings.cs`.
+- The benchmarks project gets a `global-usings.cs` for the two BenchmarkDotNet namespaces.
+- `using TimeWarp.Flexbox;` is dropped from the AOT smoke test. The code sits in a child
+  namespace, so it already sees those types.
+- `using System.Collections.Generic;` is dropped from `MeasureModeTests.cs`. ImplicitUsings
+  already supplies it.
+No source changes for TWA0023/TWA0053/TWA0054. Task 166 does that.
+
+### How to validate
+
+Smoke: `./bin/dev build`, then `./bin/dev test`.
+Expect: the build succeeds with no TWA0023/TWA0053/TWA0054 or TW0007 errors. All 1468 tests in
+`timewarp-flexbox-tests` pass. `ganda repo audit` reports `package-pin-currency` green.
+
+Gates run (2026-12-07):
+- `./bin/dev build` — pass (first run failed on TW0007 in 6 files; fixed, rerun green)
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` — pass (dev CLI compiles on Nuru 4.0.0-beta.20)
+- `dotnet build runfiles/build.cs` — pass (runfile compiles on Amuru 3.0.0-beta.12)
+- `test/timewarp-flexbox-tests/algorithm/MeasureModeTests.cs` — `dotnet test test/timewarp-flexbox-tests/timewarp-flexbox-tests.csproj --filter FullyQualifiedName~MeasureModeTests`: Fixie ran the whole project, 1468 passed, 0 failed. These tests also cover the edited `FloatOptional` and `SmallValueBuffer`. The dev CLI `test` takes no file argument, and this is a Fixie project, not Jaribu runfiles.
+- `./bin/dev deps check` — not available in this repo's dev CLI
