@@ -57,6 +57,12 @@ Acceptance:
   line per rule.
 - `./bin/dev build` passes and the covering tests pass with no source edits for those rules.
 
+CI fix for run 47731299420: `TimeWarp.Terminal` 2.0.0-beta.6 depends on public
+`TimeWarp.Flexbox` 2.0.0-beta.3. `nuget.config` mapped that id only to GitHub Packages, and
+the exact pattern outranked nuget.org, so `dotnet run tools/dev-cli/dev.cs` on a pull request
+asked the private feed with no credentials and failed NU1301 401. Flexbox restores from
+nuget.org only.
+
 ## Checklist
 
 - [x] `TimeWarp.SourceGenerators` is pinned at 1.0.0-beta.21 or later
@@ -72,6 +78,7 @@ Acceptance:
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session aa39504d-caf6-497c-838f-7ceac5354c84, max-turns 80, artifacts general.md, merged.md — 2026-12-07T01:39:39Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 93317255-f823-4877-930b-25e0dac86113, max-turns 500, Done — 2026-12-07T01:40:40Z
 - Review oracle round 2: general (grok, cursor), session 3423d9b7-434c-433b-b963-9579a5df1fe7, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. M1 confirmed fixed. Disposition clean in review/disposition.md.
+- CI fix: run 47731299420 attempt 1, head e95d318. `dotnet run tools/dev-cli/dev.cs` failed NU1301 401 restoring `TimeWarp.Flexbox` from GitHub Packages. `TimeWarp.Terminal` 2.0.0-beta.6 depends on public 2.0.0-beta.3; the exact `github-timewarp` pattern outranked nuget.org.
 
 ## Review
 
@@ -84,13 +91,18 @@ Other stale pins the audit names can be bumped in the same change when they buil
 ## Results
 
 Pins `TimeWarp.SourceGenerators` at 1.0.0-beta.21, the newest on nuget.org, up from
-1.0.0-beta.17. In the `[*.cs]` section of `.editorconfig`, TWA0023, TWA0053 and TWA0054 are set
-to `none`, and each line names task 166, which removes them. No `.editorconfig` line set those
-rules before. The other stale pins also move to the newest version on nuget.org and build
-clean: TimeWarp.Nuru and TimeWarp.Nuru.DevCli 4.0.0-beta.18 → 4.0.0-beta.20, TimeWarp.Amuru and
-TimeWarp.Amuru.Tools 3.0.0-beta.11 → 3.0.0-beta.12, and TimeWarp.Terminal 2.0.0-beta.3 →
-2.0.0-beta.6. beta.21 also reports TW0007 (file-level `using` directives) in six files. That
-rule is not one of the three, so it is fixed in source:
+1.0.0-beta.17, and restores `TimeWarp.Flexbox` from nuget.org. `TimeWarp.Terminal` 2.0.0-beta.6
+depends on public `TimeWarp.Flexbox` 2.0.0-beta.3. The exact `github-timewarp` pattern for that
+id outranked nuget.org, so a pull-request `dotnet run tools/dev-cli/dev.cs` asked GitHub
+Packages with no credentials and failed NU1301 401 (run 47731299420). `nuget.config` now maps
+every package, including `TimeWarp.Flexbox`, to nuget.org. In the `[*.cs]` section of
+`.editorconfig`, TWA0023, TWA0053 and TWA0054 are set to `none`, and each line names task 166,
+which removes them. No `.editorconfig` line set those rules before. The other stale pins also
+move to the newest version on nuget.org and build clean: TimeWarp.Nuru and TimeWarp.Nuru.DevCli
+4.0.0-beta.18 → 4.0.0-beta.20, TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.11 →
+3.0.0-beta.12, and TimeWarp.Terminal 2.0.0-beta.3 → 2.0.0-beta.6. beta.21 also reports TW0007
+(file-level `using` directives) in six files. That rule is not one of the three, so it is fixed
+in source:
 - `System.Collections` and `System.Globalization` move into the library's `global-usings.cs`.
 - The benchmarks project gets a `global-usings.cs` for the two BenchmarkDotNet namespaces.
 - `using TimeWarp.Flexbox;` is dropped from the AOT smoke test. The code sits in a child
@@ -118,11 +130,12 @@ Gates run (2026-12-07):
 - `./bin/dev deps check` — not available in this repo's dev CLI
 - `.timewarp/suppression-baseline.json` — host audit fix pass (2026-12-07): added the three approved entries; no code change, so no build or test rerun
 - `ganda repo audit` — not run by the implementer. The walk's host audit step runs it and attests the pushed head, so `package-pin-currency` is recorded there.
+- CI fix (2026-12-07, run 47731299420): `env -u NuGetPackageSourceCredentials_github-timewarp -u NUGET_AUTH_TOKEN -u GH_TOKEN dotnet build tools/dev-cli/dev.cs` — pass. Restore of `dev.cs.csproj` completed with only `https://api.nuget.org/v3/index.json` in `project.assets.json`, and `TimeWarp.Flexbox` 2.0.0-beta.3 resolved. No test file covers `nuget.config`; this is the restore CI failed.
+- `./bin/dev build` — pass (0 warnings, 0 errors) after the nuget.config change.
 
 Pin currency, checked by hand against the nuget.org flat container
 (`https://api.nuget.org/v3-flatcontainer/<id>/index.json`) on 2026-12-07 for review round 1 M1.
-`nuget.config` maps every package except `TimeWarp.Flexbox*` to nuget.org, so that is the feed the
-pins resolve from. Each pin is the newest version listed:
+`nuget.config` maps every package, including `TimeWarp.Flexbox`, to nuget.org. Each pin is the newest version listed:
 - `TimeWarp.SourceGenerators` 1.0.0-beta.21 — newest 1.0.0-beta.21
 - `TimeWarp.Nuru` 4.0.0-beta.20 — newest 4.0.0-beta.20
 - `TimeWarp.Nuru.DevCli` 4.0.0-beta.20 — newest 4.0.0-beta.20
