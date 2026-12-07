@@ -71,11 +71,12 @@ Acceptance:
 - Review oracle round 1: general (grok, cursor), session aa39504d-caf6-497c-838f-7ceac5354c84, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. Open finding M1 in review/round-1/merged.md. No disposition while M1 is open.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7), session aa39504d-caf6-497c-838f-7ceac5354c84, max-turns 80, artifacts general.md, merged.md — 2026-12-07T01:39:39Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 93317255-f823-4877-930b-25e0dac86113, max-turns 500, Done — 2026-12-07T01:40:40Z
+- Review oracle round 2: general (grok, cursor), session 3423d9b7-434c-433b-b963-9579a5df1fe7, effort 1, turn cap 80 (cursor uncapped), 2026-12-07. M1 confirmed fixed. Disposition clean in review/disposition.md.
 
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Other stale pins the audit names can be bumped in the same change when they build clean.
@@ -126,3 +127,5 @@ pins resolve from. Each pin is the newest version listed:
 - `TimeWarp.Fixie` 3.1.0 (unchanged) — newest 3.1.0
 
 No further pin needed a bump, so the round 1 fix pass changes no product file.
+
+Review: two rounds, roster general, effort 1. Round 1 raised M1 (bug, open): the pin-currency claim did not cover the unchanged TimeWarp pins. The fix pass recorded the nuget.org hand check above and changed no product file. Round 2 confirmed M1 fixed: those eight versions match `Directory.Packages.props`. Counts: bug 1 fixed, 0 open, 0 wontfix. Disposition: clean (`review/disposition.md`). No wontfix and no escalation. The implementer restatement matches the original task. Paths: `review/review-framework.md`, `review/round-2/merged.md`, `review/disposition.md`. This review did not run `./bin/dev build`, `./bin/dev test`, or `ganda repo audit`.

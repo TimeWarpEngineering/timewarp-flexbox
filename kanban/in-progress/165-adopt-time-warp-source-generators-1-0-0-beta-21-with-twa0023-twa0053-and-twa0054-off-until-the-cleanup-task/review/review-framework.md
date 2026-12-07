@@ -6,11 +6,15 @@
 **Plan / brief:** Bump `TimeWarp.SourceGenerators` to 1.0.0-beta.21 (or newer if nuget.org has it), put the three TWA0023 / TWA0053 / TWA0054 `severity = none` lines that name task 166 in `.editorconfig`, leave those findings for task 166, and bump other stale pins when they build clean.
 **Effort:** 1 (general only)
 **Reviewer roster:** general
-**Session IDs:** review oracle grok session `aa39504d-caf6-497c-838f-7ceac5354c84` (2026-12-07). Implementer session `b4e1a541-67ab-4492-948c-5d2fd7983351` is recorded on the task.
+**Session IDs:** review oracle round 1 grok session `aa39504d-caf6-497c-838f-7ceac5354c84` (2026-12-07). Review oracle round 2 grok session `3423d9b7-434c-433b-b963-9579a5df1fe7` (2026-12-07). Implementer session `b4e1a541-67ab-4492-948c-5d2fd7983351` and fix-pass session `93317255-f823-4877-930b-25e0dac86113` are recorded on the task.
+
+## Round 2 scope
+
+Re-review the delta since round 1, not the whole branch. That delta is `156cd36` (pin-currency record for M1) and `c6acb84` (session land). Neither commit changes a product file. The round 1 diff scope above stays as the record of what round 1 reviewed. The budget line (98 lines, effort 1) is the host by-diff figure for this node.
 
 ## Budget (by-diff)
 
-- Lines changed: 196
+- Lines changed: 98
 - Effort: 1
 - TCB hits: none
 - Roster axes: general
