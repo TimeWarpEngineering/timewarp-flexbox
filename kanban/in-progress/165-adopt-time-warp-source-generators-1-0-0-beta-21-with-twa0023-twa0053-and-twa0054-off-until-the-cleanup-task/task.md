@@ -98,6 +98,11 @@ rule is not one of the three, so it is fixed in source:
 - `using System.Collections.Generic;` is dropped from `MeasureModeTests.cs`. ImplicitUsings
   already supplies it.
 No source changes for TWA0023/TWA0053/TWA0054. Task 166 does that.
+The host audit's `analyzer-suppressions` check then failed on those three `.editorconfig` lines,
+because they were not in `.timewarp/suppression-baseline.json`. They are the approved exception
+for this task, so the three entries (`TWA0023`, `TWA0053`, `TWA0054`, 1 each under `.editorconfig`)
+are added to the baseline by hand, the same way timewarp-nuru task 609 did. Task 166 removes them
+from the baseline with the `.editorconfig` lines.
 
 ### How to validate
 
@@ -111,6 +116,7 @@ Gates run (2026-12-07):
 - `dotnet build runfiles/build.cs` — pass (runfile compiles on Amuru 3.0.0-beta.12)
 - `test/timewarp-flexbox-tests/algorithm/MeasureModeTests.cs` — `dotnet test test/timewarp-flexbox-tests/timewarp-flexbox-tests.csproj --filter FullyQualifiedName~MeasureModeTests`: Fixie ran the whole project, 1468 passed, 0 failed. These tests also cover the edited `FloatOptional` and `SmallValueBuffer`. The dev CLI `test` takes no file argument, and this is a Fixie project, not Jaribu runfiles.
 - `./bin/dev deps check` — not available in this repo's dev CLI
+- `.timewarp/suppression-baseline.json` — host audit fix pass (2026-12-07): added the three approved entries; no code change, so no build or test rerun
 - `ganda repo audit` — not run by the implementer. The walk's host audit step runs it and attests the pushed head, so `package-pin-currency` is recorded there.
 
 Pin currency, checked by hand against the nuget.org flat container
