@@ -27,6 +27,7 @@ The same cleanup in timewarp-nuru is task 610.
 ## Checklist
 
 - [ ] The three `dotnet_diagnostic.TWA00xx.severity = none` lines that name this task are gone from `.editorconfig`
+- [ ] The `TWA0023`, `TWA0053` and `TWA0054` entries under `.editorconfig` in `.timewarp/suppression-baseline.json` are gone (task 165 added them by hand)
 - [ ] The build is clean under TWA0023, TWA0053 and TWA0054 at their default severity
 - [ ] The CS1591 choice for shipped projects is made and recorded in `## Results`
 - [ ] No public API name changes in a shipped package, or each one is listed in `## Results`

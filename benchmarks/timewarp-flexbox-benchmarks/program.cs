@@ -4,8 +4,6 @@
 
 namespace TimeWarp.Flexbox.Benchmarks;
 
-using BenchmarkDotNet.Running;
-
 /// <summary>
 /// Benchmark entry point.
 /// </summary>

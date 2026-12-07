@@ -8,8 +8,6 @@
 
 namespace TimeWarp.Flexbox;
 
-using System.Collections;
-
 /// <summary>
 /// Container for storing 32 or 64 bit integer values, whose index may never change.
 /// Values are first stored in a fixed buffer of <typeparamref name="TBufferSize"/> 32-bit chunks,

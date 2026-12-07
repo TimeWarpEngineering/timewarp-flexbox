@@ -4,8 +4,6 @@
 
 namespace TimeWarp.Flexbox.Benchmarks;
 
-using BenchmarkDotNet.Attributes;
-
 /// <summary>
 /// Benchmarks for FlexBox layout algorithm performance.
 /// </summary>

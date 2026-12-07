@@ -8,8 +8,6 @@
 
 namespace TimeWarp.Flexbox;
 
-using System.Globalization;
-
 /// <summary>
 /// A wrapper around float that uses NaN to represent undefined values.
 /// This is the core numeric type used throughout Yoga for optional dimension values.

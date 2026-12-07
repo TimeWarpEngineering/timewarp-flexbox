@@ -6,7 +6,6 @@
 
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
-using System.Collections.Generic;
 using FlexNode = TimeWarp.Flexbox.Node;
 
 /// <summary>
