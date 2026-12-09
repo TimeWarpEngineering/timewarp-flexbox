@@ -12,12 +12,44 @@ Change nothing else in product code.
 Make no hand commits on the branch after the bump commit. An unattested branch tip fails the
 release job's attestation gate.
 
+## Goal (implementer restatement)
+
+2.0.0-beta.3 is already published, so `dev check-version` refuses a release from master. Raise the
+package version so the next `dev release` can publish.
+
+Acceptance criteria:
+
+- `source/Directory.Build.props` sets `<Version>2.0.0-beta.4</Version>`; no other product file changes.
+- `./bin/dev build` succeeds.
+- `./bin/dev check-version` reports the source version is new.
+- The host audit (`ganda repo audit`) passes on the pushed head; this pass does not run it.
+
 ## Checklist
 
-- [ ] `<Version>` in `source/Directory.Build.props` is `2.0.0-beta.4`
-- [ ] `dev check-version` passes
+- [x] `<Version>` in `source/Directory.Build.props` is `2.0.0-beta.4`
+- [x] `dev check-version` passes
 - [ ] `ganda repo audit` passes
 
 ## Session
 
 - Created: 66f00046-912a-409c-82d5-a0d99e037a1e (2026-12-09)
+
+## Results
+
+Bumps TimeWarp.Flexbox from 2.0.0-beta.3 to 2.0.0-beta.4 in `source/Directory.Build.props`, so
+`dev check-version` accepts a release (2.0.0-beta.3 is already on NuGet). No other product file
+changes. After this merges and master CI is green, cut the release from master with `dev release`.
+
+Gates:
+
+- `./bin/dev build`: succeeded, 0 warnings, 0 errors.
+- Tests: no test file covers the package version, so no test file was run; CI runs the full suite.
+- `./bin/dev check-version`: passed ("Version in source: 2.0.0-beta.4, Latest NuGet version: 2.0.0-beta.3 ... safe to release").
+- `./bin/dev deps check`: not run; no package reference changed.
+
+### How to validate
+
+- Smoke: `./bin/dev check-version`
+  - Expect: "Version in source: 2.0.0-beta.4" and "Version in source is new — safe to release."
+- Smoke: `grep '<Version>' source/Directory.Build.props`
+  - Expect: `<Version>2.0.0-beta.4</Version>`
