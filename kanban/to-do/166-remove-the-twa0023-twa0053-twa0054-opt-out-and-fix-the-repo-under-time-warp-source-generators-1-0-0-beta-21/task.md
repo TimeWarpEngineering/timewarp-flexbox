@@ -20,6 +20,24 @@ it went in `## Results`.
 
 The same cleanup in timewarp-nuru is task 610.
 
+## Package updates
+
+Steven asked on 2026-12-09 to roll the outdated packages into this task. Take every package
+`ganda nuget outdated` reports. On 2026-12-09 that was:
+
+| Package | From | To |
+|---------|------|----|
+| TimeWarp.SourceGenerators | 1.0.0-beta.21 | 1.0.0-beta.22 |
+| TimeWarp.Nuru | 4.0.0-beta.20 | 4.0.0-beta.21 |
+| TimeWarp.Nuru.DevCli | 4.0.0-beta.20 | 4.0.0-beta.21 |
+| TimeWarp.Terminal | 2.0.0-beta.6 | 2.0.0-beta.7 |
+| TimeWarp.Build.Tasks | 2.0.1-beta.2 | 2.0.1-beta.3 |
+| Microsoft.CodeAnalysis.NetAnalyzers | 11.0.100 | 11.0.101 |
+| Microsoft.NET.Test.Sdk | 18.12.0 | 18.13.0 |
+
+All seven are dev-only. Update first, then do the TWA cleanup, so the repo is fixed under
+`TimeWarp.SourceGenerators` 1.0.0-beta.22 and not beta.21. Fix what the newer analyzers report.
+
 ## Depends on
 
 - 165
@@ -31,8 +49,11 @@ The same cleanup in timewarp-nuru is task 610.
 - [ ] The build is clean under TWA0023, TWA0053 and TWA0054 at their default severity
 - [ ] The CS1591 choice for shipped projects is made and recorded in `## Results`
 - [ ] No public API name changes in a shipped package, or each one is listed in `## Results`
+- [ ] `ganda nuget outdated` reports no outdated package
+- [ ] Build and tests pass on the updated packages
 - [ ] `ganda repo audit` passes
 
 ## Session
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven
+- Spec: 66f00046-912a-409c-82d5-a0d99e037a1e (2026-12-09), package updates added at Steven's request
