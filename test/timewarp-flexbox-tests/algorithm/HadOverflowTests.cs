@@ -9,12 +9,8 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for the HadOverflow layout flag, ported from YGHadOverflowTest.cpp.
-/// </summary>
 public class HadOverflowTests
 {
-  // Equivalent of the YogaTest_HadOverflowTests fixture setup.
   private static (FlexConfig Config, FlexNode Root) CreateFixture()
   {
     FlexConfig config = new();

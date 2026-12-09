@@ -6,14 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports tests/FloatOptionalTest.cpp. The CS1718 and CA2242 pragmas stay because the tests deliberately compare a value to itself and test NaN through the custom type.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Numeric;
 
-/// <summary>
-/// Tests for FloatOptional.
-/// Ported from C++ tests/FloatOptionalTest.cpp
-/// </summary>
-#pragma warning disable CS1718 // Comparison made to same variable - intentional for testing operator overloads
-#pragma warning disable CA2242 // Test for NaN correctly - testing our custom NaN handling
+#pragma warning disable CS1718
+#pragma warning disable CA2242
 public class FloatOptionalTests
 {
   private static readonly FloatOptional EmptyFloatOptional = FloatOptional.Undefined;
@@ -22,7 +22,6 @@ public class FloatOptionalTests
   private static readonly FloatOptional PositiveFloatOptional = new(1234.5f);
   private static readonly FloatOptional NegativeFloatOptional = new(-9876.5f);
 
-  // Value tests
   public void ValueEmptyIsUndefined()
   {
     Comparison.IsUndefined(EmptyFloatOptional.Unwrap()).ShouldBeTrue();
@@ -61,7 +60,6 @@ public class FloatOptionalTests
     NegativeFloatOptional.IsUndefined.ShouldBeFalse();
   }
 
-  // Equality tests
   public void EqualityEmptyEqualsEmpty()
   {
     (EmptyFloatOptional == EmptyFloatOptional).ShouldBeTrue();
@@ -122,7 +120,6 @@ public class FloatOptionalTests
     (PositiveFloatOptional == PositiveFloatOptional.Unwrap()).ShouldBeTrue();
   }
 
-  // Inequality tests
   public void InequalityEmptyNotNotEqualsEmpty()
   {
     (EmptyFloatOptional != EmptyFloatOptional).ShouldBeFalse();
@@ -138,7 +135,6 @@ public class FloatOptionalTests
     (EmptyFloatOptional != ZeroFloatOptional).ShouldBeTrue();
   }
 
-  // Greater than with undefined
   public void GreaterThanEmptyNotGreaterThanEmpty()
   {
     (EmptyFloatOptional > EmptyFloatOptional).ShouldBeFalse();
@@ -154,7 +150,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional > EmptyFloatOptional).ShouldBeFalse();
   }
 
-  // Greater than
   public void GreaterThanZeroGreaterThanNegative()
   {
     (ZeroFloatOptional > NegativeFloatOptional).ShouldBeTrue();
@@ -180,7 +175,6 @@ public class FloatOptionalTests
     (NegativeFloatOptional > new FloatOptional(float.NegativeInfinity)).ShouldBeTrue();
   }
 
-  // Less than with undefined
   public void LessThanEmptyNotLessThanEmpty()
   {
     (EmptyFloatOptional < EmptyFloatOptional).ShouldBeFalse();
@@ -191,7 +185,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional < EmptyFloatOptional).ShouldBeFalse();
   }
 
-  // Less than
   public void LessThanNegativeLessThanZero()
   {
     (NegativeFloatOptional < ZeroFloatOptional).ShouldBeTrue();
@@ -207,7 +200,6 @@ public class FloatOptionalTests
     (new FloatOptional(float.NegativeInfinity) < NegativeFloatOptional).ShouldBeTrue();
   }
 
-  // Greater than or equals with undefined
   public void GreaterThanOrEqualsEmptyGreaterThanOrEqualsEmpty()
   {
     (EmptyFloatOptional >= EmptyFloatOptional).ShouldBeTrue();
@@ -223,7 +215,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional >= EmptyFloatOptional).ShouldBeFalse();
   }
 
-  // Greater than or equals
   public void GreaterThanOrEqualsZeroGreaterThanOrEqualsNegative()
   {
     (ZeroFloatOptional >= NegativeFloatOptional).ShouldBeTrue();
@@ -234,7 +225,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional >= ZeroFloatOptional).ShouldBeTrue();
   }
 
-  // Less than or equals with undefined
   public void LessThanOrEqualsEmptyLessThanOrEqualsEmpty()
   {
     (EmptyFloatOptional <= EmptyFloatOptional).ShouldBeTrue();
@@ -245,7 +235,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional <= EmptyFloatOptional).ShouldBeFalse();
   }
 
-  // Less than or equals
   public void LessThanOrEqualsNegativeLessThanOrEqualsZero()
   {
     (NegativeFloatOptional <= ZeroFloatOptional).ShouldBeTrue();
@@ -256,7 +245,6 @@ public class FloatOptionalTests
     (ZeroFloatOptional <= ZeroFloatOptional).ShouldBeTrue();
   }
 
-  // Addition
   public void AdditionZeroPlusOne()
   {
     (ZeroFloatOptional + OneFloatOptional).ShouldBe(OneFloatOptional);
@@ -284,7 +272,6 @@ public class FloatOptionalTests
     (NegativeFloatOptional + EmptyFloatOptional).ShouldBe(EmptyFloatOptional);
   }
 
-  // MaxOrDefined
   public void MaxOrDefinedEmptyAndEmpty()
   {
     FloatOptionalExtensions.MaxOrDefined(EmptyFloatOptional, EmptyFloatOptional).ShouldBe(EmptyFloatOptional);
@@ -306,7 +293,6 @@ public class FloatOptionalTests
         .ShouldBe(new FloatOptional(1.125f));
   }
 
-  // Unwrap
   public void UnwrapEmpty()
   {
     Comparison.IsUndefined(EmptyFloatOptional.Unwrap()).ShouldBeTrue();

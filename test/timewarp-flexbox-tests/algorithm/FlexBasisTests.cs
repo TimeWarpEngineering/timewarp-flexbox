@@ -6,19 +6,17 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// display:none children are only mutated during layout passes; C++ guards zeroOutLayoutRecursively with performLayout so measure-only passes do not leak hasNewLayout.
+// A display:none child is fully reset: measured dimensions become undefined and layout dimensions are pinned at zero.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for <see cref="FlexBasis"/> class.
-/// </summary>
 public sealed class FlexBasisTests : IDisposable
 {
-  /// <summary>
-  /// Mock implementation of calculateLayoutInternal for testing.
-  /// Sets measured dimensions based on the sizing modes.
-  /// </summary>
   private static bool MockCalculateLayoutInternal(
       FlexNode node,
       float availableWidth,
@@ -34,11 +32,9 @@ public sealed class FlexBasisTests : IDisposable
       int depth,
       uint generationCount)
   {
-    // Simple mock: use available dimensions if in StretchFit, otherwise use a default size
     float width = widthSizingMode == SizingMode.StretchFit ? availableWidth : 50;
     float height = heightSizingMode == SizingMode.StretchFit ? availableHeight : 50;
 
-    // Handle undefined dimensions
     if (Comparison.IsUndefined(width))
     {
       width = 50;
@@ -58,13 +54,11 @@ public sealed class FlexBasisTests : IDisposable
 
   public FlexBasisTests()
   {
-    // Set up the mock delegate before each test
     FlexBasis.CalculateLayoutInternalFunc = MockCalculateLayoutInternal;
   }
 
   public void Dispose()
   {
-    // Clean up the delegate after each test
     FlexBasis.CalculateLayoutInternalFunc = null;
     GC.SuppressFinalize(this);
   }
@@ -149,11 +143,11 @@ public sealed class FlexBasisTests : IDisposable
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
-        200, // width
+        200,
         SizingMode.StretchFit,
-        100, // height
-        200, // ownerWidth
-        100, // ownerHeight
+        100,
+        200,
+        100,
         SizingMode.StretchFit,
         Direction.LTR,
         layoutData,
@@ -232,7 +226,6 @@ public sealed class FlexBasisTests : IDisposable
     node.Style.FlexDirection = FlexDirection.Row;
 
     FlexNode childNode = new();
-    // FlexBasis is Auto by default, no width/height set
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
     childNode.ProcessDimensions();
@@ -242,9 +235,9 @@ public sealed class FlexBasisTests : IDisposable
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
-        float.NaN, // undefined width
+        float.NaN,
         SizingMode.MaxContent,
-        float.NaN, // undefined height
+        float.NaN,
         200,
         100,
         SizingMode.MaxContent,
@@ -253,7 +246,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // The mock sets 50 as the default measured dimension
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
     childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(50);
     layoutData.Measures.ShouldBe(1);
@@ -304,11 +296,11 @@ public sealed class FlexBasisTests : IDisposable
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
-        200, // width
+        200,
         SizingMode.StretchFit,
-        100, // height
-        200, // ownerWidth (used for percentage calculation)
-        100, // ownerHeight
+        100,
+        200,
+        100,
         SizingMode.StretchFit,
         Direction.LTR,
         layoutData,
@@ -316,7 +308,6 @@ public sealed class FlexBasisTests : IDisposable
         1);
 
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
-    // 50% of 200 = 100
     childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(100);
   }
 
@@ -326,12 +317,11 @@ public sealed class FlexBasisTests : IDisposable
     node.Style.FlexDirection = FlexDirection.Row;
 
     FlexNode childNode = new();
-    childNode.Style.FlexBasis = StyleSizeLength.Points(10); // Small flex basis
+    childNode.Style.FlexBasis = StyleSizeLength.Points(10);
     childNode.Style.SetPadding(Edge.Left, StyleLength.Points(15));
     childNode.Style.SetPadding(Edge.Right, StyleLength.Points(15));
     childNode.Style.SetBorder(Edge.Left, StyleLength.Points(5));
     childNode.Style.SetBorder(Edge.Right, StyleLength.Points(5));
-    // Total padding + border = 40
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
@@ -351,7 +341,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Flex basis should be at least padding + border = 40
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
     childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBeGreaterThanOrEqualTo(40);
   }
@@ -424,7 +413,6 @@ public sealed class FlexBasisTests : IDisposable
     FlexNode node = new();
     node.Style.FlexDirection = FlexDirection.Row;
 
-    // Add three children with different flex basis values
     FlexNode child1Node = new();
     child1Node.Style.FlexBasis = StyleSizeLength.Points(50);
     node.InsertChild(child1Node, 0);
@@ -455,7 +443,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Total should be 50 + 75 + 25 = 150 (plus any margins, which are 0)
     result.ShouldBe(150);
   }
 
@@ -495,7 +482,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Hidden child should be skipped: 50 + 50 = 100
     result.ShouldBe(100);
   }
 
@@ -535,7 +521,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Absolute child should be skipped: 50 + 50 = 100
     result.ShouldBe(100);
   }
 
@@ -544,7 +529,6 @@ public sealed class FlexBasisTests : IDisposable
     FlexNode node = new();
     node.Style.FlexDirection = FlexDirection.Row;
 
-    // Single flexible child with both grow and shrink
     FlexNode flexChildNode = new();
     flexChildNode.Style.FlexGrow = new FloatOptional(1.0f);
     flexChildNode.Style.FlexShrink = new FloatOptional(1.0f);
@@ -567,7 +551,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Single flex child optimization should set flex basis to 0
     flexChildNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
     flexChildNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(0);
   }
@@ -577,7 +560,6 @@ public sealed class FlexBasisTests : IDisposable
     FlexNode node = new();
     node.Style.FlexDirection = FlexDirection.Row;
 
-    // Two flexible children - optimization should not apply
     FlexNode flexChild1Node = new();
     flexChild1Node.Style.FlexGrow = new FloatOptional(1.0f);
     flexChild1Node.Style.FlexShrink = new FloatOptional(1.0f);
@@ -607,8 +589,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Multiple flex children - optimization should NOT apply
-    // Each should use its explicit flex basis
     flexChild1Node.Layout.ComputedFlexBasis.Unwrap().ShouldBe(50);
     flexChild2Node.Layout.ComputedFlexBasis.Unwrap().ShouldBe(50);
   }
@@ -640,7 +620,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // FlexBasis (100) + left margin (10) + right margin (10) = 120
     result.ShouldBe(120);
   }
 
@@ -655,15 +634,11 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(hiddenChildNode, 0);
     hiddenChildNode.Owner = node;
 
-    // Pre-set some layout values
     hiddenChildNode.SetLayoutMeasuredDimension(500, Dimension.Width);
     hiddenChildNode.SetLayoutMeasuredDimension(500, Dimension.Height);
 
     LayoutData layoutData = new();
 
-    // display:none children are only mutated during layout passes (C++ guards
-    // zeroOutLayoutRecursively with performLayout to avoid leaking hasNewLayout
-    // from measure-only passes)
     FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -677,8 +652,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // Display:none children get their layout fully reset (measured dimensions
-    // become undefined) with layout dimensions pinned at zero
     Comparison.IsUndefined(hiddenChildNode.Layout.GetMeasuredDimension(Dimension.Width)).ShouldBeTrue();
     Comparison.IsUndefined(hiddenChildNode.Layout.GetMeasuredDimension(Dimension.Height)).ShouldBeTrue();
     hiddenChildNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
@@ -705,18 +678,18 @@ public sealed class FlexBasisTests : IDisposable
 
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
-        100, // width
-        200, // height
+        100,
+        200,
         SizingMode.StretchFit,
         SizingMode.StretchFit,
         Direction.LTR,
-        FlexDirection.Column, // main axis is vertical
+        FlexDirection.Column,
         false,
         layoutData,
         0,
         1);
 
-    result.ShouldBe(100); // 40 + 60
+    result.ShouldBe(100);
   }
 
   #endregion
@@ -725,21 +698,18 @@ public sealed class FlexBasisTests : IDisposable
 
   public void ComputeFlexBasisForChildShouldThrowWhenDelegateNotSet()
   {
-    // Remove the delegate
     FlexBasis.CalculateLayoutInternalFunc = null;
 
     FlexNode node = new();
     node.Style.FlexDirection = FlexDirection.Row;
 
     FlexNode childNode = new();
-    // No explicit flex basis or dimensions - will need to measure
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
     LayoutData layoutData = new();
 
-    // Should throw because delegate is null and measurement is needed
     Should.Throw<YogaAssertException>(() =>
         FlexBasis.ComputeFlexBasisForChild(
             node,
@@ -789,10 +759,10 @@ public sealed class FlexBasisTests : IDisposable
   public void ComputeFlexBasisForChildShouldHandleAspectRatio()
   {
     FlexNode node = new();
-    node.Style.FlexDirection = FlexDirection.Column; // Main axis is vertical
+    node.Style.FlexDirection = FlexDirection.Column;
 
     FlexNode childNode = new();
-    childNode.Style.AspectRatio = new FloatOptional(2.0f); // width = 2 * height
+    childNode.Style.AspectRatio = new FloatOptional(2.0f);
     childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
@@ -803,9 +773,9 @@ public sealed class FlexBasisTests : IDisposable
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
-        200, // available width
+        200,
         SizingMode.StretchFit,
-        300, // available height
+        300,
         200,
         300,
         SizingMode.StretchFit,
@@ -814,7 +784,6 @@ public sealed class FlexBasisTests : IDisposable
         0,
         1);
 
-    // With column direction and width set, the flex basis should be derived from aspect ratio
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
   }
 

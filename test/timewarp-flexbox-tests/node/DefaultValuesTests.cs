@@ -9,16 +9,18 @@
 // - assert_box_sizing_border_box: already covered by NodeTests.Assert_box_sizing_border_box.
 #endregion
 
+#region Design
+// Ports YGDefaultValuesTest.cpp.
+// C++ asserts YGNodeGetChild(root, 1) is null for an out-of-range index. C# GetChild throws ArgumentOutOfRangeException, so that assertion is omitted.
+// The flex-shrink test mirrors YGNodeStyleGetFlexShrink, which falls back to the web default when the style value is undefined and web defaults are enabled.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 using FlexStyle = TimeWarp.Flexbox.Style;
 
-/// <summary>
-/// Tests for default style and layout values.
-/// Ported from C++ YGDefaultValuesTest.cpp.
-/// </summary>
 public class DefaultValuesTests
 {
   public void assert_default_values()
@@ -26,8 +28,6 @@ public class DefaultValuesTests
     FlexNode rootNode = new();
 
     rootNode.GetChildCount().ShouldBe(0);
-    // Note: C++ asserts YGNodeGetChild(root, 1) == nullptr for out-of-range access.
-    // C# GetChild throws ArgumentOutOfRangeException instead, so that assertion is omitted.
 
     rootNode.Style.Direction.ShouldBe(Direction.Inherit);
     rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Column);
@@ -110,8 +110,6 @@ public class DefaultValuesTests
     rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Row);
     rootNode.Style.AlignContent.ShouldBe(Align.Stretch);
 
-    // Equivalent of C++ YGNodeStyleGetFlexShrink, which falls back to the
-    // web default when the style value is undefined and web defaults are enabled.
     rootNode.Style.FlexShrink
         .UnwrapOrDefault(rootNode.Config.UseWebDefaults ? FlexStyle.WebDefaultFlexShrink : FlexStyle.DefaultFlexShrink)
         .ShouldBe(1.0f);

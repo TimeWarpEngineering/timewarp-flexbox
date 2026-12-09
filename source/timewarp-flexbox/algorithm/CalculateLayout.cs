@@ -6,31 +6,27 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - Init: the internal layout delegates are set here to break the circular dependency between
+//   FlexBasis, AbsoluteLayout and CalculateLayout.
+// - Generation count: incremented per layout pass so every dirty node is visited at least once;
+//   later visits are skipped when the inputs do not change. Exposed for tests.
+// - Cache: layout and measurement results are cached separately. A layout writes positions and
+//   dimensions for a subtree and each node is laid out at most once per tree layout, but several
+//   measurements may be needed to resolve flex dimensions. Nodes with measure functions are the most
+//   expensive to measure, so redundant measurements are avoided there first.
+// - The layout cache is tried first, then the measurement cache. With no hit, a single layout cache
+//   entry is used for layout; measurements allocate a new entry.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides the public entry point and caching wrapper for the layout algorithm.
-/// </summary>
 public static class CalculateLayout
 {
-  /// <summary>
-  /// Global generation counter used to detect when layout needs recalculation.
-  /// Each layout pass increments this counter, forcing dirty nodes to be revisited.
-  /// </summary>
   private static int GenerationCount;
 
-  /// <summary>
-  /// Gets the current generation count (for testing purposes).
-  /// </summary>
   internal static int CurrentGenerationCount => GenerationCount;
 
-  /// <summary>
-  /// The public entry point for calculating layout on a node tree.
-  /// </summary>
-  /// <param name="node">The root node of the tree to lay out.</param>
-  /// <param name="ownerWidth">The available width from the owner (may be NaN for undefined).</param>
-  /// <param name="ownerHeight">The available height from the owner (may be NaN for undefined).</param>
-  /// <param name="ownerDirection">The direction of the owner.</param>
   public static void Calculate(
       Node node,
       float ownerWidth,
@@ -39,8 +35,6 @@ public static class CalculateLayout
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    // Initialize the internal layout callbacks to break circular dependencies.
-    // These delegates allow FlexBasis and AbsoluteLayout to call back into CalculateLayout.
     FlexBasis.CalculateLayoutInternalFunc ??= (node, availableWidth, availableHeight, ownerDirection,
         widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, reason,
         layoutMarkerData, depth, generationCount) =>
@@ -52,9 +46,6 @@ public static class CalculateLayout
     YogaEvent.PublishLayoutPassStart(node);
     LayoutData markerLayoutData = new();
 
-    // Increment the generation count. This will force the recursive routine to
-    // visit all dirty nodes at least once. Subsequent visits will be skipped if
-    // the input parameters don't change.
     int generationCount = Interlocked.Increment(ref GenerationCount);
 
     node.ProcessDimensions();
@@ -131,23 +122,6 @@ public static class CalculateLayout
     YogaEvent.PublishLayoutPassEnd(node, markerLayoutData);
   }
 
-  /// <summary>
-  /// Cache wrapper that checks if layout can be skipped based on cached results.
-  /// </summary>
-  /// <param name="node">The node to lay out.</param>
-  /// <param name="availableWidth">The available width.</param>
-  /// <param name="availableHeight">The available height.</param>
-  /// <param name="ownerDirection">The direction of the owner.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="heightSizingMode">The height sizing mode.</param>
-  /// <param name="ownerWidth">The owner's width.</param>
-  /// <param name="ownerHeight">The owner's height.</param>
-  /// <param name="performLayout">True to perform layout, false for measurement only.</param>
-  /// <param name="layoutPassReason">The reason for this layout pass.</param>
-  /// <param name="layoutMarkerLayoutData">Statistics about the layout pass.</param>
-  /// <param name="depth">The current depth in the tree.</param>
-  /// <param name="generationCount">The current generation count.</param>
-  /// <returns>True if layout was performed, false if skipped.</returns>
   internal static bool CalculateLayoutInternal(
       Node node,
       float availableWidth,
@@ -174,7 +148,6 @@ public static class CalculateLayout
 
     if (needToVisitNode)
     {
-      // Invalidate the cached results.
       layoutResults.NextCachedMeasurementsIndex = 0;
       layoutResults.CachedLayoutCachedMeasurement = new CachedMeasurement
       {
@@ -189,20 +162,11 @@ public static class CalculateLayout
 
     CachedMeasurement? cachedResultsCachedMeasurement = null;
 
-    // Determine whether the results are already cached. We maintain a separate
-    // cache for layouts and measurements. A layout operation modifies the
-    // positions and dimensions for nodes in the subtree. The algorithm assumes
-    // that each node gets laid out a maximum of one time per tree layout, but
-    // multiple measurements may be required to resolve all of the flex
-    // dimensions. We handle nodes with measure functions specially here because
-    // they are the most expensive to measure, so it's worth avoiding redundant
-    // measurements if at all possible.
     if (node.HasMeasureFunc)
     {
       float marginAxisRow = node.Style.ComputeMarginForAxis(FlexDirection.Row, ownerWidth);
       float marginAxisColumn = node.Style.ComputeMarginForAxis(FlexDirection.Column, ownerWidth);
 
-      // First, try to use the layout cache.
       if (Cache.CanUseCachedMeasurement(
               widthSizingMode,
               availableWidth,
@@ -222,7 +186,6 @@ public static class CalculateLayout
       }
       else
       {
-        // Try to use the measurement cache.
         for (int i = 0; i < layoutResults.NextCachedMeasurementsIndex; i++)
         {
           CachedMeasurement cachedMeasurement = layoutResults.GetCachedMeasurement(i);
@@ -330,12 +293,10 @@ public static class CalculateLayout
 
         if (performLayout)
         {
-          // Use the single layout cache entry.
           layoutResults.CachedLayoutCachedMeasurement = newCacheEntryCachedMeasurement;
         }
         else
         {
-          // Allocate a new measurement cache entry.
           int index = (int)layoutResults.NextCachedMeasurementsIndex;
           layoutResults.SetCachedMeasurement(index, newCacheEntryCachedMeasurement);
           layoutResults.NextCachedMeasurementsIndex++;

@@ -4,26 +4,25 @@
 // Hand-ported from yoga/tests/YGRoundingFunctionTest.cpp
 #endregion
 
+#region Design
+// NaN passes through rounding unchanged; whole numbers stay whole regardless of ceil/floor flags.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for pixel grid rounding, ported from YGRoundingFunctionTest.cpp.
-/// </summary>
 public class RoundingFunctionTests
 {
   public void rounding_value()
   {
-    // Test that whole numbers are rounded to whole despite ceil/floor flags
     PixelGrid.RoundValueToPixelGrid(6.000001, 2.0, false, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(6.000001, 2.0, true, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(6.000001, 2.0, false, true).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.999999, 2.0, false, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.999999, 2.0, true, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.999999, 2.0, false, true).ShouldBe(6.0f);
-    // Same tests for negative numbers
     PixelGrid.RoundValueToPixelGrid(-6.000001, 2.0, false, false).ShouldBe(-6.0f);
     PixelGrid.RoundValueToPixelGrid(-6.000001, 2.0, true, false).ShouldBe(-6.0f);
     PixelGrid.RoundValueToPixelGrid(-6.000001, 2.0, false, true).ShouldBe(-6.0f);
@@ -31,15 +30,12 @@ public class RoundingFunctionTests
     PixelGrid.RoundValueToPixelGrid(-5.999999, 2.0, true, false).ShouldBe(-6.0f);
     PixelGrid.RoundValueToPixelGrid(-5.999999, 2.0, false, true).ShouldBe(-6.0f);
 
-    // Test that numbers with fraction are rounded correctly accounting for
-    // ceil/floor flags
     PixelGrid.RoundValueToPixelGrid(6.01, 2.0, false, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(6.01, 2.0, true, false).ShouldBe(6.5f);
     PixelGrid.RoundValueToPixelGrid(6.01, 2.0, false, true).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.99, 2.0, false, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.99, 2.0, true, false).ShouldBe(6.0f);
     PixelGrid.RoundValueToPixelGrid(5.99, 2.0, false, true).ShouldBe(5.5f);
-    // Same tests for negative numbers
     PixelGrid.RoundValueToPixelGrid(-6.01, 2.0, false, false).ShouldBe(-6.0f);
     PixelGrid.RoundValueToPixelGrid(-6.01, 2.0, true, false).ShouldBe(-6.0f);
     PixelGrid.RoundValueToPixelGrid(-6.01, 2.0, false, true).ShouldBe(-6.5f);
@@ -47,8 +43,6 @@ public class RoundingFunctionTests
     PixelGrid.RoundValueToPixelGrid(-5.99, 2.0, true, false).ShouldBe(-5.5f);
     PixelGrid.RoundValueToPixelGrid(-5.99, 2.0, false, true).ShouldBe(-6.0f);
 
-    // Rounding up/down halfway values is as expected for both positive and
-    // negative numbers
     PixelGrid.RoundValueToPixelGrid(-3.5, 1.0, false, false).ShouldBe(-3f);
     PixelGrid.RoundValueToPixelGrid(-3.4, 1.0, false, false).ShouldBe(-3f);
     PixelGrid.RoundValueToPixelGrid(-3.6, 1.0, false, false).ShouldBe(-4f);
@@ -74,13 +68,11 @@ public class RoundingFunctionTests
     PixelGrid.RoundValueToPixelGrid(-3.00001, 1.0, false, true).ShouldBe(-3f);
     PixelGrid.RoundValueToPixelGrid(-3, 1.0, false, true).ShouldBe(-3f);
 
-    // NAN is treated as expected:
     float.IsNaN(PixelGrid.RoundValueToPixelGrid(double.NaN, 1.5, false, false)).ShouldBeTrue();
     float.IsNaN(PixelGrid.RoundValueToPixelGrid(1.5, double.NaN, false, false)).ShouldBeTrue();
     float.IsNaN(PixelGrid.RoundValueToPixelGrid(double.NaN, double.NaN, false, false)).ShouldBeTrue();
   }
 
-  // Regression test for https://github.com/facebook/yoga/issues/824
   public void consistent_rounding_during_repeated_layouts()
   {
     FlexConfig config = new();
@@ -100,7 +92,6 @@ public class RoundingFunctionTests
 
     for (int i = 0; i < 5; i++)
     {
-      // Dirty the tree so RoundLayoutResultsToPixelGrid runs again
       rootNode.Style.SetMargin(Edge.Left, StyleLength.Points(i + 1));
 
       CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);

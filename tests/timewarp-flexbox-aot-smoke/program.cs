@@ -2,20 +2,16 @@
 // Native AOT smoke test: exercises the engine end-to-end in a PublishAot-compiled binary and asserts computed layout values.
 #endregion
 
+#region Design
+// Wrap scenario: 250 wide fits 120 + 10 + 120 = 250 on line one, so the third child wraps.
+#endregion
+
 namespace TimeWarp.Flexbox.AotSmoke;
 
-/// <summary>
-/// Native AOT smoke test: exercises the engine end-to-end in a
-/// PublishAot-compiled binary and asserts computed layout values.
-/// Exit code 0 = all checks pass.
-/// </summary>
 internal static class Program
 {
   private static int Failures;
 
-  /// <summary>
-  /// Runs the smoke scenarios and returns a process exit code.
-  /// </summary>
   internal static int Main()
   {
     GrowScenario();
@@ -140,7 +136,6 @@ internal static class Program
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    // 250 wide fits 120 + 10 + 120 = 250 on line one; third child wraps.
     Check("wrap c2 x", 130, rootNode.Children[1].Layout.GetPosition(PhysicalEdge.Left));
     Check("wrap c3 x", 0, rootNode.Children[2].Layout.GetPosition(PhysicalEdge.Left));
     Check("wrap c3 y", 70, rootNode.Children[2].Layout.GetPosition(PhysicalEdge.Top));

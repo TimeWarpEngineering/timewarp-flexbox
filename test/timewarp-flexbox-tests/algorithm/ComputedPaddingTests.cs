@@ -4,17 +4,16 @@
 // Hand-ported from yoga/tests/YGComputedPaddingTest.cpp
 #endregion
 
+#region Design
+// Equivalent of C++ YGNodeLayoutGetPadding: Start/End resolve to physical edges by the computed layout direction.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for computed layout padding, ported from YGComputedPaddingTest.cpp.
-/// </summary>
 public class ComputedPaddingTests
 {
-  // Equivalent of C++ YGNodeLayoutGetPadding, which resolves Start/End to
-  // physical edges based on the computed layout direction.
   private static float LayoutGetPadding(FlexNode node, Edge edge)
   {
     bool isRtl = node.Layout.Direction == Direction.RTL;

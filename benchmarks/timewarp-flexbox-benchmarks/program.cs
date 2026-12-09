@@ -4,13 +4,7 @@
 
 namespace TimeWarp.Flexbox.Benchmarks;
 
-/// <summary>
-/// Benchmark entry point.
-/// </summary>
 public static class Program
 {
-  /// <summary>
-  /// Runs the layout benchmarks.
-  /// </summary>
   public static void Main() => BenchmarkRunner.Run<LayoutBenchmarks>();
 }

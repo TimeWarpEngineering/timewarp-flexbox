@@ -4,9 +4,6 @@
 
 namespace TimeWarp.Flexbox.Benchmarks;
 
-/// <summary>
-/// Benchmarks for FlexBox layout algorithm performance.
-/// </summary>
 [MemoryDiagnoser]
 [SimpleJob]
 public class LayoutBenchmarks
@@ -20,19 +17,14 @@ public class LayoutBenchmarks
   [GlobalSetup]
   public void Setup()
   {
-    // Simple: root with 3 children
     SimpleRootNode = CreateSimpleLayout();
 
-    // Deep: 10 levels of nesting
     DeepRootNode = CreateDeepLayout(10);
 
-    // Wide: root with 100 children
     WideRootNode = CreateWideLayout(100);
 
-    // FlexGrow: children competing for space
     FlexGrowRootNode = CreateFlexGrowLayout();
 
-    // Wrapping: items that wrap to multiple lines
     WrappingRootNode = CreateWrappingLayout();
   }
 
@@ -74,7 +66,6 @@ public class LayoutBenchmarks
   [Benchmark]
   public void CachedLayout()
   {
-    // Layout already calculated, should hit cache (no dirtying)
     CalculateLayout.Calculate(SimpleRootNode, 800, 600, Direction.LTR);
   }
 
@@ -152,7 +143,6 @@ public class LayoutBenchmarks
       currentNode = childNode;
     }
 
-    // Add leaf nodes at the deepest level
     currentNode.InsertChild(CreateNode(width: 50, height: 50), 0);
     currentNode.InsertChild(CreateNode(width: 50, height: 50), 1);
 

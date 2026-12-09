@@ -8,9 +8,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for zeroing out layout of display:none nodes, ported from YGZeroOutLayoutRecursivelyTest.cpp.
-/// </summary>
 public class ZeroOutLayoutRecursivelyTests
 {
   public void zero_out_layout()

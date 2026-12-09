@@ -4,14 +4,15 @@
 // Hand-ported from yoga/tests/YGScaleChangeTest.cpp
 #endregion
 
+#region Design
+// Changing the point scale factor bumps the config version, so a differing config re-lays out while a functionally identical one reuses the cache.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for layout invalidation on config changes, ported from YGScaleChangeTest.cpp.
-/// </summary>
 public class ScaleChangeTests
 {
   public void scale_change_invalidates_layout()
@@ -40,7 +41,6 @@ public class ScaleChangeTests
     config.PointScaleFactor = 1.5f;
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    // Left should change due to pixel alignment of new scale factor
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25.333334f);
   }
 
@@ -98,19 +98,16 @@ public class ScaleChangeTests
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
     rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
-    // This should be modified by the lack of the errata
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
     rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
     rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    // This should be modified by the lack of the errata
     rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
     rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    // This should be modified by the lack of the errata
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
   }
 
@@ -147,8 +144,6 @@ public class ScaleChangeTests
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
 
     FlexConfig secondConfig = new();
-    // Calling the PointScaleFactor setter multiple times ensures that config2
-    // gets a different config version than config1
     secondConfig.PointScaleFactor = 1.0f;
     secondConfig.PointScaleFactor = 1.5f;
     secondConfig.PointScaleFactor = 1.0f;
@@ -159,8 +154,6 @@ public class ScaleChangeTests
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    // Measure should not be called again, as layout should have been cached since
-    // config is functionally the same as before
     measureCallCount.ShouldBe(1);
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);

@@ -8,12 +8,8 @@
 
 namespace TimeWarp.Flexbox.Tests.Numeric;
 
-/// <summary>
-/// Tests for Comparison utilities.
-/// </summary>
 public class ComparisonTests
 {
-  // IsUndefined tests
   public void IsUndefinedReturnsTrueForNaN()
   {
     Comparison.IsUndefined(float.NaN).ShouldBeTrue();
@@ -28,7 +24,6 @@ public class ComparisonTests
     Comparison.IsUndefined(float.NegativeInfinity).ShouldBeFalse();
   }
 
-  // IsDefined tests
   public void IsDefinedReturnsFalseForNaN()
   {
     Comparison.IsDefined(float.NaN).ShouldBeFalse();
@@ -43,7 +38,6 @@ public class ComparisonTests
     Comparison.IsDefined(float.NegativeInfinity).ShouldBeTrue();
   }
 
-  // IsInfinity tests
   public void IsInfinityReturnsTrueForPositiveInfinity()
   {
     Comparison.IsInfinity(float.PositiveInfinity).ShouldBeTrue();
@@ -62,7 +56,6 @@ public class ComparisonTests
     Comparison.IsInfinity(float.MinValue).ShouldBeFalse();
   }
 
-  // MaxOrDefined tests
   public void MaxOrDefinedReturnsMaxWhenBothDefined()
   {
     Comparison.MaxOrDefined(1f, 2f).ShouldBe(2f);
@@ -81,7 +74,6 @@ public class ComparisonTests
     Comparison.IsUndefined(Comparison.MaxOrDefined(float.NaN, float.NaN)).ShouldBeTrue();
   }
 
-  // MinOrDefined tests
   public void MinOrDefinedReturnsMinWhenBothDefined()
   {
     Comparison.MinOrDefined(1f, 2f).ShouldBe(1f);
@@ -100,7 +92,6 @@ public class ComparisonTests
     Comparison.IsUndefined(Comparison.MinOrDefined(float.NaN, float.NaN)).ShouldBeTrue();
   }
 
-  // InexactEquals tests
   public void InexactEqualsReturnsTrueForIdenticalValues()
   {
     Comparison.InexactEquals(1f, 1f).ShouldBeTrue();
@@ -131,7 +122,6 @@ public class ComparisonTests
     Comparison.InexactEquals(1f, float.NaN).ShouldBeFalse();
   }
 
-  // Array comparison tests
   public void InexactEqualsArraysReturnsTrueForEqualArrays()
   {
     float[] a = [1f, 2f, 3f];

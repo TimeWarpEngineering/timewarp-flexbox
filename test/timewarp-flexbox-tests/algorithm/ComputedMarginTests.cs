@@ -4,17 +4,16 @@
 // Hand-ported from yoga/tests/YGComputedMarginTest.cpp
 #endregion
 
+#region Design
+// Equivalent of C++ YGNodeLayoutGetMargin: Start/End resolve to physical edges by the computed layout direction.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for computed layout margins, ported from YGComputedMarginTest.cpp.
-/// </summary>
 public class ComputedMarginTests
 {
-  // Equivalent of C++ YGNodeLayoutGetMargin, which resolves Start/End to
-  // physical edges based on the computed layout direction.
   private static float LayoutGetMargin(FlexNode node, Edge edge)
   {
     bool isRtl = node.Layout.Direction == Direction.RTL;

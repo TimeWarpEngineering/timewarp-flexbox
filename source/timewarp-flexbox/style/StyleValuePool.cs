@@ -6,27 +6,22 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - Values pack inline as integers when they fit in 11 bits of magnitude (MaxInlineAbsValue = 2047); otherwise they go to the buffer.
+// - Setting an already-indexed handle replaces its slot in the buffer instead of allocating a new one.
+// - Keyword values are stored directly in the handle.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// StyleValuePool allows compact storage for a sparse collection of assigned
-/// lengths and numbers. Values are referred to using StyleValueHandle. In most
-/// cases StyleValueHandle can embed the value directly, but if not, the value is
-/// stored within a buffer provided by the pool. The pool contains a fixed number
-/// of inline slots before falling back to heap allocating additional slots.
-/// </summary>
 internal sealed class StyleValuePool
 {
   private readonly SmallValueBuffer<BufferSize4> SmallValueBuffer = new();
 
-  // Constants for inline integer packing
-  private const ushort MaxInlineAbsValue = (1 << 11) - 1; // 2047
+  private const ushort MaxInlineAbsValue = (1 << 11) - 1;
 
   #region Store Methods
 
-  /// <summary>
-  /// Stores a StyleLength value into the given handle.
-  /// </summary>
   public void Store(ref StyleValueHandle styleValueHandle, StyleLength styleLength)
   {
     if (styleLength.IsUndefined)
@@ -46,9 +41,6 @@ internal sealed class StyleValuePool
     }
   }
 
-  /// <summary>
-  /// Stores a StyleSizeLength value into the given handle.
-  /// </summary>
   public void Store(ref StyleValueHandle styleValueHandle, StyleSizeLength sizeValueStyleSizeLength)
   {
     if (sizeValueStyleSizeLength.IsUndefined)
@@ -80,9 +72,6 @@ internal sealed class StyleValuePool
     }
   }
 
-  /// <summary>
-  /// Stores a FloatOptional number value into the given handle.
-  /// </summary>
   public void Store(ref StyleValueHandle styleValueHandle, FloatOptional floatOptional)
   {
     if (floatOptional.IsUndefined)
@@ -99,9 +88,6 @@ internal sealed class StyleValuePool
 
   #region Get Methods
 
-  /// <summary>
-  /// Gets a StyleLength value from the handle.
-  /// </summary>
   public StyleLength GetLength(StyleValueHandle styleValueHandle)
   {
     if (styleValueHandle.IsUndefined)
@@ -128,9 +114,6 @@ internal sealed class StyleValuePool
     }
   }
 
-  /// <summary>
-  /// Gets a StyleSizeLength value from the handle.
-  /// </summary>
   public StyleSizeLength GetSize(StyleValueHandle styleValueHandle)
   {
     if (styleValueHandle.IsUndefined)
@@ -169,9 +152,6 @@ internal sealed class StyleValuePool
     }
   }
 
-  /// <summary>
-  /// Gets a FloatOptional number from the handle.
-  /// </summary>
   public FloatOptional GetNumber(StyleValueHandle styleValueHandle)
   {
     if (styleValueHandle.IsUndefined)
@@ -202,18 +182,15 @@ internal sealed class StyleValuePool
 
     if (styleValueHandle.IsValueIndexed)
     {
-      // Already indexed - replace in buffer
       ushort newIndex = SmallValueBuffer.Replace(styleValueHandle.Value, BitCastToUInt(value));
       styleValueHandle.SetValue(newIndex);
     }
     else if (IsIntegerPackable(value))
     {
-      // Can pack inline
       styleValueHandle.SetValue(PackInlineInteger(value));
     }
     else
     {
-      // Need to store in buffer
       ushort newIndex = SmallValueBuffer.Push(BitCastToUInt(value));
       styleValueHandle.SetValue(newIndex);
       styleValueHandle.SetValueIsIndexed();
@@ -226,20 +203,15 @@ internal sealed class StyleValuePool
 
     if (styleValueHandle.IsValueIndexed)
     {
-      // Already indexed - replace in buffer
       ushort newIndex = SmallValueBuffer.Replace(styleValueHandle.Value, (uint)handleKeyword);
       styleValueHandle.SetValue(newIndex);
     }
     else
     {
-      // Store keyword value directly
       styleValueHandle.SetValue((ushort)handleKeyword);
     }
   }
 
-  /// <summary>
-  /// Checks if a float value can be packed as an inline integer.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool IsIntegerPackable(float f)
   {
@@ -247,9 +219,6 @@ internal sealed class StyleValuePool
     return i == f && i >= -MaxInlineAbsValue && i <= MaxInlineAbsValue;
   }
 
-  /// <summary>
-  /// Packs a float integer value into a 12-bit inline representation.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static ushort PackInlineInteger(float value)
   {
@@ -258,9 +227,6 @@ internal sealed class StyleValuePool
     return (ushort)((isNegative << 11) | magnitude);
   }
 
-  /// <summary>
-  /// Unpacks a 12-bit inline integer representation to a float.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static float UnpackInlineInteger(ushort value)
   {
@@ -271,18 +237,12 @@ internal sealed class StyleValuePool
     return magnitude * (isNegative ? -1 : 1);
   }
 
-  /// <summary>
-  /// Bit-casts a float to uint (equivalent to C++ std::bit_cast).
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static uint BitCastToUInt(float value)
   {
     return BitConverter.SingleToUInt32Bits(value);
   }
 
-  /// <summary>
-  /// Bit-casts a uint to float (equivalent to C++ std::bit_cast).
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static float BitCastToFloat(uint value)
   {

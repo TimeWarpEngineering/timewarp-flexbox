@@ -6,16 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGValueTest.cpp. Undefined and Auto are unit-only types, so they compare equal regardless of the float value and hash equally.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests;
 
-/// <summary>
-/// Tests for YGValue ported from C++ YGValueTest.cpp
-/// </summary>
 public class YGValueTests
 {
-  // Port of TEST(YGValue, supports_equality)
-  // Tests equality comparison for various YGValue combinations.
-
   public void SupportsEqualitySamePercentValuesAreEqual()
   {
     new YGValue(12.5f, Unit.Percent).ShouldBe(new YGValue(12.5f, Unit.Percent));
@@ -43,21 +41,16 @@ public class YGValueTests
 
   public void SupportsEqualityUndefinedValuesEqualRegardlessOfFloat()
   {
-    // Undefined values are equal regardless of the float value
-    // (because Undefined is a unit-only type)
     new YGValue(12.5f, Unit.Undefined).ShouldBe(new YGValue(float.NaN, Unit.Undefined));
   }
 
   public void SupportsEqualityAutoValuesEqualRegardlessOfFloat()
   {
-    // Auto values are equal regardless of the float value
-    // (because Auto is a unit-only type)
     new YGValue(0, Unit.Auto).ShouldBe(new YGValue(-1, Unit.Auto));
   }
 
   #region Additional Tests (beyond C++ test file)
 
-  // Tests the static constant properties.
   public void StaticConstantZeroHasCorrectValues()
   {
     YGValue.Zero.Value.ShouldBe(0f);
@@ -76,7 +69,6 @@ public class YGValueTests
     YGValue.Auto.Unit.ShouldBe(Unit.Auto);
   }
 
-  // Tests the factory methods.
   public void FactoryMethodPointCreatesCorrectValue()
   {
     YGValue pointYGValue = YGValue.Point(100f);
@@ -91,7 +83,6 @@ public class YGValueTests
     percentYGValue.Unit.ShouldBe(Unit.Percent);
   }
 
-  // Tests the negation operator.
   public void NegationOperatorNegatesPositiveValue()
   {
     YGValue positiveYGValue = YGValue.Point(10f);
@@ -119,7 +110,6 @@ public class YGValueTests
     negatedYGValue.Unit.ShouldBe(Unit.Point);
   }
 
-  // Tests equality for all unit-only types (where value is ignored).
   public void UnitOnlyTypeFitContentIgnoresValueInEquality()
   {
     new YGValue(0f, Unit.FitContent).ShouldBe(new YGValue(100f, Unit.FitContent));
@@ -135,7 +125,6 @@ public class YGValueTests
     new YGValue(float.NaN, Unit.Stretch).ShouldBe(new YGValue(42f, Unit.Stretch));
   }
 
-  // Tests inequality operator.
   public void InequalityOperatorDifferentValuesAreNotEqual()
   {
     (YGValue.Point(10f) != YGValue.Point(20f)).ShouldBeTrue();
@@ -151,7 +140,6 @@ public class YGValueTests
     (YGValue.Auto != YGValue.Auto).ShouldBeFalse();
   }
 
-  // Tests ToString for various value types.
   public void ToStringUndefinedReturnsUndefined()
   {
     YGValue.Undefined.ToString().ShouldBe("undefined");
@@ -187,7 +175,6 @@ public class YGValueTests
     new YGValue(0, Unit.Stretch).ToString().ShouldBe("stretch");
   }
 
-  // Tests YGFloatIsUndefined utility function.
   public void YGFloatIsUndefinedReturnsTrueForNaN()
   {
     YGValueUtilities.YGFloatIsUndefined(float.NaN).ShouldBeTrue();
@@ -218,13 +205,11 @@ public class YGValueTests
     YGValueUtilities.YGFloatIsUndefined(float.NegativeInfinity).ShouldBeFalse();
   }
 
-  // Tests that YGUndefined constant matches float.NaN.
   public void YGUndefinedConstantIsNaN()
   {
     float.IsNaN(YGValueUtilities.YGUndefined).ShouldBeTrue();
   }
 
-  // Tests GetHashCode consistency with Equals.
   public void GetHashCodeIsConsistentWithEqualsForPointValues()
   {
     YGValue aYGValue = YGValue.Point(100f);
@@ -235,7 +220,6 @@ public class YGValueTests
 
   public void GetHashCodeIsConsistentWithEqualsForUnitOnlyTypes()
   {
-    // Unit-only types with different values should still have equal hash codes
     YGValue auto1YGValue = new(0, Unit.Auto);
     YGValue auto2YGValue = new(-1, Unit.Auto);
     auto1YGValue.ShouldBe(auto2YGValue);

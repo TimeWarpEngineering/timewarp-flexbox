@@ -1,22 +1,9 @@
 #!/usr/bin/env -S dotnet --
-// ═══════════════════════════════════════════════════════════════════════════════
-// DEV CLI - timewarp-flexbox DEVELOPMENT TOOL
-// ═══════════════════════════════════════════════════════════════════════════════
-//
-// Usage:
-//   As runfile:  dotnet run tools/dev-cli/dev.cs -- <command>
-//   As AOT:      ./bin/dev <command>
-//
-// Run `./bin/dev --help` for available commands.
-//
-// To bootstrap:
-//   dotnet run tools/dev-cli/dev.cs -- self-install
-//   direnv allow
-//   dev --help
-// ═══════════════════════════════════════════════════════════════════════════════
-
 #region Purpose
-// Entry point for the dev CLI
+// Entry point for the timewarp-flexbox dev CLI.
+// Run as a runfile (dotnet run tools/dev-cli/dev.cs -- <command>) or as the AOT binary
+// (./bin/dev <command>); ./bin/dev --help lists the commands.
+// Bootstrap: dotnet run tools/dev-cli/dev.cs -- self-install, then direnv allow.
 #endregion
 #region Design
 // Thin wrapper around TimeWarp.Nuru. Shared endpoints (clean, self-install,
@@ -30,7 +17,7 @@
 // why: ganda repo audit dev-cli-telemetry (task 163, 2026-11-26)
 #endregion
 
-NuruApp app = NuruApp.CreateBuilder()
+NuruApp nuruApp = NuruApp.CreateBuilder()
   .WithName("dev")
   .WithDescription("Development CLI for timewarp-flexbox")
   .UseTelemetry(options => options.ServiceName = "timewarp-flexbox-dev")
@@ -44,4 +31,4 @@ NuruApp app = NuruApp.CreateBuilder()
   .DiscoverEndpoints()
   .Build();
 
-return await app.RunAsync(args);
+return await nuruApp.RunAsync(args);

@@ -8,16 +8,12 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for the FlexDistribution class.
-/// </summary>
 public class FlexDistributionTests
 {
   #region DistributeFreeSpaceFirstPass - Null Argument Handling
 
   public void DistributeFreeSpaceFirstPassShouldThrowOnNullFlexLine()
   {
-    // Arrange & Act & Assert
     Should.Throw<ArgumentNullException>(() =>
         FlexDistribution.DistributeFreeSpaceFirstPass(
             null!,
@@ -35,7 +31,6 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceFirstPassShouldNotModifyEmptyFlexLine()
   {
-    // Arrange
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -46,7 +41,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -56,7 +50,6 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(50f);
   }
 
@@ -66,10 +59,8 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldThrowOnNullFlexLine()
   {
-    // Arrange
     FlexNode node = new();
 
-    // Act & Assert
     Should.Throw<ArgumentNullException>(() =>
         FlexDistribution.DistributeFreeSpaceSecondPass(
             null!,
@@ -93,10 +84,8 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldThrowOnNullNode()
   {
-    // Arrange
     FlexLine flexLine = new();
 
-    // Act & Assert
     Should.Throw<ArgumentNullException>(() =>
         FlexDistribution.DistributeFreeSpaceSecondPass(
             flexLine,
@@ -124,11 +113,9 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldReturnZeroDeltaForEmptyFlexLine()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new();
 
-    // Act
     float deltaFreeSpace = FlexDistribution.DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -148,7 +135,6 @@ public class FlexDistributionTests
         0,
         1);
 
-    // Assert
     deltaFreeSpace.ShouldBe(0f);
   }
 
@@ -158,10 +144,8 @@ public class FlexDistributionTests
 
   public void ResolveFlexibleLengthShouldThrowOnNullNode()
   {
-    // Arrange
     FlexLine flexLine = new();
 
-    // Act & Assert
     Should.Throw<ArgumentNullException>(() =>
         FlexDistribution.ResolveFlexibleLength(
             null!,
@@ -185,10 +169,8 @@ public class FlexDistributionTests
 
   public void ResolveFlexibleLengthShouldThrowOnNullFlexLine()
   {
-    // Arrange
     FlexNode node = new();
 
-    // Act & Assert
     Should.Throw<ArgumentNullException>(() =>
         FlexDistribution.ResolveFlexibleLength(
             node,
@@ -216,7 +198,6 @@ public class FlexDistributionTests
 
   public void ResolveFlexibleLengthShouldNotModifyEmptyFlexLine()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new()
     {
@@ -228,7 +209,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act
     FlexDistribution.ResolveFlexibleLength(
         node,
         flexLine,
@@ -248,7 +228,6 @@ public class FlexDistributionTests
         0,
         1);
 
-    // Assert - remaining free space should be preserved when no items
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(50f);
   }
 
@@ -258,7 +237,6 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceFirstPassShouldWorkWithRTLDirection()
   {
-    // Arrange
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -269,7 +247,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.RTL,
@@ -279,13 +256,11 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   public void DistributeFreeSpaceFirstPassShouldWorkWithColumnDirection()
   {
-    // Arrange
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -296,7 +271,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -306,13 +280,11 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   public void DistributeFreeSpaceFirstPassShouldWorkWithColumnReverseDirection()
   {
-    // Arrange
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -323,7 +295,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -333,7 +304,6 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
@@ -343,7 +313,6 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceFirstPassShouldHandleNegativeRemainingFreeSpace()
   {
-    // Arrange - negative free space means we need to shrink
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -354,7 +323,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -364,7 +332,6 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert - no items, so space unchanged
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(-50f);
   }
 
@@ -374,7 +341,6 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceFirstPassShouldHandlePositiveRemainingFreeSpace()
   {
-    // Arrange - positive free space means we can grow
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -385,7 +351,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -395,7 +360,6 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert - no items with flex grow, so space unchanged
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
@@ -405,7 +369,6 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceFirstPassShouldHandleZeroRemainingFreeSpace()
   {
-    // Arrange - zero free space means perfect fit
     FlexLine flexLine = new()
     {
       FlexLineRunningLayout = new FlexLineRunningLayout
@@ -416,7 +379,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act - should not throw
     FlexDistribution.DistributeFreeSpaceFirstPass(
         flexLine,
         Direction.LTR,
@@ -426,7 +388,6 @@ public class FlexDistributionTests
         100f,
         100f);
 
-    // Assert
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(0f);
   }
 
@@ -436,7 +397,6 @@ public class FlexDistributionTests
 
   public void ResolveFlexibleLengthShouldPreserveOriginalFreeSpaceCalculation()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new()
     {
@@ -448,7 +408,6 @@ public class FlexDistributionTests
       }
     };
 
-    // Act
     FlexDistribution.ResolveFlexibleLength(
         node,
         flexLine,
@@ -468,7 +427,6 @@ public class FlexDistributionTests
         0,
         1);
 
-    // Assert - no items, so originalFreeSpace - 0 = originalFreeSpace
     flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
@@ -478,11 +436,9 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldWorkWithFitContentMode()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new();
 
-    // Act
     float deltaFreeSpace = FlexDistribution.DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -502,17 +458,14 @@ public class FlexDistributionTests
         0,
         1);
 
-    // Assert
     deltaFreeSpace.ShouldBe(0f);
   }
 
   public void DistributeFreeSpaceSecondPassShouldWorkWithMaxContentMode()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new();
 
-    // Act
     float deltaFreeSpace = FlexDistribution.DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -532,7 +485,6 @@ public class FlexDistributionTests
         0,
         1);
 
-    // Assert
     deltaFreeSpace.ShouldBe(0f);
   }
 
@@ -542,11 +494,9 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldHandleMainAxisOverflow()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new();
 
-    // Act
     float deltaFreeSpace = FlexDistribution.DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -559,14 +509,13 @@ public class FlexDistributionTests
         100f,
         100f,
         100f,
-        true, // mainAxisOverflows = true
+        true,
         SizingMode.StretchFit,
         false,
         new LayoutData(),
         0,
         1);
 
-    // Assert
     deltaFreeSpace.ShouldBe(0f);
   }
 
@@ -576,11 +525,9 @@ public class FlexDistributionTests
 
   public void DistributeFreeSpaceSecondPassShouldHandlePerformLayoutTrue()
   {
-    // Arrange
     FlexNode node = new();
     FlexLine flexLine = new();
 
-    // Act
     float deltaFreeSpace = FlexDistribution.DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -595,12 +542,11 @@ public class FlexDistributionTests
         100f,
         false,
         SizingMode.StretchFit,
-        true, // performLayout = true
+        true,
         new LayoutData(),
         0,
         1);
 
-    // Assert
     deltaFreeSpace.ShouldBe(0f);
   }
 

@@ -8,9 +8,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for measure caching, ported from YGMeasureCacheTest.cpp.
-/// </summary>
 public class MeasureCacheTests
 {
   private static MeasureFunc MeasureMax(Counter counter)

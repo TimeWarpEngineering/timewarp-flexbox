@@ -6,54 +6,37 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Absolutely positioned nodes do not participate in flex layout, so their position is resolved
+// independently of siblings. Per axis there are two cases (https://www.w3.org/TR/css-flexbox-1/#abspos-items):
+// - Insets defined: use them to position the node.
+// - No insets: use the parent's justify-content and align-content; with neither set, the child sits at
+//   the start (by flex direction) of the leading flex line.
+// - Layout delegate: set by CalculateLayout at initialization so AbsoluteLayout can call back into it
+//   without a circular compile-time dependency.
+// - Width and height without a specified size derive from the opposing offsets when both are defined.
+// - Aspect ratio needs exactly one dimension defined (anchor) and the other flexible.
+// - A still-missing dimension is measured; if the owner size is defined, the child is constrained to it
+//   so text wraps to the owner, matching many browsers.
+// - Recursive pass: hidden nodes are skipped. The child's position is only set on the parent's
+//   flex-start edge, so with insets it is adjusted by the parent's offset from the containing block;
+//   the two nodes can have different main and cross axes, which makes that offset non-trivial.
+// - Absolute descendants positioned relative to the current containing block may be written for the
+//   first time in this pass even when the child is not dirty, so the path to them is made mutable
+//   first.
+// - Inline-start inset takes priority over inline-end when both are set and the node has a fixed size,
+//   leaving two cases. The position is still written to the flex-start edge, because the algorithm
+//   positions on flex-start and fills flex-end at the end if needed.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Handles layout of absolutely positioned children.
-/// </summary>
-/// <remarks>
-/// Absolutely positioned nodes do not participate in flex layout and thus their
-/// positions can be determined independently from the rest of their siblings.
-/// For each axis there are essentially two cases:
-/// <list type="number">
-/// <item>The node has insets defined. In this case we can just use these to
-/// determine the position of the node.</item>
-/// <item>The node does not have insets defined. In this case we look at the style
-/// of the parent to position the node. Things like justify content and
-/// align content will move absolute children around. If none of these
-/// special properties are defined, the child is positioned at the start
-/// (defined by flex direction) of the leading flex line.</item>
-/// </list>
-/// See: https://www.w3.org/TR/css-flexbox-1/#abspos-items
-/// </remarks>
 internal static class AbsoluteLayout
 {
-  /// <summary>
-  /// Delegate for the internal layout calculation function.
-  /// This is set by CalculateLayout during initialization.
-  /// </summary>
-  /// <remarks>
-  /// This delegate pattern allows AbsoluteLayout to call back into CalculateLayout
-  /// without creating a circular compile-time dependency. The CalculateLayout module
-  /// sets this delegate when it initializes.
-  /// </remarks>
   public static Func<Node, float, float, Direction, SizingMode, SizingMode, float, float, bool, LayoutPassReason, LayoutData, int, int, bool>?
       CalculateLayoutInternal
   { get; set; }
 
-  /// <summary>
-  /// Lays out an absolutely positioned child.
-  /// </summary>
-  /// <param name="containingNode">The containing block node.</param>
-  /// <param name="node">The parent node (may differ from containing block for static positioning).</param>
-  /// <param name="childNode">The child to layout.</param>
-  /// <param name="containingBlockWidth">Width of the containing block.</param>
-  /// <param name="containingBlockHeight">Height of the containing block.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="layoutMarkerLayoutData">Layout tracking data.</param>
-  /// <param name="depth">Current recursion depth.</param>
-  /// <param name="generationCount">Current generation count for cache invalidation.</param>
   public static void LayoutAbsoluteChild(
       Node containingNode,
       Node node,
@@ -99,8 +82,6 @@ internal static class AbsoluteLayout
     }
     else
     {
-      // If the child doesn't have a specified width, compute the width based on
-      // the left/right offsets if they're defined.
       if (childNode.Style.IsFlexStartPositionDefined(FlexDirection.Row, direction) &&
           childNode.Style.IsFlexEndPositionDefined(FlexDirection.Row, direction) &&
           !childNode.Style.IsFlexStartPositionAuto(FlexDirection.Row, direction) &&
@@ -132,8 +113,6 @@ internal static class AbsoluteLayout
     }
     else
     {
-      // If the child doesn't have a specified height, compute the height based
-      // on the top/bottom offsets if they're defined.
       if (childNode.Style.IsFlexStartPositionDefined(FlexDirection.Column, direction) &&
           childNode.Style.IsFlexEndPositionDefined(FlexDirection.Column, direction) &&
           !childNode.Style.IsFlexStartPositionAuto(FlexDirection.Column, direction) &&
@@ -155,8 +134,6 @@ internal static class AbsoluteLayout
       }
     }
 
-    // Exactly one dimension needs to be defined for us to be able to do aspect
-    // ratio calculation. One dimension being the anchor and the other being flexible.
     Style childStyle = childNode.Style;
     if (float.IsNaN(childWidth) ^ float.IsNaN(childHeight))
     {
@@ -175,7 +152,6 @@ internal static class AbsoluteLayout
       }
     }
 
-    // If we're still missing one or the other dimension, measure the content.
     if (float.IsNaN(childWidth) || float.IsNaN(childHeight))
     {
       childWidthSizingMode = float.IsNaN(childWidth)
@@ -185,10 +161,6 @@ internal static class AbsoluteLayout
           ? SizingMode.MaxContent
           : SizingMode.StretchFit;
 
-      // If the size of the owner is defined then try to constrain the absolute
-      // child to that size as well. This allows text within the absolute child
-      // to wrap to the size of its owner. This is the same behavior as many
-      // browsers implement.
       if (!isMainAxisRow && float.IsNaN(childWidth) &&
           widthSizingMode != SizingMode.MaxContent &&
           !float.IsNaN(containingBlockWidth) && containingBlockWidth > 0)
@@ -254,21 +226,6 @@ internal static class AbsoluteLayout
         containingBlockHeight);
   }
 
-  /// <summary>
-  /// Recursively lays out all absolute descendants.
-  /// </summary>
-  /// <param name="containingNode">The containing block node.</param>
-  /// <param name="currentNode">The current node being processed.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="currentNodeDirection">Direction of the current node.</param>
-  /// <param name="layoutMarkerLayoutData">Layout tracking data.</param>
-  /// <param name="currentDepth">Current recursion depth.</param>
-  /// <param name="generationCount">Current generation count.</param>
-  /// <param name="currentNodeLeftOffsetFromContainingBlock">Left offset from containing block.</param>
-  /// <param name="currentNodeTopOffsetFromContainingBlock">Top offset from containing block.</param>
-  /// <param name="containingNodeAvailableInnerWidth">Available inner width of containing block.</param>
-  /// <param name="containingNodeAvailableInnerHeight">Available inner height of containing block.</param>
-  /// <returns>True if any absolute descendant has new layout.</returns>
   public static bool LayoutAbsoluteDescendants(
       Node containingNode,
       Node currentNode,
@@ -291,7 +248,6 @@ internal static class AbsoluteLayout
     {
       if (childNode.Style.Display == Display.None)
       {
-        // Skip hidden nodes
       }
       else if (childNode.Style.PositionType == PositionType.Absolute)
       {
@@ -319,13 +275,6 @@ internal static class AbsoluteLayout
 
         hasNewLayout = hasNewLayout || childNode.HasNewLayout;
 
-        // At this point the child has its position set but only on its the
-        // parent's flexStart edge. Additionally, this position should be
-        // interpreted relative to the containing block of the child if it had
-        // insets defined. So we need to adjust the position by subtracting the
-        // the parents offset from the containing block. However, getting that
-        // offset is complicated since the two nodes can have different main/cross
-        // axes.
         FlexDirection parentMainAxisFlexDirection = currentNode.Style.FlexDirection.ResolveDirection(currentNodeDirection);
         FlexDirection parentCrossAxisFlexDirection = parentMainAxisFlexDirection.ResolveCrossDirection(currentNodeDirection);
 
@@ -351,9 +300,6 @@ internal static class AbsoluteLayout
               parentCrossAxisFlexDirection);
         }
 
-        // At this point we know the left and top physical edges of the child are
-        // set with positions that are relative to the containing block if insets
-        // are defined
         float childLeftPosition = childNode.Layout.GetPosition(PhysicalEdge.Left);
         float childTopPosition = childNode.Layout.GetPosition(PhysicalEdge.Top);
 
@@ -370,17 +316,9 @@ internal static class AbsoluteLayout
       else if (childNode.Style.PositionType == PositionType.Static &&
                !childNode.AlwaysFormsContainingBlock)
       {
-        // We may write new layout results for absolute descendants of "child"
-        // which are positioned relative to the current containing block instead
-        // of their parent. "child" may not be dirty, or have new constraints, so
-        // absolute positioning may be the first time during this layout pass that
-        // we need to mutate these descendents. Make sure the path of
-        // nodes to them is mutable before positioning.
         childNode.CloneChildrenIfNeeded();
         Direction childDirection = childNode.ResolveDirection(currentNodeDirection);
 
-        // By now all descendants of the containing block that are not absolute
-        // will have their positions set for left and top.
         float childLeftOffsetFromContainingBlock =
             currentNodeLeftOffsetFromContainingBlock +
             childNode.Layout.GetPosition(PhysicalEdge.Left);
@@ -569,14 +507,6 @@ internal static class AbsoluteLayout
     bool isAxisRow = flexDirection.IsRow();
     float containingBlockSize = isAxisRow ? containingBlockWidth : containingBlockHeight;
 
-    // The inline-start position takes priority over the end position in the case
-    // that they are both set and the node has a fixed width. Thus we only have 2
-    // cases here: if inline-start is defined and if inline-end is defined.
-    //
-    // Despite checking inline-start to honor prioritization of insets, we write
-    // to the flex-start edge because this algorithm works by positioning on the
-    // flex-start edge and then filling in the flex-end direction at the end if
-    // necessary.
     if (childNode.Style.IsInlineStartPositionDefined(flexDirection, direction) &&
         !childNode.Style.IsInlineStartPositionAuto(flexDirection, direction))
     {

@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for measure functions, ported from YGMeasureTest.cpp.
-/// </summary>
 public class MeasureTests
 {
   private static YGSize SimulateWrappingText(FlexNode node, float width, MeasureMode widthMeasureMode, float height, MeasureMode heightMeasureMode)

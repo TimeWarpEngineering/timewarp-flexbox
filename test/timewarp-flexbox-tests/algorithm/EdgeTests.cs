@@ -8,9 +8,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for edge precedence (start/end/horizontal/vertical/all overrides), ported from YGEdgeTest.cpp.
-/// </summary>
 public class EdgeTests
 {
   public void start_overrides()

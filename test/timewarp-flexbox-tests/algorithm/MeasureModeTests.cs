@@ -4,13 +4,14 @@
 // Hand-ported from yoga/tests/YGMeasureModeTest.cpp
 #endregion
 
+#region Design
+// The C++ test intentionally returns width for both dimensions when the mode is not Undefined.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for measure modes passed to measure functions, ported from YGMeasureModeTest.cpp.
-/// </summary>
 public class MeasureModeTests
 {
   private readonly record struct MeasureConstraint(
@@ -25,8 +26,6 @@ public class MeasureModeTests
     {
       constraintList.Add(new MeasureConstraint(width, widthMode, height, heightMode));
 
-      // Note: the C++ test intentionally returns `width` for both
-      // dimensions when the mode is not Undefined.
       return new YGSize(
               widthMode == MeasureMode.Undefined ? 10 : width,
               heightMode == MeasureMode.Undefined ? 10 : width);

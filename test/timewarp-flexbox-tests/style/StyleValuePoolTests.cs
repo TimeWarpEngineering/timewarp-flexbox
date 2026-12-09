@@ -6,6 +6,10 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Inline values span -2047 to 2047. 2048 and floats with a fractional part do not pack inline and go to the buffer.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests;
 
 public class StyleValuePoolTests
@@ -186,14 +190,11 @@ public class StyleValuePoolTests
     styleValuePool.GetSize(styleValueHandle).ShouldBe(StyleSizeLength.Percent(50));
   }
 
-  // Additional edge cases
-
   public void StoreMaxInlineValue()
   {
     StyleValuePool styleValuePool = new();
     StyleValueHandle styleValueHandle = new();
 
-    // Max inline value is 2047
     styleValuePool.Store(ref styleValueHandle, StyleLength.Points(2047));
 
     styleValuePool.GetLength(styleValueHandle).ShouldBe(StyleLength.Points(2047));
@@ -204,7 +205,6 @@ public class StyleValuePoolTests
     StyleValuePool styleValuePool = new();
     StyleValueHandle styleValueHandle = new();
 
-    // Min inline value is -2047
     styleValuePool.Store(ref styleValueHandle, StyleLength.Points(-2047));
 
     styleValuePool.GetLength(styleValueHandle).ShouldBe(StyleLength.Points(-2047));
@@ -215,7 +215,6 @@ public class StyleValuePoolTests
     StyleValuePool styleValuePool = new();
     StyleValueHandle styleValueHandle = new();
 
-    // 2048 is just over max inline (2047), so it goes to buffer
     styleValuePool.Store(ref styleValueHandle, StyleLength.Points(2048));
 
     styleValuePool.GetLength(styleValueHandle).ShouldBe(StyleLength.Points(2048));
@@ -226,7 +225,6 @@ public class StyleValuePoolTests
     StyleValuePool styleValuePool = new();
     StyleValueHandle styleValueHandle = new();
 
-    // Float with decimal - cannot be packed inline
     styleValuePool.Store(ref styleValueHandle, StyleLength.Points(10.5f));
 
     styleValuePool.GetLength(styleValueHandle).ShouldBe(StyleLength.Points(10.5f));

@@ -8,9 +8,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for custom baseline functions, ported from YGBaselineFuncTest.cpp.
-/// </summary>
 public class BaselineFuncTests
 {
   public void align_baseline_customer_func()

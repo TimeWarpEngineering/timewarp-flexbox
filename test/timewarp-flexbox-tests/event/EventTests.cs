@@ -7,16 +7,13 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports EventsTest.cpp. Some tests drive the event infrastructure directly through a mock node, because the event system is exercised without a full Node.
+// Concurrent test: 10 nodes each publish 3 events, so each subscriber sees 30 events.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.YogaEvents;
 
-/// <summary>
-/// Tests for the event system.
-/// </summary>
-/// <remarks>
-/// These tests are ported from the C++ EventsTest.cpp.
-/// Since we don't have a full Node implementation yet, some tests
-/// are adapted to test the event infrastructure directly.
-/// </remarks>
 public sealed class EventTests : IDisposable
 {
   private readonly List<RecordedEvent> _events = [];
@@ -43,9 +40,6 @@ public sealed class EventTests : IDisposable
 
   private sealed record RecordedEvent(object? Node, EventType EventType, IEventData EventData);
 
-  /// <summary>
-  /// Mock node for testing events without full Node implementation.
-  /// </summary>
   private sealed class MockNode
   {
     public TimeWarp.Flexbox.Config? Config { get; init; }
@@ -59,13 +53,11 @@ public sealed class EventTests : IDisposable
   {
     YogaEvent.Reset();
 
-    // Verify no events are received after reset
     MockNode mockNode = new();
     int countBefore = _events.Count;
     YogaEvent.PublishNodeAllocation(mockNode, null);
-    _events.Count.ShouldBe(countBefore); // No new events since subscriber was removed
+    _events.Count.ShouldBe(countBefore);
 
-    // Re-subscribe for other tests
     YogaEvent.Subscribe(RecordEvent);
   }
 
@@ -80,9 +72,7 @@ public sealed class EventTests : IDisposable
     MockNode mockNode = new();
     YogaEvent.PublishNodeAllocation(mockNode, null);
 
-    // Original subscriber
     _events.Count.ShouldBe(1);
-    // Additional subscribers
     subscriber2Count.ShouldBe(1);
     subscriber3Count.ShouldBe(1);
   }
@@ -360,7 +350,6 @@ public sealed class EventTests : IDisposable
 
     LayoutData copyLayoutData = originalLayoutData.Copy();
 
-    // Verify values are copied
     copyLayoutData.Layouts.ShouldBe(5);
     copyLayoutData.Measures.ShouldBe(10);
     copyLayoutData.CachedLayouts.ShouldBe(2);
@@ -370,7 +359,6 @@ public sealed class EventTests : IDisposable
     copyLayoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(1);
     copyLayoutData.GetMeasureCallbackReasonCount(LayoutPassReason.FlexLayout).ShouldBe(1);
 
-    // Verify independence
     originalLayoutData.Layouts = 100;
     copyLayoutData.Layouts.ShouldBe(5);
 
@@ -461,7 +449,6 @@ public sealed class EventTests : IDisposable
 
     MockNode[] nodes = [.. Enumerable.Range(0, 10).Select(_ => new MockNode())];
 
-    // Publish events concurrently from multiple threads
     Parallel.ForEach(nodes, node =>
     {
       YogaEvent.PublishNodeAllocation(node, null);
@@ -469,8 +456,6 @@ public sealed class EventTests : IDisposable
       YogaEvent.PublishNodeDeallocation(node, null);
     });
 
-    // Each node publishes 3 events, 10 nodes = 30 events per subscriber
-    // We have 2 subscribers (original + this one)
     eventCount.ShouldBe(30);
   }
 

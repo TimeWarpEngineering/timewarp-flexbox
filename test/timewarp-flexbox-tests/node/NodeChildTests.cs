@@ -6,14 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGNodeChildTest.cpp. Removing a child clears its layout and marks it dirty.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for child removal layout behavior.
-/// Ported from C++ YGNodeChildTest.cpp.
-/// </summary>
 public class NodeChildTests
 {
   public void reset_layout_when_child_removed()
@@ -56,14 +56,12 @@ public class NodeChildTests
     childNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
     childNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    // Remove child - layout should be cleared and child marked dirty
     rootNode.RemoveChild(childNode);
 
     float.IsNaN(childNode.Layout.GetDimension(Dimension.Width)).ShouldBeTrue();
     float.IsNaN(childNode.Layout.GetDimension(Dimension.Height)).ShouldBeTrue();
     childNode.IsDirty.ShouldBeTrue();
 
-    // Reinsert the child and recalculate - layout should be valid again
     rootNode.InsertChild(childNode, 0);
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 

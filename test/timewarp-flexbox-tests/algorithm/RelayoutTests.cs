@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for relayout behavior, ported from YGRelayoutTest.cpp.
-/// </summary>
 public class RelayoutTests
 {
   public void dont_cache_computed_flex_basis_between_layouts()
@@ -157,7 +154,6 @@ public class RelayoutTests
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(306f);
 
-    // Relayout starts here
     rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(456f));
     rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(432f));
 

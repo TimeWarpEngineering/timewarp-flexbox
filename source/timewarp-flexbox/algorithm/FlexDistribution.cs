@@ -6,40 +6,25 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports distributeFreeSpaceFirstPass, distributeFreeSpaceSecondPass and resolveFlexibleLength from yoga CalculateLayout.cpp.
+// - Two fixed passes deviate from the W3C resolve-flexible-lengths loop, which repeats until no item violates its
+//   min/max. Yoga does exactly two passes: simpler, and the pass count is known so performance is bounded.
+//   It does not handle every case the spec does.
+// - First pass: items whose min/max constraint triggers are frozen at the clamped size, and their size and flex factor
+//   are removed from the remaining free space and factor totals. Excluding them lets the same constraint trigger in
+//   the second pass, giving an identical size in both passes.
+// - Second pass: distributes the remaining space with the adjusted totals and recursively lays out each child with the
+//   updated main size. A child with an aspect ratio derives its cross size from its main size. A stretch-aligned child
+//   takes the available cross dimension. A child with no definite cross dimension is measured from its content.
+// - ResolveFlexibleLength: after it runs the children have their final main sizes; the delta consumed by the second
+//   pass is subtracted from the line's remaining free space.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides flex space distribution functions that implement flex-grow and flex-shrink.
-/// This is the core of the flexbox sizing algorithm - a two-pass approach that handles min/max constraints.
-/// </summary>
-/// <remarks>
-/// <para>
-/// This implementation uses a simplified two-pass algorithm that deviates from the W3C spec.
-/// The spec describes a process that repeats until no items violate constraints.
-/// Yoga uses exactly two passes for performance:
-/// </para>
-/// <list type="number">
-/// <item>First Pass: Find clamped items, exclude them from flex factor totals</item>
-/// <item>Second Pass: Distribute space using adjusted totals</item>
-/// </list>
-/// </remarks>
 internal static class FlexDistribution
 {
-  /// <summary>
-  /// First pass: Detects flex items whose min/max constraints trigger and freezes them at those sizes.
-  /// For those flexible items whose min and max constraints are triggered, their clamped size
-  /// is removed from the remaining free space.
-  /// </summary>
-  /// <param name="flexLine">The flex line being processed (modified).</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="mainAxisFlexDirection">The main axis direction.</param>
-  /// <param name="ownerWidth">The owner width.</param>
-  /// <param name="mainAxisOwnerSize">The main axis size of the owner.</param>
-  /// <param name="availableInnerMainDim">The available inner main dimension.</param>
-  /// <param name="availableInnerWidth">The available inner width.</param>
-  /// <remarks>
-  /// This corresponds to distributeFreeSpaceFirstPass in CalculateLayout.cpp (lines 821-906).
-  /// </remarks>
   public static void DistributeFreeSpaceFirstPass(
       FlexLine flexLine,
       Direction direction,
@@ -71,10 +56,8 @@ internal static class FlexDistribution
 
       if (flexLineRunningLayout.RemainingFreeSpace < 0)
       {
-        // Shrink case
         flexShrinkScaledFactor = -currentLineChildNode.ResolveFlexShrink() * childFlexBasis;
 
-        // Is this child able to shrink?
         if (Comparison.IsDefined(flexShrinkScaledFactor) && flexShrinkScaledFactor != 0)
         {
           baseMainSize = childFlexBasis +
@@ -93,10 +76,6 @@ internal static class FlexDistribution
           if (Comparison.IsDefined(baseMainSize) && Comparison.IsDefined(boundMainSize) &&
               !Comparison.InexactEquals(baseMainSize, boundMainSize))
           {
-            // By excluding this item's size and flex factor from remaining, this
-            // item's min/max constraints should also trigger in the second pass
-            // resulting in the item's size calculation being identical in the
-            // first and second passes.
             deltaFreeSpace += boundMainSize - childFlexBasis;
             flexLineRunningLayout.TotalFlexShrinkScaledFactors -=
                 (-currentLineChildNode.ResolveFlexShrink() *
@@ -107,10 +86,8 @@ internal static class FlexDistribution
       else if (Comparison.IsDefined(flexLineRunningLayout.RemainingFreeSpace) &&
                flexLineRunningLayout.RemainingFreeSpace > 0)
       {
-        // Grow case
         flexGrowFactor = currentLineChildNode.ResolveFlexGrow();
 
-        // Is this child able to grow?
         if (Comparison.IsDefined(flexGrowFactor) && flexGrowFactor != 0)
         {
           baseMainSize = childFlexBasis +
@@ -128,10 +105,6 @@ internal static class FlexDistribution
           if (Comparison.IsDefined(baseMainSize) && Comparison.IsDefined(boundMainSize) &&
               !Comparison.InexactEquals(baseMainSize, boundMainSize))
           {
-            // By excluding this item's size and flex factor from remaining, this
-            // item's min/max constraints should also trigger in the second pass
-            // resulting in the item's size calculation being identical in the
-            // first and second passes.
             deltaFreeSpace += boundMainSize - childFlexBasis;
             flexLineRunningLayout.TotalFlexGrowFactors -= flexGrowFactor;
           }
@@ -143,31 +116,6 @@ internal static class FlexDistribution
     flexLine.FlexLineRunningLayout = flexLineRunningLayout;
   }
 
-  /// <summary>
-  /// Second pass: Distributes remaining space to flexible items and recursively layouts each child.
-  /// This function should be called after distributeFreeSpaceFirstPass.
-  /// </summary>
-  /// <param name="flexLine">The flex line being processed (modified).</param>
-  /// <param name="node">The parent node.</param>
-  /// <param name="mainAxisFlexDirection">The main axis direction.</param>
-  /// <param name="crossAxisFlexDirection">The cross axis direction.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="ownerWidth">The owner width.</param>
-  /// <param name="mainAxisOwnerSize">The main axis size of the owner.</param>
-  /// <param name="availableInnerMainDim">The available inner main dimension.</param>
-  /// <param name="availableInnerCrossDim">The available inner cross dimension.</param>
-  /// <param name="availableInnerWidth">The available inner width.</param>
-  /// <param name="availableInnerHeight">The available inner height.</param>
-  /// <param name="mainAxisOverflows">Whether the main axis has overflow.</param>
-  /// <param name="crossDimSizingMode">The sizing mode for the cross dimension.</param>
-  /// <param name="performLayout">Whether to perform full layout vs. measure only.</param>
-  /// <param name="layoutMarkerLayoutData">Layout metrics tracking data.</param>
-  /// <param name="depth">The current recursion depth.</param>
-  /// <param name="generationCount">The current generation count.</param>
-  /// <returns>The delta free space consumed.</returns>
-  /// <remarks>
-  /// This corresponds to distributeFreeSpaceSecondPass in CalculateLayout.cpp (lines 622-816).
-  /// </remarks>
   public static float DistributeFreeSpaceSecondPass(
       FlexLine flexLine,
       Node node,
@@ -214,10 +162,8 @@ internal static class FlexDistribution
       if (Comparison.IsDefined(flexLineRunningLayout.RemainingFreeSpace) &&
           flexLineRunningLayout.RemainingFreeSpace < 0)
       {
-        // Shrink case
         flexShrinkScaledFactor = -currentLineChildNode.ResolveFlexShrink() * childFlexBasis;
 
-        // Is this child able to shrink?
         if (flexShrinkScaledFactor != 0)
         {
           float childSize;
@@ -247,10 +193,8 @@ internal static class FlexDistribution
       else if (Comparison.IsDefined(flexLineRunningLayout.RemainingFreeSpace) &&
                flexLineRunningLayout.RemainingFreeSpace > 0)
       {
-        // Grow case
         flexGrowFactor = currentLineChildNode.ResolveFlexGrow();
 
-        // Is this child able to grow?
         if (!float.IsNaN(flexGrowFactor) && flexGrowFactor != 0)
         {
           updatedMainSize = BoundAxis.BoundAxisValue(
@@ -279,7 +223,6 @@ internal static class FlexDistribution
 
       if (childStyle.AspectRatio.IsDefined)
       {
-        // Aspect ratio defined: derive cross size from main size
         childCrossSize = isMainAxisRow
             ? (childMainSize - marginMain) / childStyle.AspectRatio.Unwrap()
             : (childMainSize - marginMain) * childStyle.AspectRatio.Unwrap();
@@ -294,13 +237,11 @@ internal static class FlexDistribution
                !currentLineChildNode.Style.FlexStartMarginIsAuto(crossAxisFlexDirection, direction) &&
                !currentLineChildNode.Style.FlexEndMarginIsAuto(crossAxisFlexDirection, direction))
       {
-        // Stretch alignment: use available cross dim
         childCrossSize = availableInnerCrossDim;
         childCrossSizingMode = SizingMode.StretchFit;
       }
       else if (!currentLineChildNode.HasDefiniteLength(crossAxisFlexDirection.GetDimension(), availableInnerCrossDim))
       {
-        // No definite cross dimension: measure content
         childCrossSize = availableInnerCrossDim;
         childCrossSizingMode = Comparison.IsUndefined(childCrossSize)
             ? SizingMode.MaxContent
@@ -308,7 +249,6 @@ internal static class FlexDistribution
       }
       else
       {
-        // Definite cross dimension
         childCrossSize = currentLineChildNode
             .GetResolvedDimension(direction, crossAxisFlexDirection.GetDimension(), availableInnerCrossDim, availableInnerWidth)
             .Unwrap() + marginCross;
@@ -322,7 +262,6 @@ internal static class FlexDistribution
             : SizingMode.StretchFit;
       }
 
-      // Apply max size constraints
       LayoutHelpers.ConstrainMaxSizeForMode(
           currentLineChildNode,
           direction,
@@ -355,7 +294,6 @@ internal static class FlexDistribution
 
       bool isLayoutPass = performLayout && !requiresStretchLayout;
 
-      // Recursively call the layout algorithm for this child with the updated main size.
       if (FlexBasis.CalculateLayoutInternalFunc is not null)
       {
         FlexBasis.CalculateLayoutInternalFunc(
@@ -382,39 +320,6 @@ internal static class FlexDistribution
     return deltaFreeSpace;
   }
 
-  /// <summary>
-  /// Orchestrates the two-pass flex resolution algorithm.
-  /// At the end of this function the child nodes would have the proper size assigned to them.
-  /// </summary>
-  /// <param name="node">The parent node.</param>
-  /// <param name="flexLine">The flex line being processed (modified).</param>
-  /// <param name="mainAxisFlexDirection">The main axis direction.</param>
-  /// <param name="crossAxisFlexDirection">The cross axis direction.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="ownerWidth">The owner width.</param>
-  /// <param name="mainAxisOwnerSize">The main axis size of the owner.</param>
-  /// <param name="availableInnerMainDim">The available inner main dimension.</param>
-  /// <param name="availableInnerCrossDim">The available inner cross dimension.</param>
-  /// <param name="availableInnerWidth">The available inner width.</param>
-  /// <param name="availableInnerHeight">The available inner height.</param>
-  /// <param name="mainAxisOverflows">Whether the main axis has overflow.</param>
-  /// <param name="crossDimSizingMode">The sizing mode for the cross dimension.</param>
-  /// <param name="performLayout">Whether to perform full layout vs. measure only.</param>
-  /// <param name="layoutMarkerLayoutData">Layout metrics tracking data.</param>
-  /// <param name="depth">The current recursion depth.</param>
-  /// <param name="generationCount">The current generation count.</param>
-  /// <remarks>
-  /// <para>
-  /// This corresponds to resolveFlexibleLength in CalculateLayout.cpp (lines 930-980).
-  /// </para>
-  /// <para>
-  /// This two pass approach for resolving min/max constraints deviates from the spec.
-  /// The spec (https://www.w3.org/TR/CSS-flexbox-1/#resolve-flexible-lengths) describes a
-  /// process that needs to be repeated a variable number of times. The algorithm
-  /// implemented here won't handle all cases but it was simpler to implement and
-  /// it mitigates performance concerns because we know exactly how many passes it'll do.
-  /// </para>
-  /// </remarks>
   public static void ResolveFlexibleLength(
       Node node,
       FlexLine flexLine,
@@ -439,7 +344,6 @@ internal static class FlexDistribution
 
     float originalFreeSpace = flexLine.FlexLineRunningLayout.RemainingFreeSpace;
 
-    // First pass: detect the flex items whose min/max constraints trigger
     DistributeFreeSpaceFirstPass(
         flexLine,
         direction,
@@ -449,7 +353,6 @@ internal static class FlexDistribution
         availableInnerMainDim,
         availableInnerWidth);
 
-    // Second pass: resolve the sizes of the flexible items
     float distributedFreeSpace = DistributeFreeSpaceSecondPass(
         flexLine,
         node,
@@ -469,7 +372,6 @@ internal static class FlexDistribution
         depth,
         generationCount);
 
-    // Update remaining free space
     FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
     flexLineRunningLayout.RemainingFreeSpace = originalFreeSpace - distributedFreeSpace;
     flexLine.FlexLineRunningLayout = flexLineRunningLayout;

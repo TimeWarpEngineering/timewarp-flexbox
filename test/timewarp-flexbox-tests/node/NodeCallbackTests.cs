@@ -6,14 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGNodeCallbackTest.cpp.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for measure and baseline callbacks.
-/// Ported from C++ YGNodeCallbackTest.cpp.
-/// </summary>
 public class NodeCallbackTests
 {
   public void hasMeasureFunc_initial()

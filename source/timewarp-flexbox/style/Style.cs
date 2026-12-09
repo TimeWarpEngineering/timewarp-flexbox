@@ -6,72 +6,57 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - Owner: the node owning this style is marked dirty when a style value changes. In C++ Yoga mutation goes
+//   through YGNodeStyleSet* -> updateStyle, which compares old and new and dirties only on change. This port
+//   exposes Style directly, so the same compare-and-dirty lives in the setters.
+// - Aspect ratio: degenerate values act as auto (https://drafts.csswg.org/css-sizing-4/#valdef-aspect-ratio-ratio).
+// - Total margin for an axis does not depend on direction, so it hardcodes LTR to avoid piping direction through.
+// - Non-inlinable values live in the StyleValuePool; the handle fields reference it.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Style represents all the styling properties for a flex node.
-/// This is a direct port of C++ yoga/style/Style.h.
-/// </summary>
-/// <remarks>
-/// Design Decision: In C++, Style uses bit-fields for enum storage to minimize memory.
-/// In C#, we use regular properties since bit-field optimization would require unsafe code.
-/// The StyleValuePool is used for efficient storage of length/number values.
-/// </remarks>
 public sealed class Style : IEquatable<Style>
 {
-  /// <summary>Default flex-grow value (0.0f).</summary>
   public const float DefaultFlexGrow = 0.0f;
 
-  /// <summary>Default flex-shrink value (0.0f).</summary>
   public const float DefaultFlexShrink = 0.0f;
 
-  /// <summary>Web-compatible default flex-shrink value (1.0f).</summary>
   public const float WebDefaultFlexShrink = 1.0f;
 
   #region Private Fields
 
-  // StyleValueHandle fields for pooled values
   private StyleValueHandle FlexStyleValueHandle;
   private StyleValueHandle FlexGrowStyleValueHandle;
   private StyleValueHandle FlexShrinkStyleValueHandle;
   private StyleValueHandle FlexBasisStyleValueHandle = StyleValueHandle.AutoStyleValueHandle;
 
-  // Edge arrays (margin, position, padding, border)
   private readonly StyleValueHandle[] MarginHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
   private readonly StyleValueHandle[] PositionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
   private readonly StyleValueHandle[] PaddingHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
   private readonly StyleValueHandle[] BorderHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
 
-  // Gutter array (gap)
   private readonly StyleValueHandle[] GapHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Gutter>()];
 
-  // Dimension arrays
   private readonly StyleValueHandle[] DimensionHandles =
   [
-      StyleValueHandle.AutoStyleValueHandle, // Width
-        StyleValueHandle.AutoStyleValueHandle  // Height
+      StyleValueHandle.AutoStyleValueHandle,
+        StyleValueHandle.AutoStyleValueHandle
   ];
   private readonly StyleValueHandle[] MinDimensionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Dimension>()];
   private readonly StyleValueHandle[] MaxDimensionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Dimension>()];
 
-  // Aspect ratio
   private StyleValueHandle AspectRatioStyleValueHandle;
 
-  // The value pool for storing non-inlinable values
   private readonly StyleValuePool StyleValuePool = new();
 
-  // The node owning this style, marked dirty when a style value changes.
-  // In C++ Yoga, mutation goes through YGNodeStyleSet* -> updateStyle, which
-  // compares the new value to the old one and calls markDirtyAndPropagate
-  // only on change. The C# port exposes Style directly, so the same
-  // compare-and-dirty behavior lives in the setters themselves.
   internal Node? OwnerNode;
 
   #endregion
 
   #region Enum Properties
 
-  /// <summary>Gets or sets the text direction.</summary>
   public Direction Direction
   {
     get;
@@ -85,7 +70,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Direction.Inherit;
 
-  /// <summary>Gets or sets the flex direction.</summary>
   public FlexDirection FlexDirection
   {
     get;
@@ -99,7 +83,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = FlexDirection.Column;
 
-  /// <summary>Gets or sets how content is justified along the main axis.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Justify JustifyContent
   {
@@ -114,7 +97,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Justify.FlexStart;
 
-  /// <summary>Gets or sets how lines are aligned along the cross axis.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignContent
   {
@@ -129,7 +111,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Align.FlexStart;
 
-  /// <summary>Gets or sets how items are aligned along the cross axis.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignItems
   {
@@ -144,7 +125,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Align.Stretch;
 
-  /// <summary>Gets or sets how this item is aligned (overrides parent's align-items).</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignSelf
   {
@@ -159,7 +139,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Align.Auto;
 
-  /// <summary>Gets or sets the position type (static, relative, absolute).</summary>
   public PositionType PositionType
   {
     get;
@@ -173,7 +152,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = PositionType.Relative;
 
-  /// <summary>Gets or sets the flex wrap behavior.</summary>
   public Wrap FlexWrap
   {
     get;
@@ -187,7 +165,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Wrap.NoWrap;
 
-  /// <summary>Gets or sets the overflow behavior.</summary>
   public Overflow Overflow
   {
     get;
@@ -201,7 +178,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Overflow.Visible;
 
-  /// <summary>Gets or sets the display type.</summary>
   public Display Display
   {
     get;
@@ -215,7 +191,6 @@ public sealed class Style : IEquatable<Style>
     }
   } = Display.Flex;
 
-  /// <summary>Gets or sets the box-sizing mode.</summary>
   public BoxSizing BoxSizing
   {
     get;
@@ -233,7 +208,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Flex Properties
 
-  /// <summary>Gets or sets the flex shorthand value.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional Flex
   {
@@ -241,7 +215,6 @@ public sealed class Style : IEquatable<Style>
     set => StoreNumber(ref FlexStyleValueHandle, value);
   }
 
-  /// <summary>Gets or sets the flex-grow value.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional FlexGrow
   {
@@ -249,7 +222,6 @@ public sealed class Style : IEquatable<Style>
     set => StoreNumber(ref FlexGrowStyleValueHandle, value);
   }
 
-  /// <summary>Gets or sets the flex-shrink value.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional FlexShrink
   {
@@ -257,7 +229,6 @@ public sealed class Style : IEquatable<Style>
     set => StoreNumber(ref FlexShrinkStyleValueHandle, value);
   }
 
-  /// <summary>Gets or sets the flex-basis value.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public StyleSizeLength FlexBasis
   {
@@ -269,61 +240,42 @@ public sealed class Style : IEquatable<Style>
 
   #region Edge Properties (Margin, Position, Padding, Border)
 
-  /// <summary>Gets the margin for the specified edge.</summary>
   public StyleLength GetMargin(Edge edge) => StyleValuePool.GetLength(MarginHandles[YogaEnums.ToUnderlying(edge)]);
 
-  /// <summary>Sets the margin for the specified edge.</summary>
   public void SetMargin(Edge edge, StyleLength styleLength) => StoreLength(ref MarginHandles[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  /// <summary>Gets the position for the specified edge.</summary>
   public StyleLength GetPosition(Edge edge) => StyleValuePool.GetLength(PositionHandles[YogaEnums.ToUnderlying(edge)]);
 
-  /// <summary>Sets the position for the specified edge.</summary>
   public void SetPosition(Edge edge, StyleLength styleLength) => StoreLength(ref PositionHandles[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  /// <summary>Gets the padding for the specified edge.</summary>
   public StyleLength GetPadding(Edge edge) => StyleValuePool.GetLength(PaddingHandles[YogaEnums.ToUnderlying(edge)]);
 
-  /// <summary>Sets the padding for the specified edge.</summary>
   public void SetPadding(Edge edge, StyleLength styleLength) => StoreLength(ref PaddingHandles[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  /// <summary>Gets the border for the specified edge.</summary>
   public StyleLength GetBorder(Edge edge) => StyleValuePool.GetLength(BorderHandles[YogaEnums.ToUnderlying(edge)]);
 
-  /// <summary>Sets the border for the specified edge.</summary>
   public void SetBorder(Edge edge, StyleLength styleLength) => StoreLength(ref BorderHandles[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  /// <summary>Gets the gap for the specified gutter.</summary>
   public StyleLength GetGap(Gutter gutter) => StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(gutter)]);
 
-  /// <summary>Sets the gap for the specified gutter.</summary>
   public void SetGap(Gutter gutter, StyleLength styleLength) => StoreLength(ref GapHandles[YogaEnums.ToUnderlying(gutter)], styleLength);
 
   #endregion
 
   #region Dimension Properties
 
-  /// <summary>Gets the dimension (width or height) for the specified axis.</summary>
   public StyleSizeLength GetDimension(Dimension dimension) => StyleValuePool.GetSize(DimensionHandles[YogaEnums.ToUnderlying(dimension)]);
 
-  /// <summary>Sets the dimension (width or height) for the specified axis.</summary>
   public void SetDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref DimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  /// <summary>Gets the minimum dimension for the specified axis.</summary>
   public StyleSizeLength GetMinDimension(Dimension dimension) => StyleValuePool.GetSize(MinDimensionHandles[YogaEnums.ToUnderlying(dimension)]);
 
-  /// <summary>Sets the minimum dimension for the specified axis.</summary>
   public void SetMinDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref MinDimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  /// <summary>Gets the maximum dimension for the specified axis.</summary>
   public StyleSizeLength GetMaxDimension(Dimension dimension) => StyleValuePool.GetSize(MaxDimensionHandles[YogaEnums.ToUnderlying(dimension)]);
 
-  /// <summary>Sets the maximum dimension for the specified axis.</summary>
   public void SetMaxDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref MaxDimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  /// <summary>
-  /// Gets the resolved minimum dimension, accounting for box-sizing.
-  /// </summary>
   public FloatOptional ResolvedMinDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
   {
     FloatOptional floatOptional = GetMinDimension(dimension).Resolve(referenceLength);
@@ -336,9 +288,6 @@ public sealed class Style : IEquatable<Style>
     return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
-  /// <summary>
-  /// Gets the resolved maximum dimension, accounting for box-sizing.
-  /// </summary>
   public FloatOptional ResolvedMaxDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
   {
     FloatOptional floatOptional = GetMaxDimension(dimension).Resolve(referenceLength);
@@ -351,15 +300,12 @@ public sealed class Style : IEquatable<Style>
     return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
-  /// <summary>Gets or sets the aspect ratio.</summary>
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional AspectRatio
   {
     get => StyleValuePool.GetNumber(AspectRatioStyleValueHandle);
     set
     {
-      // Degenerate aspect ratios act as auto.
-      // See https://drafts.csswg.org/css-sizing-4/#valdef-aspect-ratio-ratio
       FloatOptional normalizedFloatOptional = value == 0.0f || float.IsInfinity(value.Unwrap())
           ? FloatOptional.Undefined
           : value;
@@ -402,7 +348,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Inset Query Methods
 
-  /// <summary>Returns true if any horizontal position inset is defined.</summary>
   public bool HorizontalInsetsDefined()
   {
     return PositionHandles[YogaEnums.ToUnderlying(Edge.Left)].IsDefined ||
@@ -413,7 +358,6 @@ public sealed class Style : IEquatable<Style>
            PositionHandles[YogaEnums.ToUnderlying(Edge.End)].IsDefined;
   }
 
-  /// <summary>Returns true if any vertical position inset is defined.</summary>
   public bool VerticalInsetsDefined()
   {
     return PositionHandles[YogaEnums.ToUnderlying(Edge.Top)].IsDefined ||
@@ -422,49 +366,41 @@ public sealed class Style : IEquatable<Style>
            PositionHandles[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined;
   }
 
-  /// <summary>Returns true if flex-start position is defined.</summary>
   public bool IsFlexStartPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction).IsDefined;
   }
 
-  /// <summary>Returns true if flex-start position is auto.</summary>
   public bool IsFlexStartPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction).IsAuto;
   }
 
-  /// <summary>Returns true if inline-start position is defined.</summary>
   public bool IsInlineStartPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction).IsDefined;
   }
 
-  /// <summary>Returns true if inline-start position is auto.</summary>
   public bool IsInlineStartPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction).IsAuto;
   }
 
-  /// <summary>Returns true if flex-end position is defined.</summary>
   public bool IsFlexEndPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction).IsDefined;
   }
 
-  /// <summary>Returns true if flex-end position is auto.</summary>
   public bool IsFlexEndPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction).IsAuto;
   }
 
-  /// <summary>Returns true if inline-end position is defined.</summary>
   public bool IsInlineEndPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction).IsDefined;
   }
 
-  /// <summary>Returns true if inline-end position is auto.</summary>
   public bool IsInlineEndPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction).IsAuto;
@@ -474,7 +410,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Compute Position Methods
 
-  /// <summary>Computes the flex-start position value.</summary>
   public float ComputeFlexStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction)
@@ -482,7 +417,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the inline-start position value.</summary>
   public float ComputeInlineStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction)
@@ -490,7 +424,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the flex-end position value.</summary>
   public float ComputeFlexEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction)
@@ -498,7 +431,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the inline-end position value.</summary>
   public float ComputeInlineEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction)
@@ -510,7 +442,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Compute Margin Methods
 
-  /// <summary>Computes the flex-start margin value.</summary>
   public float ComputeFlexStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.FlexStartEdge(), direction)
@@ -518,7 +449,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the inline-start margin value.</summary>
   public float ComputeInlineStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.InlineStartEdge(direction), direction)
@@ -526,7 +456,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the flex-end margin value.</summary>
   public float ComputeFlexEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.FlexEndEdge(), direction)
@@ -534,7 +463,6 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Computes the inline-end margin value.</summary>
   public float ComputeInlineEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.InlineEndEdge(direction), direction)
@@ -542,13 +470,11 @@ public sealed class Style : IEquatable<Style>
         .UnwrapOrDefault(0.0f);
   }
 
-  /// <summary>Returns true if flex-start margin is auto.</summary>
   public bool FlexStartMarginIsAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputeMargin(flexDirection.FlexStartEdge(), direction).IsAuto;
   }
 
-  /// <summary>Returns true if flex-end margin is auto.</summary>
   public bool FlexEndMarginIsAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputeMargin(flexDirection.FlexEndEdge(), direction).IsAuto;
@@ -558,7 +484,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Compute Border Methods
 
-  /// <summary>Computes the flex-start border value.</summary>
   public float ComputeFlexStartBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
@@ -566,7 +491,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the inline-start border value.</summary>
   public float ComputeInlineStartBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
@@ -574,7 +498,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the flex-end border value.</summary>
   public float ComputeFlexEndBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
@@ -582,7 +505,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the inline-end border value.</summary>
   public float ComputeInlineEndBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
@@ -594,7 +516,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Compute Padding Methods
 
-  /// <summary>Computes the flex-start padding value.</summary>
   public float ComputeFlexStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
@@ -602,7 +523,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the inline-start padding value.</summary>
   public float ComputeInlineStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
@@ -610,7 +530,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the flex-end padding value.</summary>
   public float ComputeFlexEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
@@ -618,7 +537,6 @@ public sealed class Style : IEquatable<Style>
         0.0f);
   }
 
-  /// <summary>Computes the inline-end padding value.</summary>
   public float ComputeInlineEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
@@ -630,35 +548,30 @@ public sealed class Style : IEquatable<Style>
 
   #region Compute Padding+Border Methods
 
-  /// <summary>Computes inline-start padding plus border.</summary>
   public float ComputeInlineStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeInlineStartPadding(flexDirection, direction, widthSize) +
            ComputeInlineStartBorder(flexDirection, direction);
   }
 
-  /// <summary>Computes flex-start padding plus border.</summary>
   public float ComputeFlexStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeFlexStartPadding(flexDirection, direction, widthSize) +
            ComputeFlexStartBorder(flexDirection, direction);
   }
 
-  /// <summary>Computes inline-end padding plus border.</summary>
   public float ComputeInlineEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeInlineEndPadding(flexDirection, direction, widthSize) +
            ComputeInlineEndBorder(flexDirection, direction);
   }
 
-  /// <summary>Computes flex-end padding plus border.</summary>
   public float ComputeFlexEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeFlexEndPadding(flexDirection, direction, widthSize) +
            ComputeFlexEndBorder(flexDirection, direction);
   }
 
-  /// <summary>Computes padding and border for a dimension.</summary>
   public float ComputePaddingAndBorderForDimension(Direction direction, Dimension dimension, float widthSize)
   {
     FlexDirection forDimensionFlexDirection = dimension == Dimension.Width
@@ -669,23 +582,18 @@ public sealed class Style : IEquatable<Style>
            ComputeFlexEndPaddingAndBorder(forDimensionFlexDirection, direction, widthSize);
   }
 
-  /// <summary>Computes the total border for an axis.</summary>
   public float ComputeBorderForAxis(FlexDirection flexDirection)
   {
     return ComputeInlineStartBorder(flexDirection, Direction.LTR) +
            ComputeInlineEndBorder(flexDirection, Direction.LTR);
   }
 
-  /// <summary>Computes the total margin for an axis.</summary>
   public float ComputeMarginForAxis(FlexDirection flexDirection, float widthSize)
   {
-    // The total margin for a given axis does not depend on the direction
-    // so hardcoding LTR here to avoid piping direction to this function
     return ComputeInlineStartMargin(flexDirection, Direction.LTR, widthSize) +
            ComputeInlineEndMargin(flexDirection, Direction.LTR, widthSize);
   }
 
-  /// <summary>Computes the gap for an axis.</summary>
   public float ComputeGapForAxis(FlexDirection flexDirection, float ownerSize)
   {
     StyleLength gapStyleLength = flexDirection.IsRow() ? ComputeColumnGap() : ComputeRowGap();
@@ -828,9 +736,6 @@ public sealed class Style : IEquatable<Style>
 
   #region Equality
 
-  /// <summary>
-  /// Checks equality with another Style.
-  /// </summary>
   public bool Equals(Style? other)
   {
     if (other is null)
@@ -869,10 +774,8 @@ public sealed class Style : IEquatable<Style>
            NumbersEqual(AspectRatioStyleValueHandle, StyleValuePool, other.AspectRatioStyleValueHandle, other.StyleValuePool);
   }
 
-  /// <inheritdoc />
   public override bool Equals(object? obj) => Equals(obj as Style);
 
-  /// <inheritdoc />
   public override int GetHashCode()
   {
     HashCode hashCode = new();
@@ -890,11 +793,9 @@ public sealed class Style : IEquatable<Style>
     return hashCode.ToHashCode();
   }
 
-  /// <summary>Equality operator.</summary>
   public static bool operator ==(Style? leftStyle, Style? rightStyle) =>
       leftStyle is null ? rightStyle is null : leftStyle.Equals(rightStyle);
 
-  /// <summary>Inequality operator.</summary>
   public static bool operator !=(Style? leftStyle, Style? rightStyle) => !(leftStyle == rightStyle);
 
   private static bool NumbersEqual(

@@ -6,27 +6,24 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGPersistentNodeCloningTest.cpp.
+// NodeWrapper is the C# equivalent of the C++ fixture's NodeWrapper: it pairs a node with its children's wrappers through the node context.
+// The static onClone holder mirrors the C++ fixture's static onClone function so the observer can be swapped mid-test.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for persistent node cloning via the clone node callback.
-/// Ported from C++ YGPersistentNodeCloningTest.cpp.
-/// </summary>
 public class PersistentNodeCloningTests
 {
-  /// <summary>
-  /// C# equivalent of the C++ test fixture's NodeWrapper: pairs a yoga node with
-  /// the wrapper objects of its children, wiring the wrapper into the node context.
-  /// </summary>
   private sealed class NodeWrapper
   {
     public FlexNode Node { get; }
     public List<NodeWrapper> Children { get; }
 
-    // Fresh node, optionally with children.
     public NodeWrapper(FlexConfig config, List<NodeWrapper>? children = null)
     {
       Node = new FlexNode(config);
@@ -35,7 +32,6 @@ public class PersistentNodeCloningTests
       AttachChildren();
     }
 
-    // Clone, with current children, for mutation.
     public NodeWrapper(NodeWrapper otherNodeWrapper)
     {
       Node = otherNodeWrapper.Node.Clone();
@@ -44,7 +40,6 @@ public class PersistentNodeCloningTests
       Children = [.. otherNodeWrapper.Children];
     }
 
-    // Clone, with new children.
     public NodeWrapper(NodeWrapper otherNodeWrapper, List<NodeWrapper> children)
     {
       Node = otherNodeWrapper.Node.Clone();
@@ -65,8 +60,6 @@ public class PersistentNodeCloningTests
 
       Node.SetChildren(childNodes);
 
-      // Claim first ownership of not yet owned nodes, to avoid immediately
-      // cloning them.
       foreach (NodeWrapper childNodeWrapper in Children)
       {
         childNodeWrapper.Node.Owner ??= Node;
@@ -74,10 +67,6 @@ public class PersistentNodeCloningTests
     }
   }
 
-  /// <summary>
-  /// Holds the per-test onClone observer so it can be swapped mid-test,
-  /// mirroring the C++ fixture's static onClone function.
-  /// </summary>
   private sealed class CloneObserver
   {
     public Action<FlexNode, FlexNode?, int> OnClone { get; set; } = (_, _, _) => { };
@@ -103,17 +92,6 @@ public class PersistentNodeCloningTests
 
   public void changing_sibling_height_does_not_clone_neighbors()
   {
-    // <ScrollView>
-    //   <View id="Sibling" style={{ height: 1 }} />
-    //   <View id="A" style={{ height: 1 }}>
-    //     <View id="B">
-    //       <View id="C">
-    //         <View id="D"/>
-    //       </View>
-    //     </View>
-    //   </View>
-    // </ScrollView>
-
     CloneObserver cloneObserver = new();
     FlexConfig config = CreateConfig(cloneObserver);
 
@@ -133,7 +111,6 @@ public class PersistentNodeCloningTests
     scrollViewNodeWrapper.Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
     scrollViewNodeWrapper.Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    // We don't expect any cloning during the first layout
     cloneObserver.OnClone = (_, _, _) =>
         throw new ShouldAssertException("Unexpected node clone during first layout");
 
@@ -146,7 +123,6 @@ public class PersistentNodeCloningTests
     NodeWrapper scrollViewPrimeNodeWrapper = new(scrollViewNodeWrapper, [scrollContentViewPrimeNodeWrapper]);
 
     List<NodeWrapper> nodesCloned = [];
-    // We should only need to clone "A"
     cloneObserver.OnClone = (oldNode, _, _) =>
         nodesCloned.Add((NodeWrapper)oldNode.Context!);
 
@@ -158,10 +134,6 @@ public class PersistentNodeCloningTests
 
   public void clone_leaf_display_contents_node()
   {
-    // <View id="A">
-    //   <View id="B" style={{ display: 'contents' }} />
-    // </View>
-
     CloneObserver cloneObserver = new();
     FlexConfig config = CreateConfig(cloneObserver);
 
@@ -169,7 +141,6 @@ public class PersistentNodeCloningTests
     NodeWrapper aNodeWrapper = new(config, [bNodeWrapper]);
     bNodeWrapper.Node.Style.Display = Display.Contents;
 
-    // We don't expect any cloning during the first layout
     cloneObserver.OnClone = (_, _, _) =>
         throw new ShouldAssertException("Unexpected node clone during first layout");
 
@@ -178,7 +149,6 @@ public class PersistentNodeCloningTests
     NodeWrapper aPrimeNodeWrapper = new(config, [bNodeWrapper]);
 
     List<NodeWrapper> nodesCloned = [];
-    // We should clone "B"
     cloneObserver.OnClone = (oldNode, _, _) =>
         nodesCloned.Add((NodeWrapper)oldNode.Context!);
 

@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for rounding of measure function results, ported from YGRoundingMeasureFuncTest.cpp.
-/// </summary>
 public class RoundingMeasureFuncTests
 {
   private static YGSize MeasureFloor(FlexNode node, float width, MeasureMode widthMeasureMode, float height, MeasureMode heightMeasureMode)

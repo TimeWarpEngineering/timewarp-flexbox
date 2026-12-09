@@ -9,9 +9,6 @@
 
 namespace TimeWarp.Flexbox.Tests.Config;
 
-/// <summary>
-/// Tests for Config class functionality.
-/// </summary>
 public class ConfigTests
 {
   #region Default Values Tests
@@ -165,7 +162,6 @@ public class ConfigTests
   {
     TimeWarp.Flexbox.Config config = new();
     config.SetErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize);
-    // HasErrata checks if ANY of the specified flags are set
     config.HasErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
   }
 
@@ -304,7 +300,6 @@ public class ConfigTests
     object originalNode = new();
     object? result = config.CloneNode(originalNode, null, 0);
 
-    // When callback returns null, and no default clone exists, result is null
     result.ShouldBeNull();
   }
 
@@ -338,7 +333,6 @@ public class ConfigTests
     object originalNode = new();
     object? result = config.CloneNode(originalNode, null, 0);
 
-    // Without a callback and without Node implementation, returns null
     result.ShouldBeNull();
   }
 
@@ -501,7 +495,6 @@ public class ConfigTests
     ExperimentalFeatureSet experimentalFeatureSet = new();
     ExperimentalFeatureSet newExperimentalFeatureSet = experimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
 
-    // Original set should be unchanged
     experimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
     newExperimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
   }

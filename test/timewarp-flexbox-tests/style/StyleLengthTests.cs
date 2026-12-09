@@ -8,9 +8,6 @@
 
 namespace TimeWarp.Flexbox.Tests.Style;
 
-/// <summary>
-/// Tests for StyleLength.
-/// </summary>
 public class StyleLengthTests
 {
   #region Factory Methods
@@ -90,7 +87,7 @@ public class StyleLengthTests
   {
     StyleLength styleLength = StyleLength.Percent(50f);
     FloatOptional floatOptional = styleLength.Resolve(200f);
-    floatOptional.Unwrap().ShouldBe(100f); // 50% of 200 = 100
+    floatOptional.Unwrap().ShouldBe(100f);
   }
 
   public void ResolveAutoReturnsUndefined()
@@ -193,9 +190,6 @@ public class StyleLengthTests
   #endregion
 }
 
-/// <summary>
-/// Tests for StyleSizeLength.
-/// </summary>
 public class StyleSizeLengthTests
 {
   #region Factory Methods
@@ -265,7 +259,7 @@ public class StyleSizeLengthTests
   {
     StyleSizeLength styleSizeLength = StyleSizeLength.Percent(25f);
     FloatOptional floatOptional = styleSizeLength.Resolve(400f);
-    floatOptional.Unwrap().ShouldBe(100f); // 25% of 400 = 100
+    floatOptional.Unwrap().ShouldBe(100f);
   }
 
   public void ResolveMaxContentReturnsUndefined()

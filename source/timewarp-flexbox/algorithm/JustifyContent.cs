@@ -6,30 +6,25 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports the justify-content, cross-dimension and auto-margin steps of yoga CalculateLayout.cpp.
+// - With an at-most main size, remaining free space is forced to 0 when no min main dimension is given. When a min
+//   dimension exists, remaining free space is recomputed from it; minAvailableMainDim excludes padding and border.
+// - Main-axis positioning has two controls: the leading offset before the first item and the spacing between items.
+//   Negative free space (overflow) uses the fallback justify so items do not overflow in both directions.
+//   Space-around and space-evenly distribute the spacing evenly across items; space-around puts half the between-item
+//   space on the edges.
+// - When the flex step was skipped, measured dimensions were never computed, so DimensionWithMargin cannot be used.
+// - The main dimension of a line is the sum of the item dimensions plus the spacing. The cross dimension of a
+//   baseline-aligned line is maxAscent plus maxDescent; otherwise it is the maximum item dimension, since only one
+//   item fits in the cross dimension.
+// - The layout struct is copied, modified and reassigned because it is a value type.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides justify-content positioning along the main axis.
-/// </summary>
 internal static class JustifyContent
 {
-  /// <summary>
-  /// Positions items along the main axis according to justify-content,
-  /// handles auto margins, and calculates cross dimension based on item sizes.
-  /// </summary>
-  /// <param name="node">The parent flex container node.</param>
-  /// <param name="flexLine">The flex line being justified.</param>
-  /// <param name="mainAxisFlexDirection">The main axis direction.</param>
-  /// <param name="crossAxisFlexDirection">The cross axis direction.</param>
-  /// <param name="direction">The resolved direction (LTR/RTL).</param>
-  /// <param name="mainDimSizingMode">The sizing mode for the main dimension.</param>
-  /// <param name="crossDimSizingMode">The sizing mode for the cross dimension.</param>
-  /// <param name="mainAxisOwnerSize">The owner's size along the main axis.</param>
-  /// <param name="ownerWidth">The owner's width (used for percentage resolution).</param>
-  /// <param name="availableInnerMainDim">Available inner space along main axis.</param>
-  /// <param name="availableInnerCrossDim">Available inner space along cross axis.</param>
-  /// <param name="availableInnerWidth">Available inner width.</param>
-  /// <param name="performLayout">Whether to actually set positions (true) or just measure (false).</param>
   public static void JustifyMainAxis(
       Node node,
       FlexLine flexLine,
@@ -57,8 +52,6 @@ internal static class JustifyContent
 
     float gap = style.ComputeGapForAxis(mainAxisFlexDirection, availableInnerMainDim);
 
-    // If we are using "at most" rules in the main axis, make sure that
-    // remainingFreeSpace is 0 when min main dimension is not given
     if (mainDimSizingMode == SizingMode.FitContent &&
         flexLine.FlexLineRunningLayout.RemainingFreeSpace > 0)
     {
@@ -72,13 +65,6 @@ internal static class JustifyContent
 
         if (resolvedMinDimensionFloatOptional.IsDefined)
         {
-          // This condition makes sure that if the size of main dimension(after
-          // considering child nodes main dim, leading and trailing padding etc)
-          // falls below min dimension, then the remainingFreeSpace is reassigned
-          // considering the min dimension
-
-          // `minAvailableMainDim` denotes minimum available space in which child
-          // can be laid out, it will exclude space consumed by padding and border.
           float minAvailableMainDim = resolvedMinDimensionFloatOptional.Unwrap() -
               leadingPaddingAndBorderMain - trailingPaddingAndBorderMain;
           float occupiedSpaceByChildNodes =
@@ -104,13 +90,9 @@ internal static class JustifyContent
       }
     }
 
-    // In order to position the elements in the main axis, we have two controls.
-    // The space between the beginning and the first element and the space between
-    // each two elements.
     float leadingMainDim = 0;
     float betweenMainDim = gap;
 
-    // Use fallback alignment when there's negative free space (overflow)
     Justify contentJustify = flexLine.FlexLineRunningLayout.RemainingFreeSpace >= 0
         ? style.JustifyContent
         : AlignUtils.FallbackAlignment(style.JustifyContent);
@@ -134,13 +116,11 @@ internal static class JustifyContent
 
           break;
         case Justify.SpaceEvenly:
-          // Space is distributed evenly across all elements
           leadingMainDim = flexLine.FlexLineRunningLayout.RemainingFreeSpace /
               (flexLine.ItemsInFlowReadOnlyCollection.Count + 1);
           betweenMainDim += leadingMainDim;
           break;
         case Justify.SpaceAround:
-          // Space on the edges is half of the space between elements
           leadingMainDim = 0.5f * flexLine.FlexLineRunningLayout.RemainingFreeSpace /
               flexLine.ItemsInFlowReadOnlyCollection.Count;
           betweenMainDim += leadingMainDim * 2;
@@ -151,7 +131,6 @@ internal static class JustifyContent
       }
     }
 
-    // Update the layout struct - must copy, modify, reassign since it's a struct
     FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
     flexLineRunningLayout.MainDim = leadingPaddingAndBorderMain + leadingMainDim;
     flexLineRunningLayout.CrossDim = 0;
@@ -202,9 +181,6 @@ internal static class JustifyContent
       bool canSkipFlex = !performLayout && crossDimSizingMode == SizingMode.StretchFit;
       if (canSkipFlex)
       {
-        // If we skipped the flex step, then we can't rely on the measuredDims
-        // because they weren't computed. This means we can't call
-        // dimensionWithMargin.
         flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim +=
             childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth) +
@@ -220,16 +196,12 @@ internal static class JustifyContent
       }
       else
       {
-        // The main dimension is the sum of all the elements dimension plus
-        // the spacing.
         flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim +=
             childNode.DimensionWithMargin(mainAxisFlexDirection, availableInnerWidth);
 
         if (isNodeBaselineLayout)
         {
-          // If the child is baseline aligned then the cross dimension is
-          // calculated by adding maxAscent and maxDescent from the baseline.
           float ascent = Baseline.CalculateBaseline(childNode) +
               childNode.Style.ComputeFlexStartMargin(
                   FlexDirection.Column, direction, availableInnerWidth);
@@ -244,9 +216,6 @@ internal static class JustifyContent
         }
         else
         {
-          // The cross dimension is the max of the elements dimension since
-          // there can only be one element in that cross dimension in the case
-          // when the items are not baseline aligned
           flexLineRunningLayout.CrossDim = Comparison.MaxOrDefined(
               flexLineRunningLayout.CrossDim,
               childNode.DimensionWithMargin(crossAxisFlexDirection, availableInnerWidth));

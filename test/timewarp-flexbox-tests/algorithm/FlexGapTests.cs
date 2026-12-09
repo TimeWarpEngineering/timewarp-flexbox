@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Hand-written flex gap tests, ported from FlexGapTest.cpp.
-/// </summary>
 public class FlexGapTests
 {
   public void gap_negative_value()

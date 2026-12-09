@@ -6,11 +6,12 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// BitCount follows C++ bit_width of the max ordinal: 2 values -> 1, 4 values -> 2, 9 or 10 values -> 4.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Enums;
 
-/// <summary>
-/// Tests for Yoga enum ordinal counts and string conversions.
-/// </summary>
 public class YGEnumsTests
 {
   #region Ordinal Count Tests
@@ -436,7 +437,7 @@ public class YGEnumsTests
   public void ErrataShouldSupportBitwiseOr()
   {
     Errata combinedErrata = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize;
-    ((int)combinedErrata).ShouldBe(5); // 1 | 4 = 5
+    ((int)combinedErrata).ShouldBe(5);
   }
 
   public void ErrataShouldSupportHasFlag()
@@ -495,25 +496,21 @@ public class YGEnumsTests
 
   public void BitCountBoxSizingShouldReturnOne()
   {
-    // 2 values, max ordinal = 1, bit_width(1) = 1
     YogaEnums.BitCount<BoxSizing>().ShouldBe(1);
   }
 
   public void BitCountFlexDirectionShouldReturnTwo()
   {
-    // 4 values, max ordinal = 3, bit_width(3) = 2
     YogaEnums.BitCount<FlexDirection>().ShouldBe(2);
   }
 
   public void BitCountEdgeShouldReturnFour()
   {
-    // 9 values, max ordinal = 8, bit_width(8) = 4
     YogaEnums.BitCount<Edge>().ShouldBe(4);
   }
 
   public void BitCountAlignShouldReturnFour()
   {
-    // 10 values, max ordinal = 9, bit_width(9) = 4
     YogaEnums.BitCount<Align>().ShouldBe(4);
   }
 

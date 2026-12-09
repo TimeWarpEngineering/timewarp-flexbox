@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Hand-written aspect ratio tests, ported from YGAspectRatioTest.cpp.
-/// </summary>
 public class AspectRatioTests
 {
   private static YGSize Measure(FlexNode node, float width, MeasureMode widthMeasureMode, float height, MeasureMode heightMeasureMode)

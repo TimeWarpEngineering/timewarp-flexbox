@@ -9,9 +9,6 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Hand-written align-baseline tests, ported from YGAlignBaselineTest.cpp.
-/// </summary>
 public class AlignBaselineTests
 {
   private static float HalfHeightBaseline(FlexNode node, float width, float height)
@@ -43,7 +40,6 @@ public class AlignBaselineTests
     return node;
   }
 
-  // Test case for bug in T32999822
   public void align_baseline_parent_ht_not_specified()
   {
     FlexConfig config = new();

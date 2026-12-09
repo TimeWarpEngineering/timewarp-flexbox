@@ -6,30 +6,18 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports yoga/algorithm/Cache.cpp.
+// - CanUseCachedMeasurement: a cached entry with a negative computed width or height is never reused. Reuse is allowed
+//   when sizes match exactly, when the cached size was MaxContent and the new size still fits, when the new size is
+//   stricter but still valid for the cached measurement, or when the current size is exact (StretchFit) and equals
+//   the cached measured size.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides utilities for determining if cached layout measurements can be reused.
-/// </summary>
 internal static class Cache
 {
-  /// <summary>
-  /// Determines if a cached measurement can be reused based on the current sizing constraints.
-  /// </summary>
-  /// <param name="widthSizingMode">The current width sizing mode.</param>
-  /// <param name="availableWidth">The current available width.</param>
-  /// <param name="heightSizingMode">The current height sizing mode.</param>
-  /// <param name="availableHeight">The current available height.</param>
-  /// <param name="lastWidthSizingMode">The width sizing mode from the cached measurement.</param>
-  /// <param name="lastAvailableWidth">The available width from the cached measurement.</param>
-  /// <param name="lastHeightSizingMode">The height sizing mode from the cached measurement.</param>
-  /// <param name="lastAvailableHeight">The available height from the cached measurement.</param>
-  /// <param name="lastComputedWidth">The computed width from the cached measurement.</param>
-  /// <param name="lastComputedHeight">The computed height from the cached measurement.</param>
-  /// <param name="marginRow">The horizontal margin (start + end).</param>
-  /// <param name="marginColumn">The vertical margin (top + bottom).</param>
-  /// <param name="config">The configuration to use for pixel grid rounding.</param>
-  /// <returns>True if the cached measurement can be reused.</returns>
   public static bool CanUseCachedMeasurement(
       SizingMode widthSizingMode,
       float availableWidth,
@@ -45,7 +33,6 @@ internal static class Cache
       float marginColumn,
       Config? config)
   {
-    // Return false if either computed dimension is negative
     if ((Comparison.IsDefined(lastComputedHeight) && lastComputedHeight < 0) ||
         (Comparison.IsDefined(lastComputedWidth) && lastComputedWidth < 0))
     {
@@ -109,9 +96,6 @@ internal static class Cache
     return widthIsCompatible && heightIsCompatible;
   }
 
-  /// <summary>
-  /// Checks if the current size is exact (StretchFit) and matches the old measured size.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool SizeIsExactAndMatchesOldMeasuredSize(
       SizingMode sizeSizingMode,
@@ -122,9 +106,6 @@ internal static class Cache
            Comparison.InexactEquals(size, lastComputedSize);
   }
 
-  /// <summary>
-  /// Checks if the old measurement was MaxContent and the new size still fits.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool OldSizeIsMaxContentAndStillFits(
       SizingMode sizeSizingMode,
@@ -137,9 +118,6 @@ internal static class Cache
            (size >= lastComputedSize || Comparison.InexactEquals(size, lastComputedSize));
   }
 
-  /// <summary>
-  /// Checks if the new size is stricter but still valid for the cached measurement.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool NewSizeIsStricterAndStillValid(
       SizingMode sizeSizingMode,

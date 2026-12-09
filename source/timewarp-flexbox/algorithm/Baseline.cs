@@ -6,18 +6,17 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - CalculateBaseline: a custom baseline function wins. Otherwise the baseline comes from the first
+//   child on the first line that aligns to baseline or is the reference baseline, falling back to the
+//   first non-absolute child, and finally to the measured height. Absolute children are skipped.
+// - IsBaselineLayout: always false for column containers, because baseline alignment is a row concept.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides baseline calculation utilities for the layout algorithm.
-/// </summary>
 internal static class Baseline
 {
-  /// <summary>
-  /// Calculates the baseline represented as an offset from the top edge of the node.
-  /// </summary>
-  /// <param name="node">The node to calculate the baseline for.</param>
-  /// <returns>The baseline offset from the top of the node.</returns>
   public static float CalculateBaseline(Node node)
   {
     ArgumentNullException.ThrowIfNull(node);
@@ -75,11 +74,6 @@ internal static class Baseline
     return childBaseline + baselineChildNode.Layout.GetPosition(PhysicalEdge.Top);
   }
 
-  /// <summary>
-  /// Determines whether any of the children of this node participate in baseline alignment.
-  /// </summary>
-  /// <param name="node">The node to check.</param>
-  /// <returns>True if any children participate in baseline alignment.</returns>
   public static bool IsBaselineLayout(Node node)
   {
     ArgumentNullException.ThrowIfNull(node);

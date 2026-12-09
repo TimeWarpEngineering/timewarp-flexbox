@@ -21,8 +21,8 @@ internal sealed class BuildCommand : ICommand<Unit>
   internal sealed class Handler : IRequestHandler<BuildCommand, Unit>
   {
     private readonly ITerminal Terminal;
-    private BuildCommand Command = null!;
-    private CancellationToken Ct;
+    private BuildCommand BuildCommand = null!;
+    private CancellationToken CancellationToken;
     private string RepoRoot = null!;
 
     public Handler(ITerminal terminal)
@@ -32,8 +32,8 @@ internal sealed class BuildCommand : ICommand<Unit>
 
     public async ValueTask<Unit> Handle(BuildCommand command, CancellationToken ct)
     {
-      Command = command;
-      Ct = ct;
+      BuildCommand = command;
+      CancellationToken = ct;
 
       if (!FindRepoRoot())
       {
@@ -71,40 +71,40 @@ internal sealed class BuildCommand : ICommand<Unit>
 
     private async Task<bool> CleanAsync()
     {
-      if (!Command.Clean)
+      if (!BuildCommand.Clean)
       {
         return true;
       }
 
       Terminal.WriteLine("\nCleaning before build...");
-      CommandResult command = DotNet.Clean()
+      CommandResult commandResult = DotNet.Clean()
         .WithWorkingDirectory(RepoRoot)
         .WithNoValidation()
         .Build();
 
-      return await ExecuteAsync(command, "Clean failed!");
+      return await ExecuteAsync(commandResult, "Clean failed!");
     }
 
     private Task<bool> BuildAsync()
     {
       Terminal.WriteLine("\nBuilding...");
-      CommandResult command = DotNet.Build()
+      CommandResult commandResult = DotNet.Build()
         .WithConfiguration("Release")
         .WithWorkingDirectory(RepoRoot)
         .WithNoValidation()
         .Build();
 
-      return ExecuteAsync(command, "Build failed!");
+      return ExecuteAsync(commandResult, "Build failed!");
     }
 
-    private async Task<bool> ExecuteAsync(CommandResult command, string failureMessage)
+    private async Task<bool> ExecuteAsync(CommandResult commandResult, string failureMessage)
     {
-      if (Command.Quiet)
+      if (BuildCommand.Quiet)
       {
-        CommandOutput result = await command.CaptureAsync(Ct);
-        if (!result.Success)
+        CommandOutput commandOutput = await commandResult.CaptureAsync(CancellationToken);
+        if (!commandOutput.Success)
         {
-          Terminal.WriteErrorLine(result.Combined);
+          Terminal.WriteErrorLine(commandOutput.Combined);
           Terminal.WriteErrorLine(failureMessage.Red());
           Environment.ExitCode = 1;
           return false;
@@ -113,7 +113,7 @@ internal sealed class BuildCommand : ICommand<Unit>
         return true;
       }
 
-      int exitCode = await command.RunAsync(Ct);
+      int exitCode = await commandResult.RunAsync(CancellationToken);
       if (exitCode != 0)
       {
         Terminal.WriteErrorLine(failureMessage.Red());

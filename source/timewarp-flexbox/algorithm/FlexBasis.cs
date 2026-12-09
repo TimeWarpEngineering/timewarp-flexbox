@@ -6,26 +6,28 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - ComputeFlexBasisForChild (CalculateLayout.cpp, computeFlexBasisForChild) resolves in priority order:
+//   1 explicit flex-basis when the main axis size is defined, 2 a definite dimension in the main
+//   direction, 3 measuring the content, which may recurse into the layout function.
+// - Hypothetical main size is the flex basis clamped by min and max.
+// - Overflow: the W3C spec says nothing about the overflow property, but all major browsers implement
+//   the logic used here.
+// - A child with no defined cross size that stretches is measured exactly at the available inner
+//   size on the cross axis. Aspect ratio is handled before measuring.
+// - ComputeFlexBasisForChildren (computeFlexBasisForChildren) skips display:none and absolute children,
+//   sets initial positions only when performing layout, and accumulates totalOuterFlexBasis.
+// - Single flex child optimization: when sizing to content with a defined available space and exactly
+//   one child has both flex grow and shrink, its flex basis is set to 0. A second flexible child, or one
+//   lacking either, disables it.
+// - display:none children are only mutated during layout passes. Zeroing them in a measure-only pass
+//   adds nothing to the measurement but sets hasNewLayout on nodes the parent may never visit, leaking
+//   the flag into lazily shared clones.
+// - Delegate: avoids a circular dependency; it must be set before measuring.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Delegate for the internal layout calculation function.
-/// Used to avoid circular dependencies while computing flex basis.
-/// </summary>
-/// <param name="node">The node to layout.</param>
-/// <param name="availableWidth">Available width for layout.</param>
-/// <param name="availableHeight">Available height for layout.</param>
-/// <param name="ownerDirection">The owner's direction.</param>
-/// <param name="widthSizingMode">Width sizing mode.</param>
-/// <param name="heightSizingMode">Height sizing mode.</param>
-/// <param name="ownerWidth">Owner width for percentage calculations.</param>
-/// <param name="ownerHeight">Owner height for percentage calculations.</param>
-/// <param name="performLayout">Whether to perform full layout or just measurement.</param>
-/// <param name="layoutPassReason">The reason for this layout pass.</param>
-/// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
-/// <param name="depth">Current recursion depth.</param>
-/// <param name="generationCount">Current generation counter for cache invalidation.</param>
-/// <returns>True if the layout was performed, false if cached.</returns>
 internal delegate bool CalculateLayoutInternalFunc(
     Node node,
     float availableWidth,
@@ -41,41 +43,10 @@ internal delegate bool CalculateLayoutInternalFunc(
     int depth,
     uint generationCount);
 
-/// <summary>
-/// Provides flex basis calculation functions for the layout algorithm.
-/// These determine the initial size of flex items before flex grow/shrink is applied.
-/// </summary>
 internal static class FlexBasis
 {
-  /// <summary>
-  /// The delegate used for internal layout calculations.
-  /// Must be set before calling ComputeFlexBasisForChild with measurement.
-  /// </summary>
   public static CalculateLayoutInternalFunc? CalculateLayoutInternalFunc { get; set; }
 
-  /// <summary>
-  /// Computes the flex basis for a single child node.
-  /// </summary>
-  /// <param name="node">The parent node.</param>
-  /// <param name="childNode">The child node to compute flex basis for.</param>
-  /// <param name="width">Available width.</param>
-  /// <param name="widthSizingMode">Width sizing mode.</param>
-  /// <param name="height">Available height.</param>
-  /// <param name="ownerWidth">Owner width for percentage calculations.</param>
-  /// <param name="ownerHeight">Owner height for percentage calculations.</param>
-  /// <param name="heightSizingMode">Height sizing mode.</param>
-  /// <param name="direction">Resolved direction.</param>
-  /// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
-  /// <param name="depth">Current recursion depth.</param>
-  /// <param name="generationCount">Current generation counter.</param>
-  /// <remarks>
-  /// This corresponds to computeFlexBasisForChild in CalculateLayout.cpp (lines 66-264).
-  ///
-  /// Flex basis resolution priority:
-  /// 1. Explicit flex-basis if defined and main axis size is defined
-  /// 2. Definite dimension in main axis direction
-  /// 3. Measure the content (may recurse into calculateLayoutInternal)
-  /// </remarks>
   public static void ComputeFlexBasisForChild(
       Node node,
       Node childNode,
@@ -113,7 +84,6 @@ internal static class FlexBasis
     bool isRowStyleDimDefined = childNode.HasDefiniteLength(Dimension.Width, ownerWidth);
     bool isColumnStyleDimDefined = childNode.HasDefiniteLength(Dimension.Height, ownerHeight);
 
-    // If flex basis is defined and main axis size is defined, use flex basis directly
     if (resolvedFlexBasisFloatOptional.IsDefined && Comparison.IsDefined(mainAxisSize))
     {
       if (!childNode.Layout.ComputedFlexBasis.IsDefined ||
@@ -128,7 +98,6 @@ internal static class FlexBasis
     }
     else if (isMainAxisRow && isRowStyleDimDefined)
     {
-      // The width is definite, so use that as the flex basis
       FloatOptional paddingAndBorderFloatOptional = new(
           BoundAxis.PaddingAndBorderForAxis(childNode, FlexDirection.Row, direction, ownerWidth));
       childNode.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
@@ -137,7 +106,6 @@ internal static class FlexBasis
     }
     else if (!isMainAxisRow && isColumnStyleDimDefined)
     {
-      // The height is definite, so use that as the flex basis
       FloatOptional paddingAndBorderFloatOptional = new(
           BoundAxis.PaddingAndBorderForAxis(childNode, FlexDirection.Column, direction, ownerWidth));
       childNode.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
@@ -146,8 +114,6 @@ internal static class FlexBasis
     }
     else
     {
-      // Compute the flex basis and hypothetical main size (i.e. the clamped flex
-      // basis)
       childWidth = float.NaN;
       childHeight = float.NaN;
       childWidthSizingMode = SizingMode.MaxContent;
@@ -170,8 +136,6 @@ internal static class FlexBasis
         childHeightSizingMode = SizingMode.StretchFit;
       }
 
-      // The W3C spec doesn't say anything about the 'overflow' property, but all
-      // major browsers appear to implement the following logic
       if ((!isMainAxisRow && node.Style.Overflow == Overflow.Scroll) ||
           node.Style.Overflow != Overflow.Scroll)
       {
@@ -192,7 +156,6 @@ internal static class FlexBasis
         }
       }
 
-      // Handle aspect ratio
       FloatOptional childAspectRatioFloatOptional = childNode.Style.AspectRatio;
       if (childAspectRatioFloatOptional.IsDefined)
       {
@@ -210,8 +173,6 @@ internal static class FlexBasis
         }
       }
 
-      // If child has no defined size in the cross axis and is set to stretch, set
-      // the cross axis to be measured exactly with the available inner width
       bool hasExactWidth = Comparison.IsDefined(width) && widthSizingMode == SizingMode.StretchFit;
       bool childWidthStretch =
           AlignUtils.ResolveChildAlignment(node, childNode) == Align.Stretch &&
@@ -243,7 +204,6 @@ internal static class FlexBasis
         }
       }
 
-      // Apply max size constraints
       LayoutHelpers.ConstrainMaxSizeForMode(
           childNode,
           direction,
@@ -261,7 +221,6 @@ internal static class FlexBasis
           ref childHeightSizingMode,
           ref childHeight);
 
-      // Measure the child
       YogaAssert.Assert(
           CalculateLayoutInternalFunc is not null,
           "CalculateLayoutInternal delegate must be set before computing flex basis");
@@ -275,7 +234,7 @@ internal static class FlexBasis
           childHeightSizingMode,
           ownerWidth,
           ownerHeight,
-          false, // performLayout = false for measurement
+          false,
           LayoutPassReason.MeasureChild,
           layoutMarkerLayoutData,
           depth,
@@ -290,30 +249,6 @@ internal static class FlexBasis
     childNode.SetLayoutComputedFlexBasisGeneration(generationCount);
   }
 
-  /// <summary>
-  /// Computes the flex basis for all children of a node.
-  /// </summary>
-  /// <param name="node">The parent node.</param>
-  /// <param name="availableInnerWidth">Available inner width.</param>
-  /// <param name="availableInnerHeight">Available inner height.</param>
-  /// <param name="widthSizingMode">Width sizing mode.</param>
-  /// <param name="heightSizingMode">Height sizing mode.</param>
-  /// <param name="direction">Resolved direction.</param>
-  /// <param name="mainAxisFlexDirection">Main flex direction axis.</param>
-  /// <param name="performLayout">Whether to perform full layout (sets initial positions).</param>
-  /// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
-  /// <param name="depth">Current recursion depth.</param>
-  /// <param name="generationCount">Current generation counter.</param>
-  /// <returns>The total outer flex basis (sum of all children's flex basis + margins).</returns>
-  /// <remarks>
-  /// This corresponds to computeFlexBasisForChildren in CalculateLayout.cpp (lines 536-616).
-  ///
-  /// This function:
-  /// - Implements single flex child optimization
-  /// - Skips display:none and absolute positioned children
-  /// - Sets initial positions for children (when performLayout is true)
-  /// - Accumulates totalOuterFlexBasis
-  /// </remarks>
   public static float ComputeFlexBasisForChildren(
       Node node,
       float availableInnerWidth,
@@ -335,11 +270,8 @@ internal static class FlexBasis
     bool isMainAxisRow = mainAxisFlexDirection.IsRow();
     float mainAxisAvailableSize = isMainAxisRow ? availableInnerWidth : availableInnerHeight;
 
-    // Determine sizing mode for main dimension
     SizingMode mainDimSizingMode = isMainAxisRow ? widthSizingMode : heightSizingMode;
 
-    // If we're sizing to the content (StretchFit with defined available space),
-    // look for a single flex child optimization
     if (mainDimSizingMode == SizingMode.StretchFit)
     {
       foreach (Node childNode in node.LayoutLayoutableChildren)
@@ -355,9 +287,6 @@ internal static class FlexBasis
               Comparison.InexactEquals(childNode.ResolveFlexGrow(), 0.0f) ||
               Comparison.InexactEquals(childNode.ResolveFlexShrink(), 0.0f))
           {
-            // There is already a flexible child, or this flexible child
-            // doesn't have both flexGrow and flexShrink set, so we can't
-            // optimize
             singleFlexChildNode = null;
             break;
           }
@@ -378,10 +307,6 @@ internal static class FlexBasis
 
       if (childNode.Style.Display == Display.None)
       {
-        // Only mutate display:none children during layout passes. Zeroing them
-        // out during measure-only passes contributes nothing to the measurement,
-        // but sets hasNewLayout on nodes the parent's layout pass may never
-        // visit, leaking the flag into lazily-shared clones.
         if (performLayout)
         {
           LayoutHelpers.ZeroOutLayoutRecursively(childNode);
@@ -392,7 +317,6 @@ internal static class FlexBasis
         continue;
       }
 
-      // Set the initial position (relative to the owner) when performing layout
       if (performLayout)
       {
         Direction childDirection = childNode.ResolveDirection(direction);
@@ -404,7 +328,6 @@ internal static class FlexBasis
         continue;
       }
 
-      // Single flex child optimization: set flex basis to 0
       if (childNode == singleFlexChildNode)
       {
         childNode.SetLayoutComputedFlexBasis(new FloatOptional(0));

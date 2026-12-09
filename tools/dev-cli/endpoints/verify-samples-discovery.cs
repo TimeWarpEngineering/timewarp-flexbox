@@ -201,8 +201,8 @@ internal static class SampleDiscovery
 
   private static string[] ReadProjectFrameworks(string projectPath)
   {
-    XDocument document = XDocument.Load(projectPath);
-    string? multiple = document.Descendants("TargetFrameworks")
+    XDocument xDocument = XDocument.Load(projectPath);
+    string? multiple = xDocument.Descendants("TargetFrameworks")
       .Select(element => element.Value.Trim())
       .LastOrDefault(value => value.Length > 0);
     if (!string.IsNullOrEmpty(multiple))
@@ -210,7 +210,7 @@ internal static class SampleDiscovery
       return SplitFrameworks(multiple);
     }
 
-    string? single = document.Descendants("TargetFramework")
+    string? single = xDocument.Descendants("TargetFramework")
       .Select(element => element.Value.Trim())
       .LastOrDefault(value => value.Length > 0);
     return string.IsNullOrEmpty(single) ? [] : [single];

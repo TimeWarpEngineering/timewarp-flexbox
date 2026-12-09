@@ -6,14 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGDirtiedTest.cpp. The dirtied callback must fire once on explicit dirtying, not again while already dirty, and not for descendants or siblings.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for the dirtied callback.
-/// Ported from C++ YGDirtiedTest.cpp.
-/// </summary>
 public class DirtiedTests
 {
   public void dirtied()
@@ -30,11 +30,9 @@ public class DirtiedTests
 
     dirtiedCount.ShouldBe(0);
 
-    // `dirtied` MUST be called in case of explicit dirtying.
     rootNode.SetDirty(true);
     dirtiedCount.ShouldBe(1);
 
-    // `dirtied` MUST be called ONCE.
     rootNode.SetDirty(true);
     dirtiedCount.ShouldBe(1);
   }
@@ -63,11 +61,9 @@ public class DirtiedTests
 
     dirtiedCount.ShouldBe(0);
 
-    // `dirtied` MUST be called for the first time.
     rootChild0Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(1);
 
-    // `dirtied` must NOT be called for the second time.
     rootChild0Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(1);
   }
@@ -96,15 +92,12 @@ public class DirtiedTests
 
     dirtiedCount.ShouldBe(0);
 
-    // `dirtied` must NOT be called for descendants.
     rootNode.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(0);
 
-    // `dirtied` must NOT be called for the sibling node.
     rootChild1Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(0);
 
-    // `dirtied` MUST be called in case of explicit dirtying.
     rootChild0Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(1);
   }

@@ -6,21 +6,16 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports yoga/algorithm/BoundAxis.h.
+// - BoundAxisWithinMinAndMax clamps a value to the axis min and max; BoundAxisValue additionally keeps the value from going
+//   below padding plus border. Percentages resolve against widthSize.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides axis bounding utilities for the layout algorithm.
-/// </summary>
 internal static class BoundAxis
 {
-  /// <summary>
-  /// Gets the total padding and border for the specified axis.
-  /// </summary>
-  /// <param name="node">The node.</param>
-  /// <param name="flexDirection">The flex direction axis.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="widthSize">The width for percentage calculations.</param>
-  /// <returns>The total padding and border for the axis.</returns>
   public static float PaddingAndBorderForAxis(
       Node node,
       FlexDirection flexDirection,
@@ -33,16 +28,6 @@ internal static class BoundAxis
            node.Style.ComputeInlineEndPaddingAndBorder(flexDirection, direction, widthSize);
   }
 
-  /// <summary>
-  /// Bounds a value within the min and max dimensions for the specified axis.
-  /// </summary>
-  /// <param name="node">The node.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="flexDirection">The flex direction axis.</param>
-  /// <param name="floatOptional">The value to bound.</param>
-  /// <param name="axisSize">The size of the container along the axis.</param>
-  /// <param name="widthSize">The width for percentage calculations.</param>
-  /// <returns>The bounded value.</returns>
   public static FloatOptional BoundAxisWithinMinAndMax(
       Node node,
       Direction direction,
@@ -61,7 +46,7 @@ internal static class BoundAxis
       minFloatOptional = node.Style.ResolvedMinDimension(direction, Dimension.Height, axisSize, widthSize);
       maxFloatOptional = node.Style.ResolvedMaxDimension(direction, Dimension.Height, axisSize, widthSize);
     }
-    else // isRow
+    else
     {
       minFloatOptional = node.Style.ResolvedMinDimension(direction, Dimension.Width, axisSize, widthSize);
       maxFloatOptional = node.Style.ResolvedMaxDimension(direction, Dimension.Width, axisSize, widthSize);
@@ -80,17 +65,6 @@ internal static class BoundAxis
     return floatOptional;
   }
 
-  /// <summary>
-  /// Like BoundAxisWithinMinAndMax but also ensures that the value doesn't
-  /// go below the padding and border amount.
-  /// </summary>
-  /// <param name="node">The node.</param>
-  /// <param name="flexDirection">The flex direction axis.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="value">The value to bound.</param>
-  /// <param name="axisSize">The size of the container along the axis.</param>
-  /// <param name="widthSize">The width for percentage calculations.</param>
-  /// <returns>The bounded value.</returns>
   public static float BoundAxisValue(
       Node node,
       FlexDirection flexDirection,

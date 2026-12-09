@@ -10,15 +10,15 @@
 //   around YGNodeFree/YGNodeFreeRecursive, which have no equivalent under GC).
 #endregion
 
+#region Design
+// Ports YGPersistenceTest.cpp. Relayout with unchanged input keeps children referentially equal, and changed input clones them.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for persistent (persistent data structure style) node tree behavior.
-/// Ported from C++ YGPersistenceTest.cpp.
-/// </summary>
 public class PersistenceTests
 {
   public void cloning_shared_root()
@@ -58,14 +58,12 @@ public class PersistenceTests
     root2Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
 
     root2Node.GetChildCount().ShouldBe(2);
-    // The children should have referential equality at this point.
     root2Node.GetChild(0).ShouldBeSameAs(rootChild0Node);
     root2Node.GetChild(1).ShouldBeSameAs(rootChild1Node);
 
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 
     root2Node.GetChildCount().ShouldBe(2);
-    // Relayout with no changed input should result in referential equality.
     root2Node.GetChild(0).ShouldBeSameAs(rootChild0Node);
     root2Node.GetChild(1).ShouldBeSameAs(rootChild1Node);
 
@@ -74,13 +72,11 @@ public class PersistenceTests
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 
     root2Node.GetChildCount().ShouldBe(2);
-    // Relayout with changed input should result in cloned children.
     FlexNode root2Child0Node = root2Node.GetChild(0);
     FlexNode root2Child1Node = root2Node.GetChild(1);
     root2Child0Node.ShouldNotBeSameAs(rootChild0Node);
     root2Child1Node.ShouldNotBeSameAs(rootChild1Node);
 
-    // Everything in the root should remain unchanged.
     rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
     rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
@@ -96,7 +92,6 @@ public class PersistenceTests
     rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
     rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(25f);
 
-    // The new root now has new layout.
     root2Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     root2Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
     root2Node.Layout.GetDimension(Dimension.Width).ShouldBe(150f);
@@ -202,25 +197,20 @@ public class PersistenceTests
 
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 
-    // Original root is unchanged
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
     rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(60f);
     rootChild10Node.Layout.GetDimension(Dimension.Height).ShouldBe(35f);
     rootChild11Node.Layout.GetDimension(Dimension.Height).ShouldBe(25f);
 
-    // New root has new layout at the top
     root2Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
     root2Child1Node.Layout.GetDimension(Dimension.Height).ShouldBe(60f);
 
-    // The deeper children are untouched.
     root2Child1Node.GetChild(0).ShouldBeSameAs(rootChild10Node);
     root2Child1Node.GetChild(1).ShouldBeSameAs(rootChild11Node);
   }
 
   public void mixed_shared_and_owned_children()
   {
-    // Don't try this at home!
-
     FlexNode root0Node = new();
     FlexNode root1Node = new();
 

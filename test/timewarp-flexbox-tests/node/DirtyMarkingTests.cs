@@ -10,15 +10,16 @@
 // - dirty_parent_when_subtree_freed_recursive (relies on YGNodeFreeRecursive detaching the subtree)
 #endregion
 
+#region Design
+// Ports YGDirtyMarkingTest.cpp.
+// Removed children are marked dirty so layout is recomputed when a child is reused, for example in a recycling view system.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for dirty marking behavior.
-/// Ported from C++ YGDirtyMarkingTest.cpp.
-/// </summary>
 public class DirtyMarkingTests
 {
   public void dirty_propagation()
@@ -265,8 +266,6 @@ public class DirtyMarkingTests
 
     rootNode.RemoveChild(childNode);
 
-    // Child should be marked dirty after removal so layout is recalculated
-    // when the child is reused (e.g., in a recycling view system)
     childNode.IsDirty.ShouldBeTrue();
   }
 
@@ -293,7 +292,6 @@ public class DirtyMarkingTests
 
     rootNode.ClearChildren();
 
-    // All children should be marked dirty after removal
     child0Node.IsDirty.ShouldBeTrue();
     child1Node.IsDirty.ShouldBeTrue();
   }

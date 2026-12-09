@@ -6,14 +6,14 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports YGCloneNodeTest.cpp (cloning ownership).
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Node_;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for node cloning ownership behavior.
-/// Ported from C++ YGCloneNodeTest.cpp.
-/// </summary>
 public class CloneNodeTests
 {
   private static void RecursivelyAssertProperNodeOwnership(FlexNode node)
