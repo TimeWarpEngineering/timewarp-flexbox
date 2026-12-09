@@ -166,9 +166,9 @@ internal static class PixelGrid
               textRounding));
     }
 
-    foreach (Node child in node.Children)
+    foreach (Node childNode in node.Children)
     {
-      RoundLayoutResultsToPixelGrid(child, absoluteNodeLeft, absoluteNodeTop);
+      RoundLayoutResultsToPixelGrid(childNode, absoluteNodeLeft, absoluteNodeTop);
     }
   }
 }

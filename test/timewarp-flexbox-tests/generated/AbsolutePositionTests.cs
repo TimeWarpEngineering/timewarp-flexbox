@@ -17,1568 +17,1568 @@ public class AbsolutePositionTests
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void absolute_layout_width_height_left_auto_right()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Auto);
-    root_child0.Style.SetPosition(Edge.Right, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Auto);
+    rootChild0Node.Style.SetPosition(Edge.Right, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void absolute_layout_width_height_left_right_auto()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Right, StyleLength.Auto);
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Right, StyleLength.Auto);
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void absolute_layout_width_height_left_auto_right_auto()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Auto);
-    root_child0.Style.SetPosition(Edge.Right, StyleLength.Auto);
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Auto);
+    rootChild0Node.Style.SetPosition(Edge.Right, StyleLength.Auto);
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void absolute_layout_width_height_end_bottom()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.End, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.End, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void absolute_layout_start_top_end_bottom()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.End, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.End, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(80f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(80f);
   }
 
   public void absolute_layout_width_height_start_top_end_bottom()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.End, StyleLength.Points(10f));
-    root_child0.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Start, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.End, StyleLength.Points(10f));
+    rootChild0Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
   }
 
   public void do_not_clamp_height_of_absolute_node_to_height_of_its_overflow_hidden_parent()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root.Style.Overflow = Overflow.Hidden;
-    root.Style.FlexDirection = FlexDirection.Row;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootNode.Style.Overflow = Overflow.Hidden;
+    rootNode.Style.FlexDirection = FlexDirection.Row;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Start, StyleLength.Points(0f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Start, StyleLength.Points(0f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child0_child0 = new(config);
-    root_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root_child0.InsertChild(root_child0_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Child0Node = new(config);
+    rootChild0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootChild0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootChild0Node.InsertChild(rootChild0Child0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(-50f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(-50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
   }
 
   public void absolute_layout_within_border()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetBorder(Edge.All, StyleLength.Points(10f));
-    root.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-    root.Style.SetPadding(Edge.All, StyleLength.Points(10f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetBorder(Edge.All, StyleLength.Points(10f));
+    rootNode.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+    rootNode.Style.SetPadding(Edge.All, StyleLength.Points(10f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Points(0f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Points(0f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new(config);
-    root_child1.Style.PositionType = PositionType.Absolute;
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child1.Style.SetPosition(Edge.Right, StyleLength.Points(0f));
-    root_child1.Style.SetPosition(Edge.Bottom, StyleLength.Points(0f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new(config);
+    rootChild1Node.Style.PositionType = PositionType.Absolute;
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetPosition(Edge.Right, StyleLength.Points(0f));
+    rootChild1Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(0f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    FlexNode root_child2 = new(config);
-    root_child2.Style.PositionType = PositionType.Absolute;
-    root_child2.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child2.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child2.Style.SetPosition(Edge.Left, StyleLength.Points(0f));
-    root_child2.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
-    root_child2.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-    root.InsertChild(root_child2, 2);
+    FlexNode rootChild2Node = new(config);
+    rootChild2Node.Style.PositionType = PositionType.Absolute;
+    rootChild2Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild2Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild2Node.Style.SetPosition(Edge.Left, StyleLength.Points(0f));
+    rootChild2Node.Style.SetPosition(Edge.Top, StyleLength.Points(0f));
+    rootChild2Node.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild2Node, 2);
 
-    FlexNode root_child3 = new(config);
-    root_child3.Style.PositionType = PositionType.Absolute;
-    root_child3.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child3.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child3.Style.SetPosition(Edge.Right, StyleLength.Points(0f));
-    root_child3.Style.SetPosition(Edge.Bottom, StyleLength.Points(0f));
-    root_child3.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-    root.InsertChild(root_child3, 3);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild3Node = new(config);
+    rootChild3Node.Style.PositionType = PositionType.Absolute;
+    rootChild3Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild3Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild3Node.Style.SetPosition(Edge.Right, StyleLength.Points(0f));
+    rootChild3Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(0f));
+    rootChild3Node.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild3Node, 3);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(40f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(40f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(40f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(40f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child2.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(20f);
-    root_child2.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child2.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child2.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(20f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild2Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild2Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child3.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(30f);
-    root_child3.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child3.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child3.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild3Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(30f);
+    rootChild3Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild3Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild3Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(40f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(40f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(40f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(40f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child2.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(20f);
-    root_child2.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child2.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child2.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(20f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild2Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild2Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    root_child3.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(30f);
-    root_child3.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child3.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child3.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild3Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(30f);
+    rootChild3Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild3Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild3Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_align_items_and_justify_content_center()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_and_justify_content_flex_end()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.FlexEnd;
-    root.Style.JustifyContent = Justify.FlexEnd;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.FlexEnd;
+    rootNode.Style.JustifyContent = Justify.FlexEnd;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_justify_content_center()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_center()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_center_on_child_only()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root_child0.Style.AlignSelf = Align.Center;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootChild0Node.Style.AlignSelf = Align.Center;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_and_justify_content_center_and_top_position()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_and_justify_content_center_and_bottom_position()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root_child0.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootChild0Node.Style.SetPosition(Edge.Bottom, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_and_justify_content_center_and_left_position()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Points(5f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Points(5f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(5f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(5f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(5f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(5f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void absolute_layout_align_items_and_justify_content_center_and_right_position()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
-    root.Style.FlexGrow = 1f;
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(110f));
+    rootNode.Style.FlexGrow = 1f;
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
-    root_child0.Style.SetPosition(Edge.Right, StyleLength.Points(5f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(60f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(40f));
+    rootChild0Node.Style.SetPosition(Edge.Right, StyleLength.Points(5f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(45f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(45f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(110f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(45f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(45f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(30f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
 
   public void position_root_with_rtl_should_position_withoutdirection()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(52f));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(52f));
-    root.Style.SetPosition(Edge.Left, StyleLength.Points(72f));
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(52f));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(52f));
+    rootNode.Style.SetPosition(Edge.Left, StyleLength.Points(72f));
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(72f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(52f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(52f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(72f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(52f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(52f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(72f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(52f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(52f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(72f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(52f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(52f);
   }
 
   public void absolute_layout_percentage_bottom_based_on_parent_height()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetPosition(Edge.Top, StyleLength.Percent(50f));
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetPosition(Edge.Top, StyleLength.Percent(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new(config);
-    root_child1.Style.PositionType = PositionType.Absolute;
-    root_child1.Style.SetPosition(Edge.Bottom, StyleLength.Percent(50f));
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new(config);
+    rootChild1Node.Style.PositionType = PositionType.Absolute;
+    rootChild1Node.Style.SetPosition(Edge.Bottom, StyleLength.Percent(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(10f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    FlexNode root_child2 = new(config);
-    root_child2.Style.PositionType = PositionType.Absolute;
-    root_child2.Style.SetPosition(Edge.Top, StyleLength.Percent(10f));
-    root_child2.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
-    root_child2.Style.SetPosition(Edge.Bottom, StyleLength.Percent(10f));
-    root.InsertChild(root_child2, 2);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild2Node = new(config);
+    rootChild2Node.Style.PositionType = PositionType.Absolute;
+    rootChild2Node.Style.SetPosition(Edge.Top, StyleLength.Percent(10f));
+    rootChild2Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10f));
+    rootChild2Node.Style.SetPosition(Edge.Bottom, StyleLength.Percent(10f));
+    rootNode.InsertChild(rootChild2Node, 2);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(90f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(90f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    root_child2.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child2.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child2.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child2.Layout.GetDimension(Dimension.Height).ShouldBe(160f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild2Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild2Node.Layout.GetDimension(Dimension.Height).ShouldBe(160f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(90f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(90f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(10f);
 
-    root_child2.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
-    root_child2.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child2.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
-    root_child2.Layout.GetDimension(Dimension.Height).ShouldBe(160f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(90f);
+    rootChild2Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild2Node.Layout.GetDimension(Dimension.Width).ShouldBe(10f);
+    rootChild2Node.Layout.GetDimension(Dimension.Height).ShouldBe(160f);
   }
 
   public void absolute_layout_in_wrap_reverse_column_container()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.FlexWrap = Wrap.WrapReverse;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.FlexWrap = Wrap.WrapReverse;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
   }
 
   public void absolute_layout_in_wrap_reverse_row_container()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.FlexWrap = Wrap.WrapReverse;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.FlexWrap = Wrap.WrapReverse;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(80f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
   }
 
   public void absolute_layout_in_wrap_reverse_column_container_flex_end()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.FlexWrap = Wrap.WrapReverse;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.FlexWrap = Wrap.WrapReverse;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.AlignSelf = Align.FlexEnd;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.AlignSelf = Align.FlexEnd;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
   }
 
   public void absolute_layout_in_wrap_reverse_row_container_flex_end()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.FlexWrap = Wrap.WrapReverse;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.FlexWrap = Wrap.WrapReverse;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.AlignSelf = Align.FlexEnd;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.AlignSelf = Align.FlexEnd;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(80f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(20f);
   }
 
   public void percent_absolute_position_infinite_height()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new(config);
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Percent(20f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(20f));
-    root_child1.Style.SetPosition(Edge.Left, StyleLength.Percent(20f));
-    root_child1.Style.SetPosition(Edge.Top, StyleLength.Percent(20f));
-    root_child1.Style.PositionType = PositionType.Absolute;
-    root.InsertChild(root_child1, 1);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild1Node = new(config);
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Percent(20f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(20f));
+    rootChild1Node.Style.SetPosition(Edge.Left, StyleLength.Percent(20f));
+    rootChild1Node.Style.SetPosition(Edge.Top, StyleLength.Percent(20f));
+    rootChild1Node.Style.PositionType = PositionType.Absolute;
+    rootNode.InsertChild(rootChild1Node, 1);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(60f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(60f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(300f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(60f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child1.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
-    root_child1.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(60f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild1Node.Layout.GetDimension(Dimension.Width).ShouldBe(60f);
+    rootChild1Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
   }
 
   public void absolute_layout_percentage_height_based_on_padded_parent()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetPadding(Edge.Top, StyleLength.Points(10f));
-    root.Style.SetBorder(Edge.Top, StyleLength.Points(10f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetPadding(Edge.Top, StyleLength.Points(10f));
+    rootNode.Style.SetBorder(Edge.Top, StyleLength.Points(10f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(50f));
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(50f));
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(45f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(45f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(45f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(45f);
   }
 
   public void absolute_layout_percentage_height_based_on_padded_parent_and_align_items_center()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.AlignItems = Align.Center;
-    root.Style.JustifyContent = Justify.Center;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetPadding(Edge.Top, StyleLength.Points(20f));
-    root.Style.SetPadding(Edge.Bottom, StyleLength.Points(20f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.AlignItems = Align.Center;
+    rootNode.Style.JustifyContent = Justify.Center;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetPadding(Edge.Top, StyleLength.Points(20f));
+    rootNode.Style.SetPadding(Edge.Bottom, StyleLength.Points(20f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(50f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(50f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(25f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(25f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(25f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(25f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_padding_left()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root.Style.SetPadding(Edge.Left, StyleLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootNode.Style.SetPadding(Edge.Left, StyleLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(100f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(100f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_padding_right()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root.Style.SetPadding(Edge.Right, StyleLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootNode.Style.SetPadding(Edge.Right, StyleLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_padding_top()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root.Style.SetPadding(Edge.Top, StyleLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootNode.Style.SetPadding(Edge.Top, StyleLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_padding_bottom()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root.Style.SetPadding(Edge.Bottom, StyleLength.Points(100f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootNode.Style.SetPadding(Edge.Bottom, StyleLength.Points(100f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(150f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_padding()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root_child0.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootChild0Node.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child0_child0 = new(config);
-    root_child0_child0.Style.PositionType = PositionType.Static;
-    root_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root_child0_child0.Style.SetPadding(Edge.All, StyleLength.Points(50f));
-    root_child0.InsertChild(root_child0_child0, 0);
+    FlexNode rootChild0Child0Node = new(config);
+    rootChild0Child0Node.Style.PositionType = PositionType.Static;
+    rootChild0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootChild0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootChild0Child0Node.Style.SetPadding(Edge.All, StyleLength.Points(50f));
+    rootChild0Node.InsertChild(rootChild0Child0Node, 0);
 
-    FlexNode root_child0_child0_child0 = new(config);
-    root_child0_child0_child0.Style.PositionType = PositionType.Absolute;
-    root_child0_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child0_child0.InsertChild(root_child0_child0_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Child0Child0Node = new(config);
+    rootChild0Child0Child0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Child0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Child0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild0Child0Node.InsertChild(rootChild0Child0Child0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(100f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(100f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_border()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root_child0.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootChild0Node.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child0_child0 = new(config);
-    root_child0_child0.Style.PositionType = PositionType.Static;
-    root_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root_child0_child0.Style.SetBorder(Edge.All, StyleLength.Points(10f));
-    root_child0.InsertChild(root_child0_child0, 0);
+    FlexNode rootChild0Child0Node = new(config);
+    rootChild0Child0Node.Style.PositionType = PositionType.Static;
+    rootChild0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootChild0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootChild0Child0Node.Style.SetBorder(Edge.All, StyleLength.Points(10f));
+    rootChild0Node.InsertChild(rootChild0Child0Node, 0);
 
-    FlexNode root_child0_child0_child0 = new(config);
-    root_child0_child0_child0.Style.PositionType = PositionType.Absolute;
-    root_child0_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child0_child0.InsertChild(root_child0_child0_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Child0Child0Node = new(config);
+    rootChild0Child0Child0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Child0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Child0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild0Child0Node.InsertChild(rootChild0Child0Child0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(220f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(220f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(140f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(140f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(10f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 
   public void absolute_layout_column_reverse_margin_border()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
-    root.Style.PositionType = PositionType.Absolute;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
-    root.Style.FlexDirection = FlexDirection.ColumnReverse;
+    FlexNode rootNode = new(config);
+    rootNode.Style.PositionType = PositionType.Absolute;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    rootNode.Style.FlexDirection = FlexDirection.ColumnReverse;
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.PositionType = PositionType.Absolute;
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root_child0.Style.SetPosition(Edge.Left, StyleLength.Points(5f));
-    root_child0.Style.SetPosition(Edge.Right, StyleLength.Points(3f));
-    root_child0.Style.SetMargin(Edge.Right, StyleLength.Points(4f));
-    root_child0.Style.SetMargin(Edge.Left, StyleLength.Points(3f));
-    root_child0.Style.SetBorder(Edge.Right, StyleLength.Points(7f));
-    root_child0.Style.SetBorder(Edge.Left, StyleLength.Points(1f));
-    root.InsertChild(root_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.PositionType = PositionType.Absolute;
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetPosition(Edge.Left, StyleLength.Points(5f));
+    rootChild0Node.Style.SetPosition(Edge.Right, StyleLength.Points(3f));
+    rootChild0Node.Style.SetMargin(Edge.Right, StyleLength.Points(4f));
+    rootChild0Node.Style.SetMargin(Edge.Left, StyleLength.Points(3f));
+    rootChild0Node.Style.SetBorder(Edge.Right, StyleLength.Points(7f));
+    rootChild0Node.Style.SetBorder(Edge.Left, StyleLength.Points(1f));
+    rootNode.InsertChild(rootChild0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(8f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(150f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(8f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(150f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(200f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(143f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(150f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(143f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(150f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(50f);
   }
 }

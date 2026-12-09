@@ -26,8 +26,8 @@ internal static class MeasureNode
   /// <param name="heightSizingMode">The height sizing mode.</param>
   /// <param name="ownerWidth">The owner's width for percentage calculations.</param>
   /// <param name="ownerHeight">The owner's height for percentage calculations.</param>
-  /// <param name="layoutMarkerData">Layout statistics tracker.</param>
-  /// <param name="reason">The reason for this layout pass.</param>
+  /// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
+  /// <param name="layoutPassReason">The reason for this layout pass.</param>
   /// <remarks>
   /// This corresponds to measureNodeWithMeasureFunc in CalculateLayout.cpp (lines 266-376).
   /// The measure function is called with inner dimensions (after subtracting padding/border),
@@ -42,11 +42,11 @@ internal static class MeasureNode
       SizingMode heightSizingMode,
       float ownerWidth,
       float ownerHeight,
-      LayoutData layoutMarkerData,
-      LayoutPassReason reason)
+      LayoutData layoutMarkerLayoutData,
+      LayoutPassReason layoutPassReason)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     YogaAssert.Assert(
         node.HasMeasureFunc,
@@ -62,13 +62,13 @@ internal static class MeasureNode
       availableHeight = float.NaN;
     }
 
-    LayoutResults layout = node.Layout;
+    LayoutResults layoutResults = node.Layout;
     float paddingAndBorderAxisRow =
-        layout.GetPadding(PhysicalEdge.Left) + layout.GetPadding(PhysicalEdge.Right) +
-        layout.GetBorder(PhysicalEdge.Left) + layout.GetBorder(PhysicalEdge.Right);
+        layoutResults.GetPadding(PhysicalEdge.Left) + layoutResults.GetPadding(PhysicalEdge.Right) +
+        layoutResults.GetBorder(PhysicalEdge.Left) + layoutResults.GetBorder(PhysicalEdge.Right);
     float paddingAndBorderAxisColumn =
-        layout.GetPadding(PhysicalEdge.Top) + layout.GetPadding(PhysicalEdge.Bottom) +
-        layout.GetBorder(PhysicalEdge.Top) + layout.GetBorder(PhysicalEdge.Bottom);
+        layoutResults.GetPadding(PhysicalEdge.Top) + layoutResults.GetPadding(PhysicalEdge.Bottom) +
+        layoutResults.GetBorder(PhysicalEdge.Top) + layoutResults.GetBorder(PhysicalEdge.Bottom);
 
     // We want to make sure we don't call measure with negative size
     float innerWidth = Comparison.IsUndefined(availableWidth)
@@ -105,14 +105,14 @@ internal static class MeasureNode
       YogaEvent.PublishMeasureCallbackStart(node);
 
       // Measure the text under the current constraints.
-      YGSize measuredSize = node.Measure(
+      YGSize measuredYGSize = node.Measure(
           innerWidth,
           widthSizingMode.ToMeasureMode(),
           innerHeight,
           heightSizingMode.ToMeasureMode());
 
-      layoutMarkerData.MeasureCallbacks++;
-      layoutMarkerData.IncrementMeasureCallbackReasonCount(reason);
+      layoutMarkerLayoutData.MeasureCallbacks++;
+      layoutMarkerLayoutData.IncrementMeasureCallbackReasonCount(layoutPassReason);
 
       YogaEvent.PublishMeasureCallbackEnd(
           node,
@@ -120,9 +120,9 @@ internal static class MeasureNode
           widthSizingMode.ToMeasureMode(),
           innerHeight,
           heightSizingMode.ToMeasureMode(),
-          measuredSize.Width,
-          measuredSize.Height,
-          reason);
+          measuredYGSize.Width,
+          measuredYGSize.Height,
+          layoutPassReason);
 
       node.SetLayoutMeasuredDimension(
           BoundAxis.BoundAxisValue(
@@ -130,7 +130,7 @@ internal static class MeasureNode
               FlexDirection.Row,
               direction,
               widthSizingMode is SizingMode.MaxContent or SizingMode.FitContent
-                  ? measuredSize.Width + paddingAndBorderAxisRow
+                  ? measuredYGSize.Width + paddingAndBorderAxisRow
                   : availableWidth,
               ownerWidth,
               ownerWidth),
@@ -142,7 +142,7 @@ internal static class MeasureNode
               FlexDirection.Column,
               direction,
               heightSizingMode is SizingMode.MaxContent or SizingMode.FitContent
-                  ? measuredSize.Height + paddingAndBorderAxisColumn
+                  ? measuredYGSize.Height + paddingAndBorderAxisColumn
                   : availableHeight,
               ownerHeight,
               ownerWidth),

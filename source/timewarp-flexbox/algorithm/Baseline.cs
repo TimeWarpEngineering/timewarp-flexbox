@@ -40,39 +40,39 @@ internal static class Baseline
       return baseline;
     }
 
-    Node? baselineChild = null;
-    foreach (Node child in node.LayoutChildren)
+    Node? baselineChildNode = null;
+    foreach (Node childNode in node.LayoutLayoutableChildren)
     {
-      if (child.LineIndex > 0)
+      if (childNode.LineIndex > 0)
       {
         break;
       }
 
-      if (child.Style.PositionType == PositionType.Absolute)
+      if (childNode.Style.PositionType == PositionType.Absolute)
       {
         continue;
       }
 
-      if (AlignUtils.ResolveChildAlignment(node, child) == Align.Baseline ||
-          child.IsReferenceBaseline)
+      if (AlignUtils.ResolveChildAlignment(node, childNode) == Align.Baseline ||
+          childNode.IsReferenceBaseline)
       {
-        baselineChild = child;
+        baselineChildNode = childNode;
         break;
       }
 
-      if (baselineChild is null)
+      if (baselineChildNode is null)
       {
-        baselineChild = child;
+        baselineChildNode = childNode;
       }
     }
 
-    if (baselineChild is null)
+    if (baselineChildNode is null)
     {
       return node.Layout.GetMeasuredDimension(Dimension.Height);
     }
 
-    float childBaseline = CalculateBaseline(baselineChild);
-    return childBaseline + baselineChild.Layout.GetPosition(PhysicalEdge.Top);
+    float childBaseline = CalculateBaseline(baselineChildNode);
+    return childBaseline + baselineChildNode.Layout.GetPosition(PhysicalEdge.Top);
   }
 
   /// <summary>
@@ -94,10 +94,10 @@ internal static class Baseline
       return true;
     }
 
-    foreach (Node child in node.LayoutChildren)
+    foreach (Node childNode in node.LayoutLayoutableChildren)
     {
-      if (child.Style.PositionType != PositionType.Absolute &&
-          child.Style.AlignSelf == Align.Baseline)
+      if (childNode.Style.PositionType != PositionType.Absolute &&
+          childNode.Style.AlignSelf == Align.Baseline)
       {
         return true;
       }

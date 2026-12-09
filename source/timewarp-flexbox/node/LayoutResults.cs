@@ -34,6 +34,7 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
   /// <summary>
   /// The computed flex basis value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional ComputedFlexBasis { get; set; } = FloatOptional.Undefined;
 
   /// <summary>
@@ -71,13 +72,13 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
   /// Sets the cached measurement at the specified index.
   /// </summary>
   /// <param name="index">The index of the cached measurement.</param>
-  /// <param name="measurement">The cached measurement to set.</param>
-  internal void SetCachedMeasurement(int index, CachedMeasurement measurement) => CachedMeasurements[index] = measurement;
+  /// <param name="cachedMeasurement">The cached measurement to set.</param>
+  internal void SetCachedMeasurement(int index, CachedMeasurement cachedMeasurement) => CachedMeasurements[index] = cachedMeasurement;
 
   /// <summary>
   /// Cached layout result for the node.
   /// </summary>
-  internal CachedMeasurement CachedLayout { get; set; }
+  internal CachedMeasurement CachedLayoutCachedMeasurement { get; set; }
 
   #endregion
 
@@ -120,44 +121,44 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
   /// <summary>
   /// Gets the computed dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
   /// <returns>The computed dimension value.</returns>
-  public float GetDimension(Dimension axis) => Dimensions[YogaEnums.ToUnderlying(axis)];
+  public float GetDimension(Dimension dimension) => Dimensions[YogaEnums.ToUnderlying(dimension)];
 
   /// <summary>
   /// Sets the computed dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
-  /// <param name="dimension">The dimension value to set.</param>
-  public void SetDimension(Dimension axis, float dimension) => Dimensions[YogaEnums.ToUnderlying(axis)] = dimension;
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
+  /// <param name="value">The dimension value to set.</param>
+  public void SetDimension(Dimension dimension, float value) => Dimensions[YogaEnums.ToUnderlying(dimension)] = value;
 
   /// <summary>
   /// Gets the measured dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
   /// <returns>The measured dimension value.</returns>
-  public float GetMeasuredDimension(Dimension axis) => MeasuredDimensions[YogaEnums.ToUnderlying(axis)];
+  public float GetMeasuredDimension(Dimension dimension) => MeasuredDimensions[YogaEnums.ToUnderlying(dimension)];
 
   /// <summary>
   /// Sets the measured dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
-  /// <param name="dimension">The dimension value to set.</param>
-  public void SetMeasuredDimension(Dimension axis, float dimension) => MeasuredDimensions[YogaEnums.ToUnderlying(axis)] = dimension;
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
+  /// <param name="value">The dimension value to set.</param>
+  public void SetMeasuredDimension(Dimension dimension, float value) => MeasuredDimensions[YogaEnums.ToUnderlying(dimension)] = value;
 
   /// <summary>
   /// Gets the raw (pre-rounding) dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
   /// <returns>The raw dimension value.</returns>
-  public float GetRawDimension(Dimension axis) => RawDimensions[YogaEnums.ToUnderlying(axis)];
+  public float GetRawDimension(Dimension dimension) => RawDimensions[YogaEnums.ToUnderlying(dimension)];
 
   /// <summary>
   /// Sets the raw (pre-rounding) dimension for the specified axis.
   /// </summary>
-  /// <param name="axis">The dimension axis (Width or Height).</param>
-  /// <param name="dimension">The dimension value to set.</param>
-  public void SetRawDimension(Dimension axis, float dimension) => RawDimensions[YogaEnums.ToUnderlying(axis)] = dimension;
+  /// <param name="dimension">The dimension axis (Width or Height).</param>
+  /// <param name="value">The dimension value to set.</param>
+  public void SetRawDimension(Dimension dimension, float value) => RawDimensions[YogaEnums.ToUnderlying(dimension)] = value;
 
   #endregion
 
@@ -266,7 +267,7 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
                    LastOwnerDirection == other.LastOwnerDirection &&
                    ConfigVersion == other.ConfigVersion &&
                    NextCachedMeasurementsIndex == other.NextCachedMeasurementsIndex &&
-                   CachedLayout == other.CachedLayout &&
+                   CachedLayoutCachedMeasurement == other.CachedLayoutCachedMeasurement &&
                    ComputedFlexBasis == other.ComputedFlexBasis;
 
     for (int i = 0; i < MaxCachedMeasurements && isEqual; i++)
@@ -290,50 +291,50 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
   }
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is LayoutResults other && Equals(other);
+  public override bool Equals(object? obj) => obj is LayoutResults otherLayoutResults && Equals(otherLayoutResults);
 
   /// <inheritdoc />
   public override int GetHashCode()
   {
-    HashCode hash = new();
-    hash.Add(Direction);
-    hash.Add(HadOverflow);
-    hash.Add(LastOwnerDirection);
-    hash.Add(ConfigVersion);
-    hash.Add(NextCachedMeasurementsIndex);
-    hash.Add(CachedLayout);
-    hash.Add(ComputedFlexBasis);
+    HashCode hashCode = new();
+    hashCode.Add(Direction);
+    hashCode.Add(HadOverflow);
+    hashCode.Add(LastOwnerDirection);
+    hashCode.Add(ConfigVersion);
+    hashCode.Add(NextCachedMeasurementsIndex);
+    hashCode.Add(CachedLayoutCachedMeasurement);
+    hashCode.Add(ComputedFlexBasis);
 
     foreach (float value in Position)
     {
-      hash.Add(value);
+      hashCode.Add(value);
     }
 
     foreach (float value in Dimensions)
     {
-      hash.Add(value);
+      hashCode.Add(value);
     }
 
-    return hash.ToHashCode();
+    return hashCode.ToHashCode();
   }
 
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(LayoutResults? left, LayoutResults? right)
+  public static bool operator ==(LayoutResults? leftLayoutResults, LayoutResults? rightLayoutResults)
   {
-    if (left is null)
+    if (leftLayoutResults is null)
     {
-      return right is null;
+      return rightLayoutResults is null;
     }
 
-    return left.Equals(right);
+    return leftLayoutResults.Equals(rightLayoutResults);
   }
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(LayoutResults? left, LayoutResults? right) => !(left == right);
+  public static bool operator !=(LayoutResults? leftLayoutResults, LayoutResults? rightLayoutResults) => !(leftLayoutResults == rightLayoutResults);
 
   #endregion
 }

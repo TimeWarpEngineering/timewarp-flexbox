@@ -11,77 +11,77 @@ namespace TimeWarp.Flexbox.Benchmarks;
 [SimpleJob]
 public class LayoutBenchmarks
 {
-  private Node SimpleRoot = null!;
-  private Node DeepRoot = null!;
-  private Node WideRoot = null!;
-  private Node FlexGrowRoot = null!;
-  private Node WrappingRoot = null!;
+  private Node SimpleRootNode = null!;
+  private Node DeepRootNode = null!;
+  private Node WideRootNode = null!;
+  private Node FlexGrowRootNode = null!;
+  private Node WrappingRootNode = null!;
 
   [GlobalSetup]
   public void Setup()
   {
     // Simple: root with 3 children
-    SimpleRoot = CreateSimpleLayout();
+    SimpleRootNode = CreateSimpleLayout();
 
     // Deep: 10 levels of nesting
-    DeepRoot = CreateDeepLayout(10);
+    DeepRootNode = CreateDeepLayout(10);
 
     // Wide: root with 100 children
-    WideRoot = CreateWideLayout(100);
+    WideRootNode = CreateWideLayout(100);
 
     // FlexGrow: children competing for space
-    FlexGrowRoot = CreateFlexGrowLayout();
+    FlexGrowRootNode = CreateFlexGrowLayout();
 
     // Wrapping: items that wrap to multiple lines
-    WrappingRoot = CreateWrappingLayout();
+    WrappingRootNode = CreateWrappingLayout();
   }
 
   [Benchmark(Baseline = true)]
   public void SimpleLayout()
   {
-    SimpleRoot.MarkDirtyAndPropagate();
-    CalculateLayout.Calculate(SimpleRoot, 800, 600, Direction.LTR);
+    SimpleRootNode.MarkDirtyAndPropagate();
+    CalculateLayout.Calculate(SimpleRootNode, 800, 600, Direction.LTR);
   }
 
   [Benchmark]
   public void DeepLayout()
   {
-    DeepRoot.MarkDirtyAndPropagate();
-    CalculateLayout.Calculate(DeepRoot, 800, 600, Direction.LTR);
+    DeepRootNode.MarkDirtyAndPropagate();
+    CalculateLayout.Calculate(DeepRootNode, 800, 600, Direction.LTR);
   }
 
   [Benchmark]
   public void WideLayout()
   {
-    WideRoot.MarkDirtyAndPropagate();
-    CalculateLayout.Calculate(WideRoot, 800, 600, Direction.LTR);
+    WideRootNode.MarkDirtyAndPropagate();
+    CalculateLayout.Calculate(WideRootNode, 800, 600, Direction.LTR);
   }
 
   [Benchmark]
   public void FlexGrowLayout()
   {
-    FlexGrowRoot.MarkDirtyAndPropagate();
-    CalculateLayout.Calculate(FlexGrowRoot, 800, 600, Direction.LTR);
+    FlexGrowRootNode.MarkDirtyAndPropagate();
+    CalculateLayout.Calculate(FlexGrowRootNode, 800, 600, Direction.LTR);
   }
 
   [Benchmark]
   public void WrappingLayout()
   {
-    WrappingRoot.MarkDirtyAndPropagate();
-    CalculateLayout.Calculate(WrappingRoot, 800, 600, Direction.LTR);
+    WrappingRootNode.MarkDirtyAndPropagate();
+    CalculateLayout.Calculate(WrappingRootNode, 800, 600, Direction.LTR);
   }
 
   [Benchmark]
   public void CachedLayout()
   {
     // Layout already calculated, should hit cache (no dirtying)
-    CalculateLayout.Calculate(SimpleRoot, 800, 600, Direction.LTR);
+    CalculateLayout.Calculate(SimpleRootNode, 800, 600, Direction.LTR);
   }
 
   private static Node CreateNode(
       float? width = null,
       float? height = null,
-      FlexDirection? direction = null,
+      FlexDirection? flexDirection = null,
       float? grow = null,
       Wrap? wrap = null,
       float? padding = null,
@@ -99,9 +99,9 @@ public class LayoutBenchmarks
       style.SetDimension(Dimension.Height, StyleSizeLength.Points(h));
     }
 
-    if (direction is FlexDirection d)
+    if (flexDirection is FlexDirection dFlexDirection)
     {
-      style.FlexDirection = d;
+      style.FlexDirection = dFlexDirection;
     }
 
     if (grow is float g)
@@ -109,9 +109,9 @@ public class LayoutBenchmarks
       style.FlexGrow = g;
     }
 
-    if (wrap is Wrap wr)
+    if (wrap is Wrap flexWrap)
     {
-      style.FlexWrap = wr;
+      style.FlexWrap = flexWrap;
     }
 
     if (padding is float p)
@@ -129,68 +129,68 @@ public class LayoutBenchmarks
 
   private static Node CreateSimpleLayout()
   {
-    Node root = CreateNode(width: 800, height: 600, direction: FlexDirection.Row);
-    root.InsertChild(CreateNode(width: 200, height: 100), 0);
-    root.InsertChild(CreateNode(width: 200, height: 100), 1);
-    root.InsertChild(CreateNode(width: 200, height: 100), 2);
-    return root;
+    Node rootNode = CreateNode(width: 800, height: 600, flexDirection: FlexDirection.Row);
+    rootNode.InsertChild(CreateNode(width: 200, height: 100), 0);
+    rootNode.InsertChild(CreateNode(width: 200, height: 100), 1);
+    rootNode.InsertChild(CreateNode(width: 200, height: 100), 2);
+    return rootNode;
   }
 
   private static Node CreateDeepLayout(int depth)
   {
-    Node root = CreateNode(width: 800, height: 600, direction: FlexDirection.Column);
+    Node rootNode = CreateNode(width: 800, height: 600, flexDirection: FlexDirection.Column);
 
-    Node current = root;
+    Node currentNode = rootNode;
     for (int i = 0; i < depth; i++)
     {
-      Node child = CreateNode(
-          direction: i % 2 == 0 ? FlexDirection.Row : FlexDirection.Column,
+      Node childNode = CreateNode(
+          flexDirection: i % 2 == 0 ? FlexDirection.Row : FlexDirection.Column,
           grow: 1,
           padding: 5);
 
-      current.InsertChild(child, 0);
-      current = child;
+      currentNode.InsertChild(childNode, 0);
+      currentNode = childNode;
     }
 
     // Add leaf nodes at the deepest level
-    current.InsertChild(CreateNode(width: 50, height: 50), 0);
-    current.InsertChild(CreateNode(width: 50, height: 50), 1);
+    currentNode.InsertChild(CreateNode(width: 50, height: 50), 0);
+    currentNode.InsertChild(CreateNode(width: 50, height: 50), 1);
 
-    return root;
+    return rootNode;
   }
 
   private static Node CreateWideLayout(int childCount)
   {
-    Node root = CreateNode(width: 800, height: 600, direction: FlexDirection.Row, wrap: Wrap.Wrap);
+    Node rootNode = CreateNode(width: 800, height: 600, flexDirection: FlexDirection.Row, wrap: Wrap.Wrap);
 
     for (int i = 0; i < childCount; i++)
     {
-      root.InsertChild(CreateNode(width: 75, height: 50), i);
+      rootNode.InsertChild(CreateNode(width: 75, height: 50), i);
     }
 
-    return root;
+    return rootNode;
   }
 
   private static Node CreateFlexGrowLayout()
   {
-    Node root = CreateNode(width: 800, height: 600, direction: FlexDirection.Row);
-    root.InsertChild(CreateNode(width: 100, grow: 0), 0);
-    root.InsertChild(CreateNode(grow: 1), 1);
-    root.InsertChild(CreateNode(grow: 2), 2);
-    root.InsertChild(CreateNode(width: 100, grow: 0), 3);
-    root.InsertChild(CreateNode(grow: 1), 4);
-    return root;
+    Node rootNode = CreateNode(width: 800, height: 600, flexDirection: FlexDirection.Row);
+    rootNode.InsertChild(CreateNode(width: 100, grow: 0), 0);
+    rootNode.InsertChild(CreateNode(grow: 1), 1);
+    rootNode.InsertChild(CreateNode(grow: 2), 2);
+    rootNode.InsertChild(CreateNode(width: 100, grow: 0), 3);
+    rootNode.InsertChild(CreateNode(grow: 1), 4);
+    return rootNode;
   }
 
   private static Node CreateWrappingLayout()
   {
-    Node root = CreateNode(width: 800, height: 600, direction: FlexDirection.Row, wrap: Wrap.Wrap, gap: 10);
+    Node rootNode = CreateNode(width: 800, height: 600, flexDirection: FlexDirection.Row, wrap: Wrap.Wrap, gap: 10);
 
     for (int i = 0; i < 50; i++)
     {
-      root.InsertChild(CreateNode(width: 150, height: 100), i);
+      rootNode.InsertChild(CreateNode(width: 150, height: 100), i);
     }
 
-    return root;
+    return rootNode;
   }
 }

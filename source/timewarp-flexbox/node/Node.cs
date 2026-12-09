@@ -13,11 +13,11 @@ namespace TimeWarp.Flexbox;
 /// </summary>
 /// <param name="node">The node being measured.</param>
 /// <param name="width">The available width.</param>
-/// <param name="widthMode">The width measurement mode.</param>
+/// <param name="widthMeasureMode">The width measurement mode.</param>
 /// <param name="height">The available height.</param>
-/// <param name="heightMode">The height measurement mode.</param>
+/// <param name="heightMeasureMode">The height measurement mode.</param>
 /// <returns>The measured size.</returns>
-public delegate YGSize MeasureFunc(Node node, float width, MeasureMode widthMode, float height, MeasureMode heightMode);
+public delegate YGSize MeasureFunc(Node node, float width, MeasureMode widthMeasureMode, float height, MeasureMode heightMeasureMode);
 
 /// <summary>
 /// Delegate for calculating the baseline of a node's content.
@@ -58,16 +58,16 @@ public readonly struct YGSize : IEquatable<YGSize>
   public bool Equals(YGSize other) => Width.Equals(other.Width) && Height.Equals(other.Height);
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is YGSize other && Equals(other);
+  public override bool Equals(object? obj) => obj is YGSize otherYGSize && Equals(otherYGSize);
 
   /// <inheritdoc />
   public override int GetHashCode() => HashCode.Combine(Width, Height);
 
   /// <summary>Equality operator.</summary>
-  public static bool operator ==(YGSize left, YGSize right) => left.Equals(right);
+  public static bool operator ==(YGSize leftYGSize, YGSize rightYGSize) => leftYGSize.Equals(rightYGSize);
 
   /// <summary>Inequality operator.</summary>
-  public static bool operator !=(YGSize left, YGSize right) => !left.Equals(right);
+  public static bool operator !=(YGSize leftYGSize, YGSize rightYGSize) => !leftYGSize.Equals(rightYGSize);
 }
 
 /// <summary>
@@ -140,34 +140,34 @@ public sealed class Node : ILayoutableNode
   /// Children are not cloned eagerly. The original C++ comment notes this
   /// doesn't expose true value semantics.
   /// </remarks>
-  /// <param name="other">The node to copy from.</param>
-  private Node(Node other)
+  /// <param name="otherNode">The node to copy from.</param>
+  private Node(Node otherNode)
   {
-    HasNewLayout = other.HasNewLayout;
-    IsReferenceBaseline = other.IsReferenceBaseline;
-    IsDirty = other.IsDirty;
-    AlwaysFormsContainingBlock = other.AlwaysFormsContainingBlock;
-    NodeType = other.NodeType;
-    Context = other.Context;
-    MeasureFunc = other.MeasureFunc;
-    BaselineFunc = other.BaselineFunc;
-    DirtiedFunc = other.DirtiedFunc;
-    LineIndex = other.LineIndex;
-    ContentsChildrenCount = other.ContentsChildrenCount;
-    Owner = other.Owner;
-    Config = other.Config;
+    HasNewLayout = otherNode.HasNewLayout;
+    IsReferenceBaseline = otherNode.IsReferenceBaseline;
+    IsDirty = otherNode.IsDirty;
+    AlwaysFormsContainingBlock = otherNode.AlwaysFormsContainingBlock;
+    NodeType = otherNode.NodeType;
+    Context = otherNode.Context;
+    MeasureFunc = otherNode.MeasureFunc;
+    BaselineFunc = otherNode.BaselineFunc;
+    DirtiedFunc = otherNode.DirtiedFunc;
+    LineIndex = otherNode.LineIndex;
+    ContentsChildrenCount = otherNode.ContentsChildrenCount;
+    Owner = otherNode.Owner;
+    Config = otherNode.Config;
 
     // Copy style properties
-    CopyStyleFrom(other.Style);
+    CopyStyleFrom(otherNode.Style);
 
     // Copy layout results
-    CopyLayoutFrom(other.Layout);
+    CopyLayoutFrom(otherNode.Layout);
 
     // Copy processed dimensions
-    Array.Copy(other.ProcessedDimensions, ProcessedDimensions, 2);
+    Array.Copy(otherNode.ProcessedDimensions, ProcessedDimensions, 2);
 
     // Shallow copy children list
-    ChildrenInternal.AddRange(other.ChildrenInternal);
+    ChildrenInternal.AddRange(otherNode.ChildrenInternal);
 
     // Attach after copying so cloning never dirties the clone.
     Style.OwnerNode = this;
@@ -259,6 +259,7 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Gets the layout results for this node.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public LayoutResults Layout { get; } = new();
 
   /// <summary>
@@ -279,6 +280,7 @@ public sealed class Node : ILayoutableNode
   /// This method will return the parent of the Node when a Node only belongs
   /// to one YogaTree or null when the Node is shared between two or more YogaTrees.
   /// </remarks>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Node? Owner { get; set; }
 
   /// <summary>
@@ -296,7 +298,7 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Gets an enumerable over layoutable children (handling display:contents).
   /// </summary>
-  internal LayoutableChildren<Node> LayoutChildren => new(this);
+  internal LayoutableChildren<Node> LayoutLayoutableChildren => new(this);
 
   /// <summary>
   /// Gets the count of layoutable children (handling display:contents).
@@ -311,7 +313,7 @@ public sealed class Node : ILayoutableNode
       }
 
       int count = 0;
-      foreach (Node _ in LayoutChildren)
+      foreach (Node _ in LayoutLayoutableChildren)
       {
         count++;
       }
@@ -345,16 +347,16 @@ public sealed class Node : ILayoutableNode
       float referenceLength,
       float ownerWidth)
   {
-    FloatOptional value = GetProcessedDimension(dimension).Resolve(referenceLength);
+    FloatOptional floatOptional = GetProcessedDimension(dimension).Resolve(referenceLength);
     if (Style.BoxSizing == BoxSizing.BorderBox)
     {
-      return value;
+      return floatOptional;
     }
 
-    FloatOptional dimensionPaddingAndBorder = new(
+    FloatOptional dimensionPaddingAndBorderFloatOptional = new(
         Style.ComputePaddingAndBorderForDimension(direction, dimension, ownerWidth));
 
-    return value + (dimensionPaddingAndBorder.IsDefined ? dimensionPaddingAndBorder : new FloatOptional(0.0f));
+    return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
   #endregion
@@ -365,31 +367,31 @@ public sealed class Node : ILayoutableNode
   /// Measures the node's content.
   /// </summary>
   /// <param name="availableWidth">The available width.</param>
-  /// <param name="widthMode">The width measurement mode.</param>
+  /// <param name="widthMeasureMode">The width measurement mode.</param>
   /// <param name="availableHeight">The available height.</param>
-  /// <param name="heightMode">The height measurement mode.</param>
+  /// <param name="heightMeasureMode">The height measurement mode.</param>
   /// <returns>The measured size.</returns>
   public YGSize Measure(
       float availableWidth,
-      MeasureMode widthMode,
+      MeasureMode widthMeasureMode,
       float availableHeight,
-      MeasureMode heightMode)
+      MeasureMode heightMeasureMode)
   {
-    YGSize size = MeasureFunc!(this, availableWidth, widthMode, availableHeight, heightMode);
+    YGSize ygSize = MeasureFunc!(this, availableWidth, widthMeasureMode, availableHeight, heightMeasureMode);
 
-    if (Comparison.IsUndefined(size.Height) || size.Height < 0 ||
-        Comparison.IsUndefined(size.Width) || size.Width < 0)
+    if (Comparison.IsUndefined(ygSize.Height) || ygSize.Height < 0 ||
+        Comparison.IsUndefined(ygSize.Width) || ygSize.Width < 0)
     {
       YogaLog.Log(this, LogLevel.Warn,
-          $"Measure function returned an invalid dimension to Yoga: [width={size.Width}, height={size.Height}]");
+          $"Measure function returned an invalid dimension to Yoga: [width={ygSize.Width}, height={ygSize.Height}]");
       return new YGSize
       {
-        Width = Comparison.MaxOrDefined(0.0f, size.Width),
-        Height = Comparison.MaxOrDefined(0.0f, size.Height)
+        Width = Comparison.MaxOrDefined(0.0f, ygSize.Width),
+        Height = Comparison.MaxOrDefined(0.0f, ygSize.Height)
       };
     }
 
-    return size;
+    return ygSize;
   }
 
   /// <summary>
@@ -406,18 +408,18 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Gets the dimension with margin for the specified axis.
   /// </summary>
-  public float DimensionWithMargin(FlexDirection axis, float widthSize)
+  public float DimensionWithMargin(FlexDirection flexDirection, float widthSize)
   {
-    return Layout.GetMeasuredDimension(axis.GetDimension()) +
-           Style.ComputeMarginForAxis(axis, widthSize);
+    return Layout.GetMeasuredDimension(flexDirection.GetDimension()) +
+           Style.ComputeMarginForAxis(flexDirection, widthSize);
   }
 
   /// <summary>
   /// Gets whether the layout dimension is defined for the specified axis.
   /// </summary>
-  public bool IsLayoutDimensionDefined(FlexDirection axis)
+  public bool IsLayoutDimensionDefined(FlexDirection flexDirection)
   {
-    float value = Layout.GetMeasuredDimension(axis.GetDimension());
+    float value = Layout.GetMeasuredDimension(flexDirection.GetDimension());
     return Comparison.IsDefined(value) && value >= 0.0f;
   }
 
@@ -429,8 +431,8 @@ public sealed class Node : ILayoutableNode
   /// </remarks>
   public bool HasDefiniteLength(Dimension dimension, float ownerSize)
   {
-    FloatOptional usedValue = GetProcessedDimension(dimension).Resolve(ownerSize);
-    return usedValue.IsDefined && usedValue.Unwrap() >= 0.0f;
+    FloatOptional usedValueFloatOptional = GetProcessedDimension(dimension).Resolve(ownerSize);
+    return usedValueFloatOptional.IsDefined && usedValueFloatOptional.Unwrap() >= 0.0f;
   }
 
   #endregion
@@ -478,10 +480,10 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Sets the layout results from another instance.
   /// </summary>
-  public void SetLayout(LayoutResults layout)
+  public void SetLayout(LayoutResults layoutResults)
   {
-    ArgumentNullException.ThrowIfNull(layout);
-    CopyLayoutFrom(layout);
+    ArgumentNullException.ThrowIfNull(layoutResults);
+    CopyLayoutFrom(layoutResults);
   }
 
   /// <summary>
@@ -535,9 +537,9 @@ public sealed class Node : ILayoutableNode
     ChildrenInternal.AddRange(children);
 
     ContentsChildrenCount = 0;
-    foreach (Node child in ChildrenInternal)
+    foreach (Node childNode in ChildrenInternal)
     {
-      if (child.Style.Display == Display.Contents)
+      if (childNode.Style.Display == Display.Contents)
       {
         ContentsChildrenCount++;
       }
@@ -555,9 +557,9 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Sets the computed flex basis.
   /// </summary>
-  public void SetLayoutComputedFlexBasis(FloatOptional computedFlexBasis)
+  public void SetLayoutComputedFlexBasis(FloatOptional computedFlexBasisFloatOptional)
   {
-    Layout.ComputedFlexBasis = computedFlexBasis;
+    Layout.ComputedFlexBasis = computedFlexBasisFloatOptional;
   }
 
   /// <summary>
@@ -604,33 +606,33 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Sets the layout margin for the specified edge.
   /// </summary>
-  public void SetLayoutMargin(float margin, PhysicalEdge edge)
+  public void SetLayoutMargin(float margin, PhysicalEdge physicalEdge)
   {
-    Layout.SetMargin(edge, margin);
+    Layout.SetMargin(physicalEdge, margin);
   }
 
   /// <summary>
   /// Sets the layout border for the specified edge.
   /// </summary>
-  public void SetLayoutBorder(float border, PhysicalEdge edge)
+  public void SetLayoutBorder(float border, PhysicalEdge physicalEdge)
   {
-    Layout.SetBorder(edge, border);
+    Layout.SetBorder(physicalEdge, border);
   }
 
   /// <summary>
   /// Sets the layout padding for the specified edge.
   /// </summary>
-  public void SetLayoutPadding(float padding, PhysicalEdge edge)
+  public void SetLayoutPadding(float padding, PhysicalEdge physicalEdge)
   {
-    Layout.SetPadding(edge, padding);
+    Layout.SetPadding(physicalEdge, padding);
   }
 
   /// <summary>
   /// Sets the layout position for the specified edge.
   /// </summary>
-  public void SetLayoutPosition(float position, PhysicalEdge edge)
+  public void SetLayoutPosition(float position, PhysicalEdge physicalEdge)
   {
-    Layout.SetPosition(edge, position);
+    Layout.SetPosition(physicalEdge, position);
   }
 
   #endregion
@@ -640,48 +642,48 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Replaces the child at the specified index.
   /// </summary>
-  public void ReplaceChild(Node child, int index)
+  public void ReplaceChild(Node childNode, int index)
   {
-    ArgumentNullException.ThrowIfNull(child);
-    Node previousChild = ChildrenInternal[index];
-    if (previousChild.Style.Display == Display.Contents &&
-        child.Style.Display != Display.Contents)
+    ArgumentNullException.ThrowIfNull(childNode);
+    Node previousChildNode = ChildrenInternal[index];
+    if (previousChildNode.Style.Display == Display.Contents &&
+        childNode.Style.Display != Display.Contents)
     {
       ContentsChildrenCount--;
     }
-    else if (previousChild.Style.Display != Display.Contents &&
-             child.Style.Display == Display.Contents)
+    else if (previousChildNode.Style.Display != Display.Contents &&
+             childNode.Style.Display == Display.Contents)
     {
       ContentsChildrenCount++;
     }
 
-    ChildrenInternal[index] = child;
-    child.Owner = this;
+    ChildrenInternal[index] = childNode;
+    childNode.Owner = this;
   }
 
   /// <summary>
   /// Replaces oldChild with newChild.
   /// </summary>
-  public void ReplaceChild(Node oldChild, Node newChild)
+  public void ReplaceChild(Node oldChildNode, Node newChildNode)
   {
-    ArgumentNullException.ThrowIfNull(oldChild);
-    ArgumentNullException.ThrowIfNull(newChild);
-    if (oldChild.Style.Display == Display.Contents &&
-        newChild.Style.Display != Display.Contents)
+    ArgumentNullException.ThrowIfNull(oldChildNode);
+    ArgumentNullException.ThrowIfNull(newChildNode);
+    if (oldChildNode.Style.Display == Display.Contents &&
+        newChildNode.Style.Display != Display.Contents)
     {
       ContentsChildrenCount--;
     }
-    else if (oldChild.Style.Display != Display.Contents &&
-             newChild.Style.Display == Display.Contents)
+    else if (oldChildNode.Style.Display != Display.Contents &&
+             newChildNode.Style.Display == Display.Contents)
     {
       ContentsChildrenCount++;
     }
 
-    int index = ChildrenInternal.IndexOf(oldChild);
+    int index = ChildrenInternal.IndexOf(oldChildNode);
     if (index >= 0)
     {
-      ChildrenInternal[index] = newChild;
-      newChild.Owner = this;
+      ChildrenInternal[index] = newChildNode;
+      newChildNode.Owner = this;
     }
   }
 
@@ -692,21 +694,21 @@ public sealed class Node : ILayoutableNode
   /// Corresponds to YGNodeInsertChild in YGNode.cpp: inserts the child,
   /// assigns this node as its owner, and marks the tree dirty.
   /// </remarks>
-  public void InsertChild(Node child, int index)
+  public void InsertChild(Node childNode, int index)
   {
-    ArgumentNullException.ThrowIfNull(child);
-    YogaAssert.Assert(this, child.Owner is null,
+    ArgumentNullException.ThrowIfNull(childNode);
+    YogaAssert.Assert(this, childNode.Owner is null,
         "Child already has a owner, it must be removed first.");
     YogaAssert.Assert(this, !HasMeasureFunc,
         "Cannot add child: Nodes with measure functions cannot have children.");
 
-    if (child.Style.Display == Display.Contents)
+    if (childNode.Style.Display == Display.Contents)
     {
       ContentsChildrenCount++;
     }
 
-    ChildrenInternal.Insert(index, child);
-    child.Owner = this;
+    ChildrenInternal.Insert(index, childNode);
+    childNode.Owner = this;
     MarkDirtyAndPropagate();
   }
 
@@ -719,38 +721,38 @@ public sealed class Node : ILayoutableNode
   /// between owners, indicated by a null owner; the child is only fully reset
   /// when it is owned exclusively by this node.
   /// </remarks>
-  public bool RemoveChild(Node child)
+  public bool RemoveChild(Node childNode)
   {
-    ArgumentNullException.ThrowIfNull(child);
+    ArgumentNullException.ThrowIfNull(childNode);
     if (ChildrenInternal.Count == 0)
     {
       // This is an empty set. Nothing to remove.
       return false;
     }
 
-    Node? childOwner = child.Owner;
-    int index = ChildrenInternal.IndexOf(child);
+    Node? childOwnerNode = childNode.Owner;
+    int index = ChildrenInternal.IndexOf(childNode);
     if (index >= 0)
     {
-      if (child.Style.Display == Display.Contents)
+      if (childNode.Style.Display == Display.Contents)
       {
         ContentsChildrenCount--;
       }
 
       ChildrenInternal.RemoveAt(index);
 
-      if (childOwner == this)
+      if (childOwnerNode == this)
       {
-        child.ResetLayoutResults(); // layout is no longer valid
-        child.Owner = null;
+        childNode.ResetLayoutResults(); // layout is no longer valid
+        childNode.Owner = null;
 
         // Mark dirty to invalidate cache, but suppress the dirtied callback
         // since the node is being detached from the tree and should not
         // propagate dirty signals through external callback mechanisms.
-        DirtiedFunc? dirtiedFunc = child.DirtiedFunc;
-        child.DirtiedFunc = null;
-        child.SetDirty(true);
-        child.DirtiedFunc = dirtiedFunc;
+        DirtiedFunc? dirtiedFunc = childNode.DirtiedFunc;
+        childNode.DirtiedFunc = null;
+        childNode.SetDirty(true);
+        childNode.DirtiedFunc = dirtiedFunc;
       }
 
       MarkDirtyAndPropagate();
@@ -793,18 +795,18 @@ public sealed class Node : ILayoutableNode
     {
       // If the first child has this node as its owner, we assume that this
       // child set is unique.
-      foreach (Node oldChild in ChildrenInternal)
+      foreach (Node oldChildNode in ChildrenInternal)
       {
-        oldChild.ResetLayoutResults(); // layout is no longer valid
-        oldChild.Owner = null;
+        oldChildNode.ResetLayoutResults(); // layout is no longer valid
+        oldChildNode.Owner = null;
 
         // Mark dirty to invalidate cache, but suppress the dirtied callback
         // since the node is being detached from the tree and should not
         // propagate dirty signals through external callback mechanisms.
-        DirtiedFunc? dirtiedFunc = oldChild.DirtiedFunc;
-        oldChild.DirtiedFunc = null;
-        oldChild.SetDirty(true);
-        oldChild.DirtiedFunc = dirtiedFunc;
+        DirtiedFunc? dirtiedFunc = oldChildNode.DirtiedFunc;
+        oldChildNode.DirtiedFunc = null;
+        oldChildNode.SetDirty(true);
+        oldChildNode.DirtiedFunc = dirtiedFunc;
       }
     }
 
@@ -823,57 +825,57 @@ public sealed class Node : ILayoutableNode
   public void SetPosition(Direction direction, float ownerWidth, float ownerHeight)
   {
     // Root nodes should be always laid out as LTR, so we don't return negative values.
-    Direction directionRespectingRoot = Owner is not null ? direction : Direction.LTR;
-    FlexDirection mainAxis = Style.FlexDirection.ResolveDirection(directionRespectingRoot);
-    FlexDirection crossAxis = mainAxis.ResolveCrossDirection(directionRespectingRoot);
+    Direction respectingRootDirection = Owner is not null ? direction : Direction.LTR;
+    FlexDirection mainAxisFlexDirection = Style.FlexDirection.ResolveDirection(respectingRootDirection);
+    FlexDirection crossAxisFlexDirection = mainAxisFlexDirection.ResolveCrossDirection(respectingRootDirection);
 
     // In the case of position static these are just 0. See:
     // https://www.w3.org/TR/css-position-3/#valdef-position-static
     float relativePositionMain = RelativePosition(
-        mainAxis,
-        directionRespectingRoot,
-        mainAxis.IsRow() ? ownerWidth : ownerHeight);
+        mainAxisFlexDirection,
+        respectingRootDirection,
+        mainAxisFlexDirection.IsRow() ? ownerWidth : ownerHeight);
     float relativePositionCross = RelativePosition(
-        crossAxis,
-        directionRespectingRoot,
-        mainAxis.IsRow() ? ownerHeight : ownerWidth);
+        crossAxisFlexDirection,
+        respectingRootDirection,
+        mainAxisFlexDirection.IsRow() ? ownerHeight : ownerWidth);
 
-    PhysicalEdge mainAxisLeadingEdge = mainAxis.InlineStartEdge(direction);
-    PhysicalEdge mainAxisTrailingEdge = mainAxis.InlineEndEdge(direction);
-    PhysicalEdge crossAxisLeadingEdge = crossAxis.InlineStartEdge(direction);
-    PhysicalEdge crossAxisTrailingEdge = crossAxis.InlineEndEdge(direction);
+    PhysicalEdge mainAxisLeadingPhysicalEdge = mainAxisFlexDirection.InlineStartEdge(direction);
+    PhysicalEdge mainAxisTrailingPhysicalEdge = mainAxisFlexDirection.InlineEndEdge(direction);
+    PhysicalEdge crossAxisLeadingPhysicalEdge = crossAxisFlexDirection.InlineStartEdge(direction);
+    PhysicalEdge crossAxisTrailingPhysicalEdge = crossAxisFlexDirection.InlineEndEdge(direction);
 
     SetLayoutPosition(
-        Style.ComputeInlineStartMargin(mainAxis, direction, ownerWidth) + relativePositionMain,
-        mainAxisLeadingEdge);
+        Style.ComputeInlineStartMargin(mainAxisFlexDirection, direction, ownerWidth) + relativePositionMain,
+        mainAxisLeadingPhysicalEdge);
     SetLayoutPosition(
-        Style.ComputeInlineEndMargin(mainAxis, direction, ownerWidth) + relativePositionMain,
-        mainAxisTrailingEdge);
+        Style.ComputeInlineEndMargin(mainAxisFlexDirection, direction, ownerWidth) + relativePositionMain,
+        mainAxisTrailingPhysicalEdge);
     SetLayoutPosition(
-        Style.ComputeInlineStartMargin(crossAxis, direction, ownerWidth) + relativePositionCross,
-        crossAxisLeadingEdge);
+        Style.ComputeInlineStartMargin(crossAxisFlexDirection, direction, ownerWidth) + relativePositionCross,
+        crossAxisLeadingPhysicalEdge);
     SetLayoutPosition(
-        Style.ComputeInlineEndMargin(crossAxis, direction, ownerWidth) + relativePositionCross,
-        crossAxisTrailingEdge);
+        Style.ComputeInlineEndMargin(crossAxisFlexDirection, direction, ownerWidth) + relativePositionCross,
+        crossAxisTrailingPhysicalEdge);
   }
 
   /// <summary>
   /// Calculates the relative position offset for the specified axis.
   /// </summary>
-  private float RelativePosition(FlexDirection axis, Direction direction, float axisSize)
+  private float RelativePosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     if (Style.PositionType == PositionType.Static)
     {
       return 0;
     }
 
-    if (Style.IsInlineStartPositionDefined(axis, direction) &&
-        !Style.IsInlineStartPositionAuto(axis, direction))
+    if (Style.IsInlineStartPositionDefined(flexDirection, direction) &&
+        !Style.IsInlineStartPositionAuto(flexDirection, direction))
     {
-      return Style.ComputeInlineStartPosition(axis, direction, axisSize);
+      return Style.ComputeInlineStartPosition(flexDirection, direction, axisSize);
     }
 
-    return -1 * Style.ComputeInlineEndPosition(axis, direction, axisSize);
+    return -1 * Style.ComputeInlineEndPosition(flexDirection, direction, axisSize);
   }
 
   #endregion
@@ -885,10 +887,10 @@ public sealed class Node : ILayoutableNode
   /// </summary>
   public StyleSizeLength ProcessFlexBasis()
   {
-    StyleSizeLength flexBasis = Style.FlexBasis;
-    if (!flexBasis.IsAuto && !flexBasis.IsUndefined)
+    StyleSizeLength flexBasisStyleSizeLength = Style.FlexBasis;
+    if (!flexBasisStyleSizeLength.IsAuto && !flexBasisStyleSizeLength.IsUndefined)
     {
-      return flexBasis;
+      return flexBasisStyleSizeLength;
     }
 
     if (Style.Flex.IsDefined && Style.Flex.Unwrap() > 0.0f)
@@ -910,17 +912,17 @@ public sealed class Node : ILayoutableNode
       float referenceLength,
       float ownerWidth)
   {
-    FloatOptional value = ProcessFlexBasis().Resolve(referenceLength);
+    FloatOptional floatOptional = ProcessFlexBasis().Resolve(referenceLength);
     if (Style.BoxSizing == BoxSizing.BorderBox)
     {
-      return value;
+      return floatOptional;
     }
 
-    Dimension dim = flexDirection.GetDimension();
-    FloatOptional dimensionPaddingAndBorder = new(
-        Style.ComputePaddingAndBorderForDimension(direction, dim, ownerWidth));
+    Dimension dimension = flexDirection.GetDimension();
+    FloatOptional dimensionPaddingAndBorderFloatOptional = new(
+        Style.ComputePaddingAndBorderForDimension(direction, dimension, ownerWidth));
 
-    return value + (dimensionPaddingAndBorder.IsDefined ? dimensionPaddingAndBorder : new FloatOptional(0.0f));
+    return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
   /// <summary>
@@ -928,18 +930,18 @@ public sealed class Node : ILayoutableNode
   /// </summary>
   public void ProcessDimensions()
   {
-    foreach (Dimension dim in new[] { Dimension.Width, Dimension.Height })
+    foreach (Dimension dimension in new[] { Dimension.Width, Dimension.Height })
     {
-      StyleSizeLength maxDim = Style.GetMaxDimension(dim);
-      StyleSizeLength minDim = Style.GetMinDimension(dim);
+      StyleSizeLength maxDimStyleSizeLength = Style.GetMaxDimension(dimension);
+      StyleSizeLength minDimStyleSizeLength = Style.GetMinDimension(dimension);
 
-      if (maxDim.IsDefined && minDim.InexactEquals(maxDim))
+      if (maxDimStyleSizeLength.IsDefined && minDimStyleSizeLength.InexactEquals(maxDimStyleSizeLength))
       {
-        ProcessedDimensions[YogaEnums.ToUnderlying(dim)] = maxDim;
+        ProcessedDimensions[YogaEnums.ToUnderlying(dimension)] = maxDimStyleSizeLength;
       }
       else
       {
-        ProcessedDimensions[YogaEnums.ToUnderlying(dim)] = Style.GetDimension(dim);
+        ProcessedDimensions[YogaEnums.ToUnderlying(dimension)] = Style.GetDimension(dimension);
       }
     }
   }
@@ -1049,26 +1051,26 @@ public sealed class Node : ILayoutableNode
   {
     for (int i = 0; i < ChildrenInternal.Count; i++)
     {
-      Node child = ChildrenInternal[i];
-      if (child.Owner != this)
+      Node childNode = ChildrenInternal[i];
+      if (childNode.Owner != this)
       {
-        Node? clonedChild = Config.CloneNode(child, this, i) as Node;
-        clonedChild ??= child.Clone();
-        clonedChild.Owner = this;
+        Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
+        clonedChildNode ??= childNode.Clone();
+        clonedChildNode.Owner = this;
 
-        if (clonedChild.Style.Display == Display.Contents)
+        if (clonedChildNode.Style.Display == Display.Contents)
         {
           // The contents node's children are treated as children of the
           // contents node's parent for layout purposes, so they need
           // to be cloned as well.
-          clonedChild.CloneChildrenIfNeeded();
+          clonedChildNode.CloneChildrenIfNeeded();
         }
-        else if (clonedChild.HasContentsChildren)
+        else if (clonedChildNode.HasContentsChildren)
         {
-          clonedChild.CloneContentsChildrenIfNeeded();
+          clonedChildNode.CloneContentsChildrenIfNeeded();
         }
 
-        ChildrenInternal[i] = clonedChild;
+        ChildrenInternal[i] = clonedChildNode;
       }
     }
   }
@@ -1080,15 +1082,15 @@ public sealed class Node : ILayoutableNode
   {
     for (int i = 0; i < ChildrenInternal.Count; i++)
     {
-      Node child = ChildrenInternal[i];
-      if (child.Style.Display == Display.Contents && child.Owner != this)
+      Node childNode = ChildrenInternal[i];
+      if (childNode.Style.Display == Display.Contents && childNode.Owner != this)
       {
-        Node? clonedChild = Config.CloneNode(child, this, i) as Node;
-        clonedChild ??= child.Clone();
-        clonedChild.Owner = this;
-        clonedChild.CloneChildrenIfNeeded();
+        Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
+        clonedChildNode ??= childNode.Clone();
+        clonedChildNode.Owner = this;
+        clonedChildNode.CloneChildrenIfNeeded();
 
-        ChildrenInternal[i] = clonedChild;
+        ChildrenInternal[i] = clonedChildNode;
       }
     }
   }
@@ -1100,9 +1102,9 @@ public sealed class Node : ILayoutableNode
   {
     // C++ YGNodeClone clears the owner: a clone starts detached; callers
     // (including CloneChildrenIfNeeded) re-parent it explicitly.
-    Node clone = new(this);
-    clone.Owner = null;
-    return clone;
+    Node cloneNode = new(this);
+    cloneNode.Owner = null;
+    return cloneNode;
   }
 
   /// <summary>
@@ -1166,82 +1168,82 @@ public sealed class Node : ILayoutableNode
   /// <summary>
   /// Copies style properties from another style.
   /// </summary>
-  private void CopyStyleFrom(Style other)
+  private void CopyStyleFrom(Style otherStyle)
   {
-    Style.Direction = other.Direction;
-    Style.FlexDirection = other.FlexDirection;
-    Style.JustifyContent = other.JustifyContent;
-    Style.AlignContent = other.AlignContent;
-    Style.AlignItems = other.AlignItems;
-    Style.AlignSelf = other.AlignSelf;
-    Style.PositionType = other.PositionType;
-    Style.FlexWrap = other.FlexWrap;
-    Style.Overflow = other.Overflow;
-    Style.Display = other.Display;
-    Style.BoxSizing = other.BoxSizing;
-    Style.Flex = other.Flex;
-    Style.FlexGrow = other.FlexGrow;
-    Style.FlexShrink = other.FlexShrink;
-    Style.FlexBasis = other.FlexBasis;
-    Style.AspectRatio = other.AspectRatio;
+    Style.Direction = otherStyle.Direction;
+    Style.FlexDirection = otherStyle.FlexDirection;
+    Style.JustifyContent = otherStyle.JustifyContent;
+    Style.AlignContent = otherStyle.AlignContent;
+    Style.AlignItems = otherStyle.AlignItems;
+    Style.AlignSelf = otherStyle.AlignSelf;
+    Style.PositionType = otherStyle.PositionType;
+    Style.FlexWrap = otherStyle.FlexWrap;
+    Style.Overflow = otherStyle.Overflow;
+    Style.Display = otherStyle.Display;
+    Style.BoxSizing = otherStyle.BoxSizing;
+    Style.Flex = otherStyle.Flex;
+    Style.FlexGrow = otherStyle.FlexGrow;
+    Style.FlexShrink = otherStyle.FlexShrink;
+    Style.FlexBasis = otherStyle.FlexBasis;
+    Style.AspectRatio = otherStyle.AspectRatio;
 
     // Copy edge values
     foreach (Edge edge in YogaEnums.Ordinals<Edge>())
     {
-      Style.SetMargin(edge, other.GetMargin(edge));
-      Style.SetPosition(edge, other.GetPosition(edge));
-      Style.SetPadding(edge, other.GetPadding(edge));
-      Style.SetBorder(edge, other.GetBorder(edge));
+      Style.SetMargin(edge, otherStyle.GetMargin(edge));
+      Style.SetPosition(edge, otherStyle.GetPosition(edge));
+      Style.SetPadding(edge, otherStyle.GetPadding(edge));
+      Style.SetBorder(edge, otherStyle.GetBorder(edge));
     }
 
     // Copy gutter values
     foreach (Gutter gutter in YogaEnums.Ordinals<Gutter>())
     {
-      Style.SetGap(gutter, other.GetGap(gutter));
+      Style.SetGap(gutter, otherStyle.GetGap(gutter));
     }
 
     // Copy dimension values
-    foreach (Dimension dim in YogaEnums.Ordinals<Dimension>())
+    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
     {
-      Style.SetDimension(dim, other.GetDimension(dim));
-      Style.SetMinDimension(dim, other.GetMinDimension(dim));
-      Style.SetMaxDimension(dim, other.GetMaxDimension(dim));
+      Style.SetDimension(dimension, otherStyle.GetDimension(dimension));
+      Style.SetMinDimension(dimension, otherStyle.GetMinDimension(dimension));
+      Style.SetMaxDimension(dimension, otherStyle.GetMaxDimension(dimension));
     }
   }
 
   /// <summary>
   /// Copies layout results from another instance.
   /// </summary>
-  private void CopyLayoutFrom(LayoutResults other)
+  private void CopyLayoutFrom(LayoutResults otherLayoutResults)
   {
-    Layout.SetDirection(other.Direction);
-    Layout.SetHadOverflow(other.HadOverflow);
-    Layout.LastOwnerDirection = other.LastOwnerDirection;
-    Layout.ConfigVersion = other.ConfigVersion;
-    Layout.ComputedFlexBasis = other.ComputedFlexBasis;
-    Layout.ComputedFlexBasisGeneration = other.ComputedFlexBasisGeneration;
-    Layout.GenerationCount = other.GenerationCount;
-    Layout.NextCachedMeasurementsIndex = other.NextCachedMeasurementsIndex;
-    Layout.CachedLayout = other.CachedLayout;
+    Layout.SetDirection(otherLayoutResults.Direction);
+    Layout.SetHadOverflow(otherLayoutResults.HadOverflow);
+    Layout.LastOwnerDirection = otherLayoutResults.LastOwnerDirection;
+    Layout.ConfigVersion = otherLayoutResults.ConfigVersion;
+    Layout.ComputedFlexBasis = otherLayoutResults.ComputedFlexBasis;
+    Layout.ComputedFlexBasisGeneration = otherLayoutResults.ComputedFlexBasisGeneration;
+    Layout.GenerationCount = otherLayoutResults.GenerationCount;
+    Layout.NextCachedMeasurementsIndex = otherLayoutResults.NextCachedMeasurementsIndex;
+    Layout.CachedLayoutCachedMeasurement = otherLayoutResults.CachedLayoutCachedMeasurement;
 
-    foreach (PhysicalEdge edge in YogaEnums.Ordinals<PhysicalEdge>())
+    foreach (PhysicalEdge physicalEdge in YogaEnums.Ordinals<PhysicalEdge>())
     {
-      Layout.SetPosition(edge, other.GetPosition(edge));
-      Layout.SetMargin(edge, other.GetMargin(edge));
-      Layout.SetBorder(edge, other.GetBorder(edge));
-      Layout.SetPadding(edge, other.GetPadding(edge));
+      Layout.SetPosition(physicalEdge, otherLayoutResults.GetPosition(physicalEdge));
+      Layout.SetMargin(physicalEdge, otherLayoutResults.GetMargin(physicalEdge));
+      Layout.SetBorder(physicalEdge, otherLayoutResults.GetBorder(physicalEdge));
+      Layout.SetPadding(physicalEdge, otherLayoutResults.GetPadding(physicalEdge));
     }
 
-    foreach (Dimension dim in YogaEnums.Ordinals<Dimension>())
+    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
     {
-      Layout.SetDimension(dim, other.GetDimension(dim));
-      Layout.SetMeasuredDimension(dim, other.GetMeasuredDimension(dim));
-      Layout.SetRawDimension(dim, other.GetRawDimension(dim));
+      Layout.SetDimension(dimension, otherLayoutResults.GetDimension(dimension));
+      Layout.SetMeasuredDimension(dimension, otherLayoutResults.GetMeasuredDimension(dimension));
+      Layout.SetRawDimension(dimension, otherLayoutResults.GetRawDimension(dimension));
     }
 
     for (int i = 0; i < LayoutResults.MaxCachedMeasurements; i++)
     {
-      Layout.SetCachedMeasurement(i, other.GetCachedMeasurement(i));
+      Layout.SetCachedMeasurement(i, otherLayoutResults.GetCachedMeasurement(i));
     }
   }
 
@@ -1280,11 +1282,11 @@ public sealed class Node : ILayoutableNode
       Style.SetGap(gutter, StyleLength.Undefined);
     }
 
-    foreach (Dimension dim in YogaEnums.Ordinals<Dimension>())
+    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
     {
-      Style.SetDimension(dim, StyleSizeLength.Auto);
-      Style.SetMinDimension(dim, StyleSizeLength.Undefined);
-      Style.SetMaxDimension(dim, StyleSizeLength.Undefined);
+      Style.SetDimension(dimension, StyleSizeLength.Auto);
+      Style.SetMinDimension(dimension, StyleSizeLength.Undefined);
+      Style.SetMaxDimension(dimension, StyleSizeLength.Undefined);
     }
   }
 
@@ -1301,21 +1303,21 @@ public sealed class Node : ILayoutableNode
     Layout.ComputedFlexBasisGeneration = 0;
     Layout.GenerationCount = 0;
     Layout.NextCachedMeasurementsIndex = 0;
-    Layout.CachedLayout = default;
+    Layout.CachedLayoutCachedMeasurement = default;
 
-    foreach (PhysicalEdge edge in YogaEnums.Ordinals<PhysicalEdge>())
+    foreach (PhysicalEdge physicalEdge in YogaEnums.Ordinals<PhysicalEdge>())
     {
-      Layout.SetPosition(edge, 0);
-      Layout.SetMargin(edge, 0);
-      Layout.SetBorder(edge, 0);
-      Layout.SetPadding(edge, 0);
+      Layout.SetPosition(physicalEdge, 0);
+      Layout.SetMargin(physicalEdge, 0);
+      Layout.SetBorder(physicalEdge, 0);
+      Layout.SetPadding(physicalEdge, 0);
     }
 
-    foreach (Dimension dim in YogaEnums.Ordinals<Dimension>())
+    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
     {
-      Layout.SetDimension(dim, float.NaN);
-      Layout.SetMeasuredDimension(dim, float.NaN);
-      Layout.SetRawDimension(dim, float.NaN);
+      Layout.SetDimension(dimension, float.NaN);
+      Layout.SetMeasuredDimension(dimension, float.NaN);
+      Layout.SetRawDimension(dimension, float.NaN);
     }
 
     for (int i = 0; i < LayoutResults.MaxCachedMeasurements; i++)

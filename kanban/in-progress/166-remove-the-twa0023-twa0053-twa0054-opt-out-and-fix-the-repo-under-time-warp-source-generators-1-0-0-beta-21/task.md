@@ -42,6 +42,23 @@ All seven are dev-only. Update first, then do the TWA cleanup, so the repo is fi
 
 - 165
 
+## Goal (implementer restatement)
+
+Update the seven outdated dev-only packages (TimeWarp.SourceGenerators to beta.22, Nuru and
+Nuru.DevCli to beta.21, Terminal to beta.7, Build.Tasks to beta.3, NetAnalyzers to 11.0.101,
+Test.Sdk to 18.13.0) first. Then delete the three `TWA0023/TWA0053/TWA0054 = none` lines from
+`.editorconfig` and their hand-added baseline entries in `.timewarp/suppression-baseline.json`,
+and fix every diagnostic those rules (and the newer analyzers) report, without new suppressions.
+
+Acceptance:
+- `.editorconfig` no longer turns off TWA0023, TWA0053, TWA0054; baseline entries removed.
+- `./bin/dev build` is clean with the rules at default severity on the updated packages.
+- CS1591 decision for shipped projects recorded in `## Results` (this repo already silences
+  CS1591 in `Directory.Build.props`).
+- Any public API rename in the shipped package listed in `## Results` (aim: none).
+- `ganda nuget outdated` reports nothing outdated.
+- Tests covering touched code pass; host audit passes.
+
 ## Checklist
 
 - [ ] The three `dotnet_diagnostic.TWA00xx.severity = none` lines that name this task are gone from `.editorconfig`

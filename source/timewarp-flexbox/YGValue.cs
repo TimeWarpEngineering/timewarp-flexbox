@@ -45,16 +45,19 @@ public readonly struct YGValue : IEquatable<YGValue>
   /// <summary>
   /// Constant for a dimension that is zero-length (0 points).
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static YGValue Zero => new(0, Unit.Point);
 
   /// <summary>
   /// Constant for a dimension which is not defined.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static YGValue Undefined => new(float.NaN, Unit.Undefined);
 
   /// <summary>
   /// Constant for a dimension of "auto".
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static YGValue Auto => new(float.NaN, Unit.Auto);
 
   #endregion
@@ -107,7 +110,7 @@ public readonly struct YGValue : IEquatable<YGValue>
   }
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is YGValue other && Equals(other);
+  public override bool Equals(object? obj) => obj is YGValue otherYGValue && Equals(otherYGValue);
 
   /// <inheritdoc />
   public override int GetHashCode()
@@ -129,12 +132,12 @@ public readonly struct YGValue : IEquatable<YGValue>
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(YGValue left, YGValue right) => left.Equals(right);
+  public static bool operator ==(YGValue leftYGValue, YGValue rightYGValue) => leftYGValue.Equals(rightYGValue);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(YGValue left, YGValue right) => !left.Equals(right);
+  public static bool operator !=(YGValue leftYGValue, YGValue rightYGValue) => !leftYGValue.Equals(rightYGValue);
 
   #endregion
 
@@ -143,9 +146,9 @@ public readonly struct YGValue : IEquatable<YGValue>
   /// <summary>
   /// Negation operator - returns a new YGValue with negated value.
   /// </summary>
-  /// <param name="value">The value to negate.</param>
+  /// <param name="ygValue">The value to negate.</param>
   /// <returns>A new YGValue with the negated value and same unit.</returns>
-  public static YGValue operator -(YGValue value) => value.Negate();
+  public static YGValue operator -(YGValue ygValue) => ygValue.Negate();
 
   /// <summary>
   /// Returns a new YGValue with negated value (friendly alternate for unary minus operator).

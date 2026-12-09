@@ -18,14 +18,14 @@ public class CacheTests
   public void SameWidthAndHeightSpecsShouldUseCachedMeasurement()
   {
     // Arrange - Same sizing modes and available sizes
-    SizingMode widthMode = SizingMode.StretchFit;
+    SizingMode widthSizingMode = SizingMode.StretchFit;
     float availableWidth = 100f;
-    SizingMode heightMode = SizingMode.StretchFit;
+    SizingMode heightSizingMode = SizingMode.StretchFit;
     float availableHeight = 200f;
 
-    SizingMode lastWidthMode = SizingMode.StretchFit;
+    SizingMode lastWidthSizingMode = SizingMode.StretchFit;
     float lastAvailableWidth = 100f;
-    SizingMode lastHeightMode = SizingMode.StretchFit;
+    SizingMode lastHeightSizingMode = SizingMode.StretchFit;
     float lastAvailableHeight = 200f;
 
     float lastComputedWidth = 100f;
@@ -33,10 +33,10 @@ public class CacheTests
 
     // Act
     bool canUse = Cache.CanUseCachedMeasurement(
-        widthMode, availableWidth,
-        heightMode, availableHeight,
-        lastWidthMode, lastAvailableWidth,
-        lastHeightMode, lastAvailableHeight,
+        widthSizingMode, availableWidth,
+        heightSizingMode, availableHeight,
+        lastWidthSizingMode, lastAvailableWidth,
+        lastHeightSizingMode, lastAvailableHeight,
         lastComputedWidth, lastComputedHeight,
         marginRow: 0f, marginColumn: 0f,
         config: null);

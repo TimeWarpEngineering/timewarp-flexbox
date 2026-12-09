@@ -25,68 +25,68 @@ public class NodeTests
   public void Assert_default_values()
   {
     // Arrange & Act
-    FlexNode root = new();
+    FlexNode rootNode = new();
 
     // Assert - Child count
-    root.GetChildCount().ShouldBe(0);
+    rootNode.GetChildCount().ShouldBe(0);
 
     // Assert - Style default values
-    root.Style.Direction.ShouldBe(Direction.Inherit);
-    root.Style.FlexDirection.ShouldBe(FlexDirection.Column);
-    root.Style.JustifyContent.ShouldBe(Justify.FlexStart);
-    root.Style.AlignContent.ShouldBe(Align.FlexStart);
-    root.Style.AlignItems.ShouldBe(Align.Stretch);
-    root.Style.AlignSelf.ShouldBe(Align.Auto);
-    root.Style.PositionType.ShouldBe(PositionType.Relative);
-    root.Style.FlexWrap.ShouldBe(Wrap.NoWrap);
-    root.Style.Overflow.ShouldBe(Overflow.Visible);
-    root.Style.BoxSizing.ShouldBe(BoxSizing.BorderBox);
-    root.ResolveFlexGrow().ShouldBe(0f);
-    root.ResolveFlexShrink().ShouldBe(0f);
-    root.Style.FlexBasis.IsAuto.ShouldBeTrue();
+    rootNode.Style.Direction.ShouldBe(Direction.Inherit);
+    rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Column);
+    rootNode.Style.JustifyContent.ShouldBe(Justify.FlexStart);
+    rootNode.Style.AlignContent.ShouldBe(Align.FlexStart);
+    rootNode.Style.AlignItems.ShouldBe(Align.Stretch);
+    rootNode.Style.AlignSelf.ShouldBe(Align.Auto);
+    rootNode.Style.PositionType.ShouldBe(PositionType.Relative);
+    rootNode.Style.FlexWrap.ShouldBe(Wrap.NoWrap);
+    rootNode.Style.Overflow.ShouldBe(Overflow.Visible);
+    rootNode.Style.BoxSizing.ShouldBe(BoxSizing.BorderBox);
+    rootNode.ResolveFlexGrow().ShouldBe(0f);
+    rootNode.ResolveFlexShrink().ShouldBe(0f);
+    rootNode.Style.FlexBasis.IsAuto.ShouldBeTrue();
 
     // Assert - Position defaults
-    root.Style.GetPosition(Edge.Left).IsUndefined.ShouldBeTrue();
-    root.Style.GetPosition(Edge.Top).IsUndefined.ShouldBeTrue();
-    root.Style.GetPosition(Edge.Right).IsUndefined.ShouldBeTrue();
-    root.Style.GetPosition(Edge.Bottom).IsUndefined.ShouldBeTrue();
-    root.Style.GetPosition(Edge.Start).IsUndefined.ShouldBeTrue();
-    root.Style.GetPosition(Edge.End).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.Left).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.Top).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.Right).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.Bottom).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.Start).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPosition(Edge.End).IsUndefined.ShouldBeTrue();
 
     // Assert - Margin defaults
-    root.Style.GetMargin(Edge.Left).IsUndefined.ShouldBeTrue();
-    root.Style.GetMargin(Edge.Top).IsUndefined.ShouldBeTrue();
-    root.Style.GetMargin(Edge.Right).IsUndefined.ShouldBeTrue();
-    root.Style.GetMargin(Edge.Bottom).IsUndefined.ShouldBeTrue();
-    root.Style.GetMargin(Edge.Start).IsUndefined.ShouldBeTrue();
-    root.Style.GetMargin(Edge.End).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.Left).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.Top).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.Right).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.Bottom).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.Start).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMargin(Edge.End).IsUndefined.ShouldBeTrue();
 
     // Assert - Padding defaults
-    root.Style.GetPadding(Edge.Left).IsUndefined.ShouldBeTrue();
-    root.Style.GetPadding(Edge.Top).IsUndefined.ShouldBeTrue();
-    root.Style.GetPadding(Edge.Right).IsUndefined.ShouldBeTrue();
-    root.Style.GetPadding(Edge.Bottom).IsUndefined.ShouldBeTrue();
-    root.Style.GetPadding(Edge.Start).IsUndefined.ShouldBeTrue();
-    root.Style.GetPadding(Edge.End).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.Left).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.Top).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.Right).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.Bottom).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.Start).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetPadding(Edge.End).IsUndefined.ShouldBeTrue();
 
     // Assert - Border defaults
-    root.Style.GetBorder(Edge.Left).IsUndefined.ShouldBeTrue();
-    root.Style.GetBorder(Edge.Top).IsUndefined.ShouldBeTrue();
-    root.Style.GetBorder(Edge.Right).IsUndefined.ShouldBeTrue();
-    root.Style.GetBorder(Edge.Bottom).IsUndefined.ShouldBeTrue();
-    root.Style.GetBorder(Edge.Start).IsUndefined.ShouldBeTrue();
-    root.Style.GetBorder(Edge.End).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.Left).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.Top).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.Right).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.Bottom).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.Start).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetBorder(Edge.End).IsUndefined.ShouldBeTrue();
 
     // Assert - Dimension defaults
-    root.Style.GetDimension(Dimension.Width).IsAuto.ShouldBeTrue();
-    root.Style.GetDimension(Dimension.Height).IsAuto.ShouldBeTrue();
-    root.Style.GetMinDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
-    root.Style.GetMinDimension(Dimension.Height).IsUndefined.ShouldBeTrue();
-    root.Style.GetMaxDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
-    root.Style.GetMaxDimension(Dimension.Height).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetDimension(Dimension.Width).IsAuto.ShouldBeTrue();
+    rootNode.Style.GetDimension(Dimension.Height).IsAuto.ShouldBeTrue();
+    rootNode.Style.GetMinDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMinDimension(Dimension.Height).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMaxDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
+    rootNode.Style.GetMaxDimension(Dimension.Height).IsUndefined.ShouldBeTrue();
 
     // Assert - Layout defaults
-    root.Layout.Direction.ShouldBe(Direction.Inherit);
+    rootNode.Layout.Direction.ShouldBe(Direction.Inherit);
   }
 
   public void Assert_webdefault_values()
@@ -95,42 +95,42 @@ public class NodeTests
     FlexConfig config = new() { UseWebDefaults = true };
 
     // Act
-    FlexNode root = new(config);
+    FlexNode rootNode = new(config);
 
     // Assert
-    root.Style.FlexDirection.ShouldBe(FlexDirection.Row);
-    root.Style.AlignContent.ShouldBe(Align.Stretch);
+    rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Row);
+    rootNode.Style.AlignContent.ShouldBe(Align.Stretch);
     // Note: Web defaults set flex-shrink style to 1, but ResolveFlexShrink() returns 0 for root nodes.
     // The C++ test checks YGNodeStyleGetFlexShrink which returns the style value.
     // We verify through a child node to test the resolved value in the ResolveFlexShrink_web_default test.
     // Here we just verify the style's default value indicates web defaults are active.
-    root.Config.UseWebDefaults.ShouldBeTrue();
+    rootNode.Config.UseWebDefaults.ShouldBeTrue();
   }
 
   public void Assert_webdefault_values_reset()
   {
     // Arrange
     FlexConfig config = new() { UseWebDefaults = true };
-    FlexNode root = new(config);
+    FlexNode rootNode = new(config);
 
     // Act
-    root.Reset();
+    rootNode.Reset();
 
     // Assert
-    root.Style.FlexDirection.ShouldBe(FlexDirection.Row);
-    root.Style.AlignContent.ShouldBe(Align.Stretch);
+    rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Row);
+    rootNode.Style.AlignContent.ShouldBe(Align.Stretch);
     // Note: ResolveFlexShrink() returns 0 for root nodes (no owner).
     // The config's UseWebDefaults is what determines the default flex-shrink for children.
-    root.Config.UseWebDefaults.ShouldBeTrue();
+    rootNode.Config.UseWebDefaults.ShouldBeTrue();
   }
 
   public void Assert_box_sizing_border_box()
   {
     // Arrange & Act
-    FlexNode root = new();
+    FlexNode rootNode = new();
 
     // Assert
-    root.Style.BoxSizing.ShouldBe(BoxSizing.BorderBox);
+    rootNode.Style.BoxSizing.ShouldBe(BoxSizing.BorderBox);
   }
 
   #endregion
@@ -140,109 +140,109 @@ public class NodeTests
   public void Dirtied_callback_called_on_explicit_dirty()
   {
     // Arrange
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
 
     // Clear dirty state (simulating layout calculation)
-    root.SetDirty(false);
+    rootNode.SetDirty(false);
 
     int dirtiedCount = 0;
-    root.Context = 0;
-    root.DirtiedFunc = _ =>
+    rootNode.Context = 0;
+    rootNode.DirtiedFunc = _ =>
     {
       dirtiedCount++;
     };
 
     // Act & Assert - first call should trigger callback
     dirtiedCount.ShouldBe(0);
-    root.SetDirty(true);
+    rootNode.SetDirty(true);
     dirtiedCount.ShouldBe(1);
 
     // Setting dirty again should NOT call callback (already dirty)
-    root.SetDirty(true);
+    rootNode.SetDirty(true);
     dirtiedCount.ShouldBe(1);
   }
 
   public void Dirtied_propagation()
   {
     // Arrange
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
 
-    FlexNode child0 = new();
-    child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
-    child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
-    root.InsertChild(child0, 0);
+    FlexNode child0Node = new();
+    child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
+    child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
+    rootNode.InsertChild(child0Node, 0);
 
-    FlexNode child1 = new();
-    child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
-    child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
-    root.InsertChild(child1, 1);
+    FlexNode child1Node = new();
+    child1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
+    child1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
+    rootNode.InsertChild(child1Node, 1);
 
     // Clear dirty state
-    root.SetDirty(false);
-    child0.SetDirty(false);
-    child1.SetDirty(false);
+    rootNode.SetDirty(false);
+    child0Node.SetDirty(false);
+    child1Node.SetDirty(false);
 
     int dirtiedCount = 0;
-    root.DirtiedFunc = _ => dirtiedCount++;
+    rootNode.DirtiedFunc = _ => dirtiedCount++;
 
     // Act & Assert
     dirtiedCount.ShouldBe(0);
 
     // First mark should propagate to root and call callback
-    child0.MarkDirtyAndPropagate();
+    child0Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(1);
 
     // Second mark should NOT call callback (root already dirty)
-    child0.MarkDirtyAndPropagate();
+    child0Node.MarkDirtyAndPropagate();
     dirtiedCount.ShouldBe(1);
   }
 
   public void Dirtied_hierarchy_only_notifies_correct_node()
   {
     // Arrange
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
 
-    FlexNode child0 = new();
-    child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
-    child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
-    root.InsertChild(child0, 0);
+    FlexNode child0Node = new();
+    child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
+    child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
+    rootNode.InsertChild(child0Node, 0);
 
-    FlexNode child1 = new();
-    child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
-    child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
-    root.InsertChild(child1, 1);
+    FlexNode child1Node = new();
+    child1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50));
+    child1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20));
+    rootNode.InsertChild(child1Node, 1);
 
     // Clear dirty state
-    root.SetDirty(false);
-    child0.SetDirty(false);
-    child1.SetDirty(false);
+    rootNode.SetDirty(false);
+    child0Node.SetDirty(false);
+    child1Node.SetDirty(false);
 
     int child0DirtiedCount = 0;
-    child0.DirtiedFunc = _ => child0DirtiedCount++;
+    child0Node.DirtiedFunc = _ => child0DirtiedCount++;
 
     // Act & Assert
     child0DirtiedCount.ShouldBe(0);
 
     // Dirtying root should NOT call child's callback
-    root.MarkDirtyAndPropagate();
+    rootNode.MarkDirtyAndPropagate();
     child0DirtiedCount.ShouldBe(0);
 
     // Dirtying sibling should NOT call child0's callback
-    child1.MarkDirtyAndPropagate();
+    child1Node.MarkDirtyAndPropagate();
     child0DirtiedCount.ShouldBe(0);
 
     // Dirtying child0 should call its callback
-    child0.SetDirty(false); // Reset first
-    child0.MarkDirtyAndPropagate();
+    child0Node.SetDirty(false); // Reset first
+    child0Node.MarkDirtyAndPropagate();
     child0DirtiedCount.ShouldBe(1);
   }
 
@@ -253,148 +253,148 @@ public class NodeTests
   public void InsertChild_adds_child_at_correct_index()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
-    FlexNode child2 = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
+    FlexNode child2Node = new();
 
     // Act
-    root.InsertChild(child0, 0);
-    root.InsertChild(child2, 1);
-    root.InsertChild(child1, 1); // Insert at middle
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child2Node, 1);
+    rootNode.InsertChild(child1Node, 1); // Insert at middle
 
     // Assert
-    root.GetChildCount().ShouldBe(3);
-    root.GetChild(0).ShouldBe(child0);
-    root.GetChild(1).ShouldBe(child1);
-    root.GetChild(2).ShouldBe(child2);
+    rootNode.GetChildCount().ShouldBe(3);
+    rootNode.GetChild(0).ShouldBe(child0Node);
+    rootNode.GetChild(1).ShouldBe(child1Node);
+    rootNode.GetChild(2).ShouldBe(child2Node);
   }
 
   public void RemoveChild_removes_correct_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
 
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 1);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 1);
 
     // Act
-    bool removed = root.RemoveChild(child0);
+    bool removed = rootNode.RemoveChild(child0Node);
 
     // Assert
     removed.ShouldBeTrue();
-    root.GetChildCount().ShouldBe(1);
-    root.GetChild(0).ShouldBe(child1);
+    rootNode.GetChildCount().ShouldBe(1);
+    rootNode.GetChild(0).ShouldBe(child1Node);
   }
 
   public void RemoveChild_returns_false_for_nonexistent_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode notAChild = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode notAChildNode = new();
 
-    root.InsertChild(child0, 0);
+    rootNode.InsertChild(child0Node, 0);
 
     // Act
-    bool removed = root.RemoveChild(notAChild);
+    bool removed = rootNode.RemoveChild(notAChildNode);
 
     // Assert
     removed.ShouldBeFalse();
-    root.GetChildCount().ShouldBe(1);
+    rootNode.GetChildCount().ShouldBe(1);
   }
 
   public void RemoveChild_by_index_removes_correct_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
 
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 1);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 1);
 
     // Act
-    root.RemoveChild(0);
+    rootNode.RemoveChild(0);
 
     // Assert
-    root.GetChildCount().ShouldBe(1);
-    root.GetChild(0).ShouldBe(child1);
+    rootNode.GetChildCount().ShouldBe(1);
+    rootNode.GetChild(0).ShouldBe(child1Node);
   }
 
   public void ReplaceChild_replaces_at_index()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
-    FlexNode replacement = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
+    FlexNode replacementNode = new();
 
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 1);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 1);
 
     // Act
-    root.ReplaceChild(replacement, 0);
+    rootNode.ReplaceChild(replacementNode, 0);
 
     // Assert
-    root.GetChildCount().ShouldBe(2);
-    root.GetChild(0).ShouldBe(replacement);
-    root.GetChild(1).ShouldBe(child1);
+    rootNode.GetChildCount().ShouldBe(2);
+    rootNode.GetChild(0).ShouldBe(replacementNode);
+    rootNode.GetChild(1).ShouldBe(child1Node);
   }
 
   public void ReplaceChild_by_reference()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
-    FlexNode replacement = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
+    FlexNode replacementNode = new();
 
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 1);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 1);
 
     // Act
-    root.ReplaceChild(child0, replacement);
+    rootNode.ReplaceChild(child0Node, replacementNode);
 
     // Assert
-    root.GetChildCount().ShouldBe(2);
-    root.GetChild(0).ShouldBe(replacement);
-    root.GetChild(1).ShouldBe(child1);
+    rootNode.GetChildCount().ShouldBe(2);
+    rootNode.GetChild(0).ShouldBe(replacementNode);
+    rootNode.GetChild(1).ShouldBe(child1Node);
   }
 
   public void ClearChildren_removes_all_children()
   {
     // Arrange
-    FlexNode root = new();
-    root.InsertChild(new FlexNode(), 0);
-    root.InsertChild(new FlexNode(), 1);
-    root.InsertChild(new FlexNode(), 2);
+    FlexNode rootNode = new();
+    rootNode.InsertChild(new FlexNode(), 0);
+    rootNode.InsertChild(new FlexNode(), 1);
+    rootNode.InsertChild(new FlexNode(), 2);
 
     // Act
-    root.ClearChildren();
+    rootNode.ClearChildren();
 
     // Assert
-    root.GetChildCount().ShouldBe(0);
+    rootNode.GetChildCount().ShouldBe(0);
   }
 
   public void SetChildren_replaces_all_children()
   {
     // Arrange
-    FlexNode root = new();
-    root.InsertChild(new FlexNode(), 0);
+    FlexNode rootNode = new();
+    rootNode.InsertChild(new FlexNode(), 0);
 
-    FlexNode newChild0 = new();
-    FlexNode newChild1 = new();
+    FlexNode newChild0Node = new();
+    FlexNode newChild1Node = new();
 
     // Act
-    root.SetChildren([newChild0, newChild1]);
+    rootNode.SetChildren([newChild0Node, newChild1Node]);
 
     // Assert
-    root.GetChildCount().ShouldBe(2);
-    root.GetChild(0).ShouldBe(newChild0);
-    root.GetChild(1).ShouldBe(newChild1);
+    rootNode.GetChildCount().ShouldBe(2);
+    rootNode.GetChild(0).ShouldBe(newChild0Node);
+    rootNode.GetChild(1).ShouldBe(newChild1Node);
   }
 
   #endregion
@@ -404,37 +404,37 @@ public class NodeTests
   public void ContentsChildrenCount_tracks_display_contents_children()
   {
     // Arrange
-    FlexNode root = new();
+    FlexNode rootNode = new();
 
-    FlexNode normalChild = new();
-    normalChild.Style.Display = Display.Flex;
+    FlexNode normalChildNode = new();
+    normalChildNode.Style.Display = Display.Flex;
 
-    FlexNode contentsChild = new();
-    contentsChild.Style.Display = Display.Contents;
+    FlexNode contentsChildNode = new();
+    contentsChildNode.Style.Display = Display.Contents;
 
     // Act
-    root.InsertChild(normalChild, 0);
-    root.InsertChild(contentsChild, 1);
+    rootNode.InsertChild(normalChildNode, 0);
+    rootNode.InsertChild(contentsChildNode, 1);
 
     // Assert
-    root.HasContentsChildren.ShouldBeTrue();
+    rootNode.HasContentsChildren.ShouldBeTrue();
   }
 
   public void ContentsChildrenCount_decrements_on_remove()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode contentsChild = new();
-    contentsChild.Style.Display = Display.Contents;
+    FlexNode rootNode = new();
+    FlexNode contentsChildNode = new();
+    contentsChildNode.Style.Display = Display.Contents;
 
-    root.InsertChild(contentsChild, 0);
-    root.HasContentsChildren.ShouldBeTrue();
+    rootNode.InsertChild(contentsChildNode, 0);
+    rootNode.HasContentsChildren.ShouldBeTrue();
 
     // Act
-    root.RemoveChild(contentsChild);
+    rootNode.RemoveChild(contentsChildNode);
 
     // Assert
-    root.HasContentsChildren.ShouldBeFalse();
+    rootNode.HasContentsChildren.ShouldBeFalse();
   }
 
   #endregion
@@ -444,34 +444,34 @@ public class NodeTests
   public void Clone_creates_independent_copy()
   {
     // Arrange
-    FlexNode original = new();
-    original.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
-    original.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
-    original.Context = "original";
+    FlexNode originalNode = new();
+    originalNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100));
+    originalNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    originalNode.Context = "original";
 
     // Act
-    FlexNode clone = original.Clone();
+    FlexNode cloneNode = originalNode.Clone();
 
     // Assert
-    clone.ShouldNotBe(original);
-    clone.Context.ShouldBe("original");
-    clone.Style.GetDimension(Dimension.Width).ShouldBe(original.Style.GetDimension(Dimension.Width));
+    cloneNode.ShouldNotBe(originalNode);
+    cloneNode.Context.ShouldBe("original");
+    cloneNode.Style.GetDimension(Dimension.Width).ShouldBe(originalNode.Style.GetDimension(Dimension.Width));
   }
 
   public void Clone_copies_children_references()
   {
     // Arrange
-    FlexNode original = new();
-    FlexNode child = new();
-    original.InsertChild(child, 0);
+    FlexNode originalNode = new();
+    FlexNode childNode = new();
+    originalNode.InsertChild(childNode, 0);
 
     // Act
-    FlexNode clone = original.Clone();
+    FlexNode cloneNode = originalNode.Clone();
 
     // Assert
-    clone.GetChildCount().ShouldBe(1);
+    cloneNode.GetChildCount().ShouldBe(1);
     // Children are shallow copied - same reference
-    clone.GetChild(0).ShouldBe(child);
+    cloneNode.GetChild(0).ShouldBe(childNode);
   }
 
   #endregion
@@ -481,22 +481,22 @@ public class NodeTests
   public void Reset_fails_with_children()
   {
     // Arrange
-    FlexNode root = new();
-    root.InsertChild(new FlexNode(), 0);
+    FlexNode rootNode = new();
+    rootNode.InsertChild(new FlexNode(), 0);
 
     // Act & Assert
-    Should.Throw<YogaAssertException>(root.Reset);
+    Should.Throw<YogaAssertException>(rootNode.Reset);
   }
 
   public void Reset_fails_with_owner()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
 
     // Act & Assert
-    Should.Throw<YogaAssertException>(child.Reset);
+    Should.Throw<YogaAssertException>(childNode.Reset);
   }
 
   public void Reset_clears_all_state()
@@ -525,106 +525,106 @@ public class NodeTests
   public void ResolveFlexGrow_returns_zero_for_root()
   {
     // Arrange
-    FlexNode root = new();
-    root.Style.FlexGrow = new FloatOptional(2.0f);
+    FlexNode rootNode = new();
+    rootNode.Style.FlexGrow = new FloatOptional(2.0f);
 
     // Act & Assert
-    root.ResolveFlexGrow().ShouldBe(0.0f);
+    rootNode.ResolveFlexGrow().ShouldBe(0.0f);
   }
 
   public void ResolveFlexGrow_returns_style_value_for_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.FlexGrow = new FloatOptional(2.0f);
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.FlexGrow = new FloatOptional(2.0f);
 
     // Act & Assert
-    child.ResolveFlexGrow().ShouldBe(2.0f);
+    childNode.ResolveFlexGrow().ShouldBe(2.0f);
   }
 
   public void ResolveFlexGrow_uses_flex_shorthand()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.Flex = new FloatOptional(3.0f);
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.Flex = new FloatOptional(3.0f);
 
     // Act & Assert
-    child.ResolveFlexGrow().ShouldBe(3.0f);
+    childNode.ResolveFlexGrow().ShouldBe(3.0f);
   }
 
   public void ResolveFlexShrink_returns_zero_for_root()
   {
     // Arrange
-    FlexNode root = new();
-    root.Style.FlexShrink = new FloatOptional(2.0f);
+    FlexNode rootNode = new();
+    rootNode.Style.FlexShrink = new FloatOptional(2.0f);
 
     // Act & Assert
-    root.ResolveFlexShrink().ShouldBe(0.0f);
+    rootNode.ResolveFlexShrink().ShouldBe(0.0f);
   }
 
   public void ResolveFlexShrink_returns_style_value_for_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.FlexShrink = new FloatOptional(2.0f);
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.FlexShrink = new FloatOptional(2.0f);
 
     // Act & Assert
-    child.ResolveFlexShrink().ShouldBe(2.0f);
+    childNode.ResolveFlexShrink().ShouldBe(2.0f);
   }
 
   public void ResolveFlexShrink_uses_negative_flex_shorthand()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.Flex = new FloatOptional(-3.0f);
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.Flex = new FloatOptional(-3.0f);
 
     // Act & Assert
-    child.ResolveFlexShrink().ShouldBe(3.0f);
+    childNode.ResolveFlexShrink().ShouldBe(3.0f);
   }
 
   public void ResolveFlexShrink_web_default()
   {
     // Arrange
     FlexConfig config = new() { UseWebDefaults = true };
-    FlexNode root = new(config);
-    FlexNode child = new(config);
-    child.Owner = root;
+    FlexNode rootNode = new(config);
+    FlexNode childNode = new(config);
+    childNode.Owner = rootNode;
 
     // Act & Assert
-    child.ResolveFlexShrink().ShouldBe(FlexStyle.WebDefaultFlexShrink);
+    childNode.ResolveFlexShrink().ShouldBe(FlexStyle.WebDefaultFlexShrink);
   }
 
   public void IsNodeFlexible_returns_true_for_non_zero_flex()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.FlexGrow = new FloatOptional(1.0f);
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.FlexGrow = new FloatOptional(1.0f);
 
     // Act & Assert
-    child.IsNodeFlexible().ShouldBeTrue();
+    childNode.IsNodeFlexible().ShouldBeTrue();
   }
 
   public void IsNodeFlexible_returns_false_for_absolute()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    child.Owner = root;
-    child.Style.FlexGrow = new FloatOptional(1.0f);
-    child.Style.PositionType = PositionType.Absolute;
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    childNode.Owner = rootNode;
+    childNode.Style.FlexGrow = new FloatOptional(1.0f);
+    childNode.Style.PositionType = PositionType.Absolute;
 
     // Act & Assert
-    child.IsNodeFlexible().ShouldBeFalse();
+    childNode.IsNodeFlexible().ShouldBeFalse();
   }
 
   #endregion
@@ -721,26 +721,26 @@ public class NodeTests
   public void SetConfig_fails_when_web_defaults_differ()
   {
     // Arrange
-    FlexConfig config1 = new() { UseWebDefaults = false };
-    FlexConfig config2 = new() { UseWebDefaults = true };
-    FlexNode node = new(config1);
+    FlexConfig firstConfig = new() { UseWebDefaults = false };
+    FlexConfig secondConfig = new() { UseWebDefaults = true };
+    FlexNode node = new(firstConfig);
 
     // Act & Assert
-    Should.Throw<YogaAssertException>(() => node.SetConfig(config2));
+    Should.Throw<YogaAssertException>(() => node.SetConfig(secondConfig));
   }
 
   public void SetConfig_dirties_on_layout_invalidating_change()
   {
     // Arrange
-    FlexConfig config1 = new();
-    FlexConfig config2 = new();
-    config2.SetErrata(Errata.StretchFlexBasis);
+    FlexConfig firstConfig = new();
+    FlexConfig secondConfig = new();
+    secondConfig.SetErrata(Errata.StretchFlexBasis);
 
-    FlexNode node = new(config1);
+    FlexNode node = new(firstConfig);
     node.SetDirty(false);
 
     // Act
-    node.SetConfig(config2);
+    node.SetConfig(secondConfig);
 
     // Assert
     node.IsDirty.ShouldBeTrue();
@@ -753,30 +753,30 @@ public class NodeTests
   public void GetChild_returns_correct_child()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child0 = new();
-    FlexNode child1 = new();
+    FlexNode rootNode = new();
+    FlexNode child0Node = new();
+    FlexNode child1Node = new();
 
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 1);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 1);
 
     // Act & Assert
-    ILayoutableNode result = root.GetChild(0);
-    result.ShouldBe(child0);
+    ILayoutableNode layoutableNode = rootNode.GetChild(0);
+    layoutableNode.ShouldBe(child0Node);
 
-    result = root.GetChild(1);
-    result.ShouldBe(child1);
+    layoutableNode = rootNode.GetChild(1);
+    layoutableNode.ShouldBe(child1Node);
   }
 
   public void GetChildCount_returns_correct_count()
   {
     // Arrange
-    FlexNode root = new();
-    root.InsertChild(new FlexNode(), 0);
-    root.InsertChild(new FlexNode(), 1);
+    FlexNode rootNode = new();
+    rootNode.InsertChild(new FlexNode(), 0);
+    rootNode.InsertChild(new FlexNode(), 1);
 
     // Act & Assert
-    root.GetChildCount().ShouldBe(2);
+    rootNode.GetChildCount().ShouldBe(2);
   }
 
   public void GetDisplay_returns_style_display()

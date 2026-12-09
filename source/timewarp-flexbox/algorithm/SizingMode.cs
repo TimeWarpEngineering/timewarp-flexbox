@@ -52,28 +52,28 @@ internal static class SizingModeExtensions
   /// <summary>
   /// Converts a SizingMode to the corresponding MeasureMode.
   /// </summary>
-  /// <param name="mode">The sizing mode to convert.</param>
+  /// <param name="sizingMode">The sizing mode to convert.</param>
   /// <returns>The equivalent MeasureMode.</returns>
   /// <exception cref="ArgumentOutOfRangeException">Thrown for invalid SizingMode values.</exception>
-  public static MeasureMode ToMeasureMode(this SizingMode mode) => mode switch
+  public static MeasureMode ToMeasureMode(this SizingMode sizingMode) => sizingMode switch
   {
     SizingMode.StretchFit => MeasureMode.Exactly,
     SizingMode.MaxContent => MeasureMode.Undefined,
     SizingMode.FitContent => MeasureMode.AtMost,
-    _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Invalid SizingMode")
+    _ => throw new ArgumentOutOfRangeException(nameof(sizingMode), sizingMode, "Invalid SizingMode")
   };
 
   /// <summary>
   /// Converts a MeasureMode to the corresponding SizingMode.
   /// </summary>
-  /// <param name="mode">The measure mode to convert.</param>
+  /// <param name="measureMode">The measure mode to convert.</param>
   /// <returns>The equivalent SizingMode.</returns>
   /// <exception cref="ArgumentOutOfRangeException">Thrown for invalid MeasureMode values.</exception>
-  public static SizingMode ToSizingMode(this MeasureMode mode) => mode switch
+  public static SizingMode ToSizingMode(this MeasureMode measureMode) => measureMode switch
   {
     MeasureMode.Exactly => SizingMode.StretchFit,
     MeasureMode.Undefined => SizingMode.MaxContent,
     MeasureMode.AtMost => SizingMode.FitContent,
-    _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Invalid MeasureMode")
+    _ => throw new ArgumentOutOfRangeException(nameof(measureMode), measureMode, "Invalid MeasureMode")
   };
 }

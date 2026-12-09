@@ -412,10 +412,10 @@ internal static class YogaEnums
   /// </exception>
   public static int OrdinalCount<TEnum>() where TEnum : struct, Enum
   {
-    OrdinalCountAttribute? attr = typeof(TEnum).GetCustomAttributes(typeof(OrdinalCountAttribute), false)
+    OrdinalCountAttribute? ordinalCountAttribute = typeof(TEnum).GetCustomAttributes(typeof(OrdinalCountAttribute), false)
         .FirstOrDefault() as OrdinalCountAttribute;
 
-    return attr?.Count ?? throw new InvalidOperationException(
+    return ordinalCountAttribute?.Count ?? throw new InvalidOperationException(
         $"Enum {typeof(TEnum).Name} does not have an OrdinalCountAttribute. " +
         "Only Yoga enums with defined ordinal counts can use this method.");
   }
@@ -517,7 +517,7 @@ internal sealed class OrdinalCountAttribute : Attribute
 internal static class YogaEnumExtensions
 {
   /// <summary>Converts Align to its CSS string representation.</summary>
-  public static string ToCssString(this Align value) => value switch
+  public static string ToCssString(this Align align) => align switch
   {
     Align.Auto => "auto",
     Align.FlexStart => "flex-start",
@@ -532,7 +532,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts BoxSizing to its CSS string representation.</summary>
-  public static string ToCssString(this BoxSizing value) => value switch
+  public static string ToCssString(this BoxSizing boxSizing) => boxSizing switch
   {
     BoxSizing.BorderBox => "border-box",
     BoxSizing.ContentBox => "content-box",
@@ -540,7 +540,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Dimension to its CSS string representation.</summary>
-  public static string ToCssString(this Dimension value) => value switch
+  public static string ToCssString(this Dimension dimension) => dimension switch
   {
     Dimension.Width => "width",
     Dimension.Height => "height",
@@ -548,7 +548,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Direction to its CSS string representation.</summary>
-  public static string ToCssString(this Direction value) => value switch
+  public static string ToCssString(this Direction direction) => direction switch
   {
     Direction.Inherit => "inherit",
     Direction.LTR => "ltr",
@@ -557,7 +557,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Display to its CSS string representation.</summary>
-  public static string ToCssString(this Display value) => value switch
+  public static string ToCssString(this Display display) => display switch
   {
     Display.Flex => "flex",
     Display.None => "none",
@@ -566,7 +566,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Edge to its CSS string representation.</summary>
-  public static string ToCssString(this Edge value) => value switch
+  public static string ToCssString(this Edge edge) => edge switch
   {
     Edge.Left => "left",
     Edge.Top => "top",
@@ -581,7 +581,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Errata to its string representation.</summary>
-  public static string ToCssString(this Errata value) => value switch
+  public static string ToCssString(this Errata errata) => errata switch
   {
     Errata.None => "none",
     Errata.StretchFlexBasis => "stretch-flex-basis",
@@ -593,14 +593,14 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts ExperimentalFeature to its string representation.</summary>
-  public static string ToCssString(this ExperimentalFeature value) => value switch
+  public static string ToCssString(this ExperimentalFeature experimentalFeature) => experimentalFeature switch
   {
     ExperimentalFeature.WebFlexBasis => "web-flex-basis",
     _ => "unknown"
   };
 
   /// <summary>Converts FlexDirection to its CSS string representation.</summary>
-  public static string ToCssString(this FlexDirection value) => value switch
+  public static string ToCssString(this FlexDirection flexDirection) => flexDirection switch
   {
     FlexDirection.Column => "column",
     FlexDirection.ColumnReverse => "column-reverse",
@@ -610,7 +610,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Gutter to its CSS string representation.</summary>
-  public static string ToCssString(this Gutter value) => value switch
+  public static string ToCssString(this Gutter gutter) => gutter switch
   {
     Gutter.Column => "column",
     Gutter.Row => "row",
@@ -619,7 +619,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Justify to its CSS string representation.</summary>
-  public static string ToCssString(this Justify value) => value switch
+  public static string ToCssString(this Justify justify) => justify switch
   {
     Justify.FlexStart => "flex-start",
     Justify.Center => "center",
@@ -631,7 +631,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts LogLevel to its string representation.</summary>
-  public static string ToCssString(this LogLevel value) => value switch
+  public static string ToCssString(this LogLevel logLevel) => logLevel switch
   {
     LogLevel.Error => "error",
     LogLevel.Warn => "warn",
@@ -643,7 +643,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts MeasureMode to its string representation.</summary>
-  public static string ToCssString(this MeasureMode value) => value switch
+  public static string ToCssString(this MeasureMode measureMode) => measureMode switch
   {
     MeasureMode.Undefined => "undefined",
     MeasureMode.Exactly => "exactly",
@@ -652,7 +652,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts NodeType to its string representation.</summary>
-  public static string ToCssString(this NodeType value) => value switch
+  public static string ToCssString(this NodeType nodeType) => nodeType switch
   {
     NodeType.Default => "default",
     NodeType.Text => "text",
@@ -660,7 +660,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Overflow to its CSS string representation.</summary>
-  public static string ToCssString(this Overflow value) => value switch
+  public static string ToCssString(this Overflow overflow) => overflow switch
   {
     Overflow.Visible => "visible",
     Overflow.Hidden => "hidden",
@@ -669,7 +669,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts PositionType to its CSS string representation.</summary>
-  public static string ToCssString(this PositionType value) => value switch
+  public static string ToCssString(this PositionType positionType) => positionType switch
   {
     PositionType.Static => "static",
     PositionType.Relative => "relative",
@@ -678,7 +678,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Unit to its string representation.</summary>
-  public static string ToCssString(this Unit value) => value switch
+  public static string ToCssString(this Unit unit) => unit switch
   {
     Unit.Undefined => "undefined",
     Unit.Point => "point",
@@ -691,7 +691,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts Wrap to its CSS string representation.</summary>
-  public static string ToCssString(this Wrap value) => value switch
+  public static string ToCssString(this Wrap wrap) => wrap switch
   {
     Wrap.NoWrap => "no-wrap",
     Wrap.Wrap => "wrap",
@@ -700,7 +700,7 @@ internal static class YogaEnumExtensions
   };
 
   /// <summary>Converts PhysicalEdge to its string representation.</summary>
-  public static string ToCssString(this PhysicalEdge value) => value switch
+  public static string ToCssString(this PhysicalEdge physicalEdge) => physicalEdge switch
   {
     PhysicalEdge.Left => "left",
     PhysicalEdge.Top => "top",

@@ -31,9 +31,9 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// Private constructor to prevent invalid combinations.
   /// Use factory methods instead.
   /// </summary>
-  private StyleSizeLength(FloatOptional value, Unit unit)
+  private StyleSizeLength(FloatOptional floatOptional, Unit unit)
   {
-    Value = value;
+    Value = floatOptional;
     Unit = unit;
   }
 
@@ -66,26 +66,31 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// <summary>
   /// Creates an auto size value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength Auto => new(FloatOptional.Undefined, Unit.Auto);
 
   /// <summary>
   /// Creates a max-content size value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength MaxContent => new(FloatOptional.Undefined, Unit.MaxContent);
 
   /// <summary>
   /// Creates a fit-content size value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength FitContent => new(FloatOptional.Undefined, Unit.FitContent);
 
   /// <summary>
   /// Creates a stretch size value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength Stretch => new(FloatOptional.Undefined, Unit.Stretch);
 
   /// <summary>
   /// Creates an undefined size value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength Undefined => new(FloatOptional.Undefined, Unit.Undefined);
 
   #endregion
@@ -95,6 +100,7 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// <summary>
   /// Gets the numeric value (meaningful only for Point and Percent units).
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional Value { get; }
 
   /// <summary>
@@ -169,7 +175,7 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// <summary>
   /// Explicit conversion to YGValue.
   /// </summary>
-  public static explicit operator YGValue(StyleSizeLength length) => length.ToYGValue();
+  public static explicit operator YGValue(StyleSizeLength styleSizeLength) => styleSizeLength.ToYGValue();
 
   #endregion
 
@@ -184,13 +190,13 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// <summary>
   /// Compares for approximate equality using tolerance.
   /// </summary>
-  public bool InexactEquals(StyleSizeLength other)
+  public bool InexactEquals(StyleSizeLength otherStyleSizeLength)
   {
-    return Unit == other.Unit && FloatOptionalExtensions.InexactEquals(Value, other.Value);
+    return Unit == otherStyleSizeLength.Unit && FloatOptionalExtensions.InexactEquals(Value, otherStyleSizeLength.Value);
   }
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is StyleSizeLength other && Equals(other);
+  public override bool Equals(object? obj) => obj is StyleSizeLength otherStyleSizeLength && Equals(otherStyleSizeLength);
 
   /// <inheritdoc />
   public override int GetHashCode() => HashCode.Combine(Value, Unit);
@@ -198,12 +204,12 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(StyleSizeLength left, StyleSizeLength right) => left.Equals(right);
+  public static bool operator ==(StyleSizeLength leftStyleSizeLength, StyleSizeLength rightStyleSizeLength) => leftStyleSizeLength.Equals(rightStyleSizeLength);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(StyleSizeLength left, StyleSizeLength right) => !left.Equals(right);
+  public static bool operator !=(StyleSizeLength leftStyleSizeLength, StyleSizeLength rightStyleSizeLength) => !leftStyleSizeLength.Equals(rightStyleSizeLength);
 
   #endregion
 
@@ -236,5 +242,5 @@ public static class StyleSizeLengthExtensions
   /// <summary>
   /// Compares two StyleSizeLength values for approximate equality.
   /// </summary>
-  public static bool InexactEquals(StyleSizeLength a, StyleSizeLength b) => a.InexactEquals(b);
+  public static bool InexactEquals(StyleSizeLength aStyleSizeLength, StyleSizeLength bStyleSizeLength) => aStyleSizeLength.InexactEquals(bStyleSizeLength);
 }

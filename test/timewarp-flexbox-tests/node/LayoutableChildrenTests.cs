@@ -40,9 +40,9 @@ internal sealed class MockNode : ILayoutableNode
   /// <summary>
   /// Adds a child to this mock node.
   /// </summary>
-  public MockNode AddChild(MockNode child)
+  public MockNode AddChild(MockNode childMockNode)
   {
-    _children.Add(child);
+    _children.Add(childMockNode);
     return this;
   }
 }
@@ -57,8 +57,8 @@ public class LayoutableChildrenTests
   public void EmptyParentShouldReturnNoChildren()
   {
     // Arrange
-    MockNode parent = new() { Name = "Parent" };
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
@@ -86,37 +86,37 @@ public class LayoutableChildrenTests
   public void SingleChildShouldReturnChild()
   {
     // Arrange
-    MockNode child = new() { Name = "Child" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(child);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode childMockNode = new() { Name = "Child" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(childMockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(1);
-    children[0].ShouldBeSameAs(child);
+    children[0].ShouldBeSameAs(childMockNode);
   }
 
   public void MultipleChildrenShouldReturnAllInOrder()
   {
     // Arrange
-    MockNode child1 = new() { Name = "Child1" };
-    MockNode child2 = new() { Name = "Child2" };
-    MockNode child3 = new() { Name = "Child3" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(child1).AddChild(child2).AddChild(child3);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode child1MockNode = new() { Name = "Child1" };
+    MockNode child2MockNode = new() { Name = "Child2" };
+    MockNode child3MockNode = new() { Name = "Child3" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(child1MockNode).AddChild(child2MockNode).AddChild(child3MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(3);
-    children[0].ShouldBeSameAs(child1);
-    children[1].ShouldBeSameAs(child2);
-    children[2].ShouldBeSameAs(child3);
+    children[0].ShouldBeSameAs(child1MockNode);
+    children[1].ShouldBeSameAs(child2MockNode);
+    children[2].ShouldBeSameAs(child3MockNode);
   }
 
   #endregion
@@ -130,23 +130,23 @@ public class LayoutableChildrenTests
     //   -> ContentsNode (display: contents)
     //      -> GrandChild1
     //      -> GrandChild2
-    MockNode grandChild1 = new() { Name = "GrandChild1" };
-    MockNode grandChild2 = new() { Name = "GrandChild2" };
-    MockNode contentsNode = new MockNode { Name = "ContentsNode" }
+    MockNode grandChild1MockNode = new() { Name = "GrandChild1" };
+    MockNode grandChild2MockNode = new() { Name = "GrandChild2" };
+    MockNode contentsMockNode = new MockNode { Name = "ContentsNode" }
         .WithDisplay(Display.Contents)
-        .AddChild(grandChild1)
-        .AddChild(grandChild2);
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(contentsNode);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+        .AddChild(grandChild1MockNode)
+        .AddChild(grandChild2MockNode);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(contentsMockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert - Should return grandchildren, not the contents node
     children.Count.ShouldBe(2);
-    children[0].ShouldBeSameAs(grandChild1);
-    children[1].ShouldBeSameAs(grandChild2);
+    children[0].ShouldBeSameAs(grandChild1MockNode);
+    children[1].ShouldBeSameAs(grandChild2MockNode);
   }
 
   public void DisplayContentsWithSiblingsShouldFlattenCorrectly()
@@ -157,24 +157,24 @@ public class LayoutableChildrenTests
     //   -> ContentsNode (display: contents)
     //      -> GrandChild
     //   -> Child3
-    MockNode child1 = new() { Name = "Child1" };
-    MockNode grandChild = new() { Name = "GrandChild" };
-    MockNode contentsNode = new MockNode { Name = "ContentsNode" }
+    MockNode child1MockNode = new() { Name = "Child1" };
+    MockNode grandChildMockNode = new() { Name = "GrandChild" };
+    MockNode contentsMockNode = new MockNode { Name = "ContentsNode" }
         .WithDisplay(Display.Contents)
-        .AddChild(grandChild);
-    MockNode child3 = new() { Name = "Child3" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(child1).AddChild(contentsNode).AddChild(child3);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+        .AddChild(grandChildMockNode);
+    MockNode child3MockNode = new() { Name = "Child3" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(child1MockNode).AddChild(contentsMockNode).AddChild(child3MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(3);
-    children[0].ShouldBeSameAs(child1);
-    children[1].ShouldBeSameAs(grandChild);
-    children[2].ShouldBeSameAs(child3);
+    children[0].ShouldBeSameAs(child1MockNode);
+    children[1].ShouldBeSameAs(grandChildMockNode);
+    children[2].ShouldBeSameAs(child3MockNode);
   }
 
   public void NestedDisplayContentsShouldFlattenDeeply()
@@ -184,23 +184,23 @@ public class LayoutableChildrenTests
     //   -> ContentsNode1 (display: contents)
     //      -> ContentsNode2 (display: contents)
     //         -> DeepChild
-    MockNode deepChild = new() { Name = "DeepChild" };
-    MockNode contentsNode2 = new MockNode { Name = "ContentsNode2" }
+    MockNode deepChildMockNode = new() { Name = "DeepChild" };
+    MockNode contentsNode2MockNode = new MockNode { Name = "ContentsNode2" }
         .WithDisplay(Display.Contents)
-        .AddChild(deepChild);
-    MockNode contentsNode1 = new MockNode { Name = "ContentsNode1" }
+        .AddChild(deepChildMockNode);
+    MockNode contentsNode1MockNode = new MockNode { Name = "ContentsNode1" }
         .WithDisplay(Display.Contents)
-        .AddChild(contentsNode2);
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(contentsNode1);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+        .AddChild(contentsNode2MockNode);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(contentsNode1MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(1);
-    children[0].ShouldBeSameAs(deepChild);
+    children[0].ShouldBeSameAs(deepChildMockNode);
   }
 
   public void DisplayContentsEmptyContentsNodeShouldBeSkipped()
@@ -210,21 +210,21 @@ public class LayoutableChildrenTests
     //   -> Child1
     //   -> EmptyContentsNode (display: contents, no children)
     //   -> Child2
-    MockNode child1 = new() { Name = "Child1" };
-    MockNode emptyContentsNode = new MockNode { Name = "EmptyContentsNode" }
+    MockNode child1MockNode = new() { Name = "Child1" };
+    MockNode emptyContentsMockNode = new MockNode { Name = "EmptyContentsNode" }
         .WithDisplay(Display.Contents);
-    MockNode child2 = new() { Name = "Child2" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(child1).AddChild(emptyContentsNode).AddChild(child2);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode child2MockNode = new() { Name = "Child2" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(child1MockNode).AddChild(emptyContentsMockNode).AddChild(child2MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(2);
-    children[0].ShouldBeSameAs(child1);
-    children[1].ShouldBeSameAs(child2);
+    children[0].ShouldBeSameAs(child1MockNode);
+    children[1].ShouldBeSameAs(child2MockNode);
   }
 
   public void DisplayContentsFirstChildIsContentsShouldFlatten()
@@ -234,22 +234,22 @@ public class LayoutableChildrenTests
     //   -> ContentsNode (display: contents)
     //      -> GrandChild
     //   -> Child2
-    MockNode grandChild = new() { Name = "GrandChild" };
-    MockNode contentsNode = new MockNode { Name = "ContentsNode" }
+    MockNode grandChildMockNode = new() { Name = "GrandChild" };
+    MockNode contentsMockNode = new MockNode { Name = "ContentsNode" }
         .WithDisplay(Display.Contents)
-        .AddChild(grandChild);
-    MockNode child2 = new() { Name = "Child2" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(contentsNode).AddChild(child2);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+        .AddChild(grandChildMockNode);
+    MockNode child2MockNode = new() { Name = "Child2" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(contentsMockNode).AddChild(child2MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(2);
-    children[0].ShouldBeSameAs(grandChild);
-    children[1].ShouldBeSameAs(child2);
+    children[0].ShouldBeSameAs(grandChildMockNode);
+    children[1].ShouldBeSameAs(child2MockNode);
   }
 
   #endregion
@@ -259,20 +259,20 @@ public class LayoutableChildrenTests
   public void DisplayNoneShouldNotBeFilteredByIterator()
   {
     // Arrange - display:none filtering is done in algorithm, not iterator
-    MockNode visibleChild = new() { Name = "VisibleChild" };
-    MockNode hiddenChild = new MockNode { Name = "HiddenChild" }
+    MockNode visibleChildMockNode = new() { Name = "VisibleChild" };
+    MockNode hiddenChildMockNode = new MockNode { Name = "HiddenChild" }
         .WithDisplay(Display.None);
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(visibleChild).AddChild(hiddenChild);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(visibleChildMockNode).AddChild(hiddenChildMockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert - Both should be returned (filtering happens elsewhere)
     children.Count.ShouldBe(2);
-    children[0].ShouldBeSameAs(visibleChild);
-    children[1].ShouldBeSameAs(hiddenChild);
+    children[0].ShouldBeSameAs(visibleChildMockNode);
+    children[1].ShouldBeSameAs(hiddenChildMockNode);
   }
 
   #endregion
@@ -282,39 +282,39 @@ public class LayoutableChildrenTests
   public void EqualitySameParentShouldBeEqual()
   {
     // Arrange
-    MockNode parent = new() { Name = "Parent" };
-    LayoutableChildren<MockNode> children1 = new(parent);
-    LayoutableChildren<MockNode> children2 = new(parent);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    LayoutableChildren<MockNode> firstLayoutableChildren = new(parentMockNode);
+    LayoutableChildren<MockNode> secondLayoutableChildren = new(parentMockNode);
 
     // Assert
-    children1.ShouldBe(children2);
-    (children1 == children2).ShouldBeTrue();
-    (children1 != children2).ShouldBeFalse();
-    children1.GetHashCode().ShouldBe(children2.GetHashCode());
+    firstLayoutableChildren.ShouldBe(secondLayoutableChildren);
+    (firstLayoutableChildren == secondLayoutableChildren).ShouldBeTrue();
+    (firstLayoutableChildren != secondLayoutableChildren).ShouldBeFalse();
+    firstLayoutableChildren.GetHashCode().ShouldBe(secondLayoutableChildren.GetHashCode());
   }
 
   public void EqualityDifferentParentShouldNotBeEqual()
   {
     // Arrange
-    MockNode parent1 = new() { Name = "Parent1" };
-    MockNode parent2 = new() { Name = "Parent2" };
-    LayoutableChildren<MockNode> children1 = new(parent1);
-    LayoutableChildren<MockNode> children2 = new(parent2);
+    MockNode parent1MockNode = new() { Name = "Parent1" };
+    MockNode parent2MockNode = new() { Name = "Parent2" };
+    LayoutableChildren<MockNode> firstLayoutableChildren = new(parent1MockNode);
+    LayoutableChildren<MockNode> secondLayoutableChildren = new(parent2MockNode);
 
     // Assert - Use Equals directly since ShouldNotBe compares by enumerable contents
-    children1.Equals(children2).ShouldBeFalse();
-    (children1 == children2).ShouldBeFalse();
-    (children1 != children2).ShouldBeTrue();
+    firstLayoutableChildren.Equals(secondLayoutableChildren).ShouldBeFalse();
+    (firstLayoutableChildren == secondLayoutableChildren).ShouldBeFalse();
+    (firstLayoutableChildren != secondLayoutableChildren).ShouldBeTrue();
   }
 
   public void EqualityNullParentsShouldBeEqual()
   {
     // Arrange
-    LayoutableChildren<MockNode> children1 = new(null);
-    LayoutableChildren<MockNode> children2 = new(null);
+    LayoutableChildren<MockNode> firstLayoutableChildren = new(null);
+    LayoutableChildren<MockNode> secondLayoutableChildren = new(null);
 
     // Assert
-    children1.ShouldBe(children2);
+    firstLayoutableChildren.ShouldBe(secondLayoutableChildren);
   }
 
   #endregion
@@ -324,25 +324,25 @@ public class LayoutableChildrenTests
   public void ForeachShouldWorkCorrectly()
   {
     // Arrange
-    MockNode child1 = new() { Name = "Child1" };
-    MockNode child2 = new() { Name = "Child2" };
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(child1).AddChild(child2);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode child1MockNode = new() { Name = "Child1" };
+    MockNode child2MockNode = new() { Name = "Child2" };
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(child1MockNode).AddChild(child2MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act - Using manual foreach loop to test the foreach functionality
     int count = 0;
-    MockNode? firstChild = null;
-    MockNode? secondChild = null;
-    foreach (MockNode child in layoutableChildren)
+    MockNode? firstChildMockNode = null;
+    MockNode? secondChildMockNode = null;
+    foreach (MockNode childMockNode in layoutableChildren)
     {
       if (count == 0)
       {
-        firstChild = child;
+        firstChildMockNode = childMockNode;
       }
       else if (count == 1)
       {
-        secondChild = child;
+        secondChildMockNode = childMockNode;
       }
 
       count++;
@@ -350,8 +350,8 @@ public class LayoutableChildrenTests
 
     // Assert
     count.ShouldBe(2);
-    firstChild.ShouldBeSameAs(child1);
-    secondChild.ShouldBeSameAs(child2);
+    firstChildMockNode.ShouldBeSameAs(child1MockNode);
+    secondChildMockNode.ShouldBeSameAs(child2MockNode);
   }
 
   #endregion
@@ -361,8 +361,8 @@ public class LayoutableChildrenTests
   public void ResetShouldThrowNotSupportedException()
   {
     // Arrange
-    MockNode parent = new() { Name = "Parent" };
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
     using LayoutableChildren<MockNode>.Enumerator enumerator = layoutableChildren.GetEnumerator();
 
     // Act & Assert
@@ -384,33 +384,33 @@ public class LayoutableChildrenTests
     //   -> Child2
     //   -> Contents2 (display: contents)
     //      -> GrandChild2
-    MockNode greatGrandChild1 = new() { Name = "GreatGrandChild1" };
-    MockNode contents11 = new MockNode { Name = "Contents1_1" }
+    MockNode greatGrandChild1MockNode = new() { Name = "GreatGrandChild1" };
+    MockNode contents11MockNode = new MockNode { Name = "Contents1_1" }
         .WithDisplay(Display.Contents)
-        .AddChild(greatGrandChild1);
-    MockNode grandChild1 = new() { Name = "GrandChild1" };
-    MockNode contents1 = new MockNode { Name = "Contents1" }
+        .AddChild(greatGrandChild1MockNode);
+    MockNode grandChild1MockNode = new() { Name = "GrandChild1" };
+    MockNode contents1MockNode = new MockNode { Name = "Contents1" }
         .WithDisplay(Display.Contents)
-        .AddChild(grandChild1)
-        .AddChild(contents11);
-    MockNode child2 = new() { Name = "Child2" };
-    MockNode grandChild2 = new() { Name = "GrandChild2" };
-    MockNode contents2 = new MockNode { Name = "Contents2" }
+        .AddChild(grandChild1MockNode)
+        .AddChild(contents11MockNode);
+    MockNode child2MockNode = new() { Name = "Child2" };
+    MockNode grandChild2MockNode = new() { Name = "GrandChild2" };
+    MockNode contents2MockNode = new MockNode { Name = "Contents2" }
         .WithDisplay(Display.Contents)
-        .AddChild(grandChild2);
-    MockNode parent = new() { Name = "Parent" };
-    parent.AddChild(contents1).AddChild(child2).AddChild(contents2);
-    LayoutableChildren<MockNode> layoutableChildren = new(parent);
+        .AddChild(grandChild2MockNode);
+    MockNode parentMockNode = new() { Name = "Parent" };
+    parentMockNode.AddChild(contents1MockNode).AddChild(child2MockNode).AddChild(contents2MockNode);
+    LayoutableChildren<MockNode> layoutableChildren = new(parentMockNode);
 
     // Act
     List<MockNode> children = [.. layoutableChildren];
 
     // Assert
     children.Count.ShouldBe(4);
-    children[0].ShouldBeSameAs(grandChild1);
-    children[1].ShouldBeSameAs(greatGrandChild1);
-    children[2].ShouldBeSameAs(child2);
-    children[3].ShouldBeSameAs(grandChild2);
+    children[0].ShouldBeSameAs(grandChild1MockNode);
+    children[1].ShouldBeSameAs(greatGrandChild1MockNode);
+    children[2].ShouldBeSameAs(child2MockNode);
+    children[3].ShouldBeSameAs(grandChild2MockNode);
   }
 
   #endregion

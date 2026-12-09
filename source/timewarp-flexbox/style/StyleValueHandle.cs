@@ -54,20 +54,20 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Creates an auto handle.
   /// </summary>
-  public static StyleValueHandle Auto
+  public static StyleValueHandle AutoStyleValueHandle
   {
     get
     {
-      StyleValueHandle handle = new();
-      handle.SetType(HandleType.Auto);
-      return handle;
+      StyleValueHandle styleValueHandle = new();
+      styleValueHandle.SetType(HandleType.Auto);
+      return styleValueHandle;
     }
   }
 
   /// <summary>
   /// Creates an undefined handle.
   /// </summary>
-  public static StyleValueHandle Undefined => new();
+  public static StyleValueHandle UndefinedStyleValueHandle => new();
 
   #endregion
 
@@ -76,7 +76,7 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Gets whether this handle represents an undefined value.
   /// </summary>
-  public readonly bool IsUndefined => Type == HandleType.Undefined;
+  public readonly bool IsUndefined => StoredHandleType == HandleType.Undefined;
 
   /// <summary>
   /// Gets whether this handle represents a defined value.
@@ -86,7 +86,7 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Gets whether this handle represents an auto value.
   /// </summary>
-  public readonly bool IsAuto => Type == HandleType.Auto;
+  public readonly bool IsAuto => StoredHandleType == HandleType.Auto;
 
   /// <summary>
   /// Gets whether this handle's value is indexed in a pool.
@@ -96,7 +96,7 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Gets the type of this handle.
   /// </summary>
-  internal readonly HandleType Type => (HandleType)(Repr & HandleTypeMask);
+  internal readonly HandleType StoredHandleType => (HandleType)(Repr & HandleTypeMask);
 
   /// <summary>
   /// Gets the raw value portion (top 12 bits).
@@ -110,9 +110,9 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Sets the type of this handle.
   /// </summary>
-  internal void SetType(HandleType type)
+  internal void SetType(HandleType handleType)
   {
-    Repr = (ushort)((Repr & ~HandleTypeMask) | (byte)type);
+    Repr = (ushort)((Repr & ~HandleTypeMask) | (byte)handleType);
   }
 
   /// <summary>
@@ -134,9 +134,9 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Checks if this handle is a specific keyword.
   /// </summary>
-  internal readonly bool IsKeyword(HandleKeyword keyword)
+  internal readonly bool IsKeyword(HandleKeyword handleKeyword)
   {
-    return Type == HandleType.Keyword && Value == (ushort)keyword;
+    return StoredHandleType == HandleType.Keyword && Value == (ushort)handleKeyword;
   }
 
   #endregion
@@ -147,7 +147,7 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   public readonly bool Equals(StyleValueHandle other) => Repr == other.Repr;
 
   /// <inheritdoc />
-  public override readonly bool Equals(object? obj) => obj is StyleValueHandle other && Equals(other);
+  public override readonly bool Equals(object? obj) => obj is StyleValueHandle otherStyleValueHandle && Equals(otherStyleValueHandle);
 
   /// <inheritdoc />
   public override readonly int GetHashCode() => Repr.GetHashCode();
@@ -155,12 +155,12 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(StyleValueHandle left, StyleValueHandle right) => left.Equals(right);
+  public static bool operator ==(StyleValueHandle leftStyleValueHandle, StyleValueHandle rightStyleValueHandle) => leftStyleValueHandle.Equals(rightStyleValueHandle);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(StyleValueHandle left, StyleValueHandle right) => !left.Equals(right);
+  public static bool operator !=(StyleValueHandle leftStyleValueHandle, StyleValueHandle rightStyleValueHandle) => !leftStyleValueHandle.Equals(rightStyleValueHandle);
 
   #endregion
 }

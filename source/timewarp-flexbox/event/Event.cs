@@ -72,9 +72,9 @@ internal static class LayoutPassReasonExtensions
   /// <summary>
   /// Converts a LayoutPassReason to its string representation.
   /// </summary>
-  /// <param name="value">The layout pass reason.</param>
+  /// <param name="layoutPassReason">The layout pass reason.</param>
   /// <returns>The string representation.</returns>
-  public static string ToReasonString(this LayoutPassReason value) => value switch
+  public static string ToReasonString(this LayoutPassReason layoutPassReason) => layoutPassReason switch
   {
     LayoutPassReason.Initial => "initial",
     LayoutPassReason.AbsLayout => "abs_layout",
@@ -132,15 +132,15 @@ internal sealed class LayoutData
   /// <summary>
   /// Gets the count of measure callbacks for a specific reason.
   /// </summary>
-  /// <param name="reason">The layout pass reason.</param>
+  /// <param name="layoutPassReason">The layout pass reason.</param>
   /// <returns>The count of measure callbacks for the specified reason.</returns>
-  public int GetMeasureCallbackReasonCount(LayoutPassReason reason) => MeasureCallbackReasonsCount[(int)reason];
+  public int GetMeasureCallbackReasonCount(LayoutPassReason layoutPassReason) => MeasureCallbackReasonsCount[(int)layoutPassReason];
 
   /// <summary>
   /// Increments the count of measure callbacks for a specific reason.
   /// </summary>
-  /// <param name="reason">The layout pass reason.</param>
-  public void IncrementMeasureCallbackReasonCount(LayoutPassReason reason) => MeasureCallbackReasonsCount[(int)reason]++;
+  /// <param name="layoutPassReason">The layout pass reason.</param>
+  public void IncrementMeasureCallbackReasonCount(LayoutPassReason layoutPassReason) => MeasureCallbackReasonsCount[(int)layoutPassReason]++;
 
   /// <summary>
   /// Creates a copy of this LayoutData.
@@ -148,7 +148,7 @@ internal sealed class LayoutData
   /// <returns>A new LayoutData with the same values.</returns>
   public LayoutData Copy()
   {
-    LayoutData copy = new()
+    LayoutData copyLayoutData = new()
     {
       Layouts = Layouts,
       Measures = Measures,
@@ -157,8 +157,8 @@ internal sealed class LayoutData
       CachedMeasures = CachedMeasures,
       MeasureCallbacks = MeasureCallbacks
     };
-    Array.Copy(MeasureCallbackReasonsCount, copy.MeasureCallbackReasonsCount, MeasureCallbackReasonsCount.Length);
-    return copy;
+    Array.Copy(MeasureCallbackReasonsCount, copyLayoutData.MeasureCallbackReasonsCount, MeasureCallbackReasonsCount.Length);
+    return copyLayoutData;
   }
 }
 
@@ -281,7 +281,7 @@ internal readonly record struct MeasureCallbackStartEventData() : IEventData
 /// <param name="HeightMeasureMode">The height measure mode.</param>
 /// <param name="MeasuredWidth">The measured width result.</param>
 /// <param name="MeasuredHeight">The measured height result.</param>
-/// <param name="Reason">The reason for the measure call.</param>
+/// <param name="LayoutPassReason">The reason for the measure call.</param>
 internal readonly record struct MeasureCallbackEndEventData(
     float Width,
     MeasureMode WidthMeasureMode,
@@ -289,7 +289,7 @@ internal readonly record struct MeasureCallbackEndEventData(
     MeasureMode HeightMeasureMode,
     float MeasuredWidth,
     float MeasuredHeight,
-    LayoutPassReason Reason) : IEventData
+    LayoutPassReason LayoutPassReason) : IEventData
 {
   /// <inheritdoc />
   public EventType EventType => EventType.MeasureCallbackEnd;
@@ -340,26 +340,26 @@ internal static class YogaEvent
 {
   private sealed class SubscriberNode
   {
-    public EventSubscriber Subscriber { get; }
-    public SubscriberNode? Next { get; set; }
+    public EventSubscriber EventSubscriber { get; }
+    public SubscriberNode? NextSubscriberNode { get; set; }
 
-    public SubscriberNode(EventSubscriber subscriber)
+    public SubscriberNode(EventSubscriber eventSubscriber)
     {
-      Subscriber = subscriber;
+      EventSubscriber = eventSubscriber;
     }
   }
 
-  private static SubscriberNode? Subscribers;
+  private static SubscriberNode? SubscribersSubscriberNode;
   private static readonly Lock SubscribersLock = new();
 
   /// <summary>
   /// Subscribes to all events.
   /// </summary>
-  /// <param name="subscriber">The subscriber delegate.</param>
-  public static void Subscribe(EventSubscriber subscriber)
+  /// <param name="eventSubscriber">The subscriber delegate.</param>
+  public static void Subscribe(EventSubscriber eventSubscriber)
   {
-    ArgumentNullException.ThrowIfNull(subscriber);
-    Push(new SubscriberNode(subscriber));
+    ArgumentNullException.ThrowIfNull(eventSubscriber);
+    Push(new SubscriberNode(eventSubscriber));
   }
 
   /// <summary>
@@ -369,7 +369,7 @@ internal static class YogaEvent
   {
     lock (SubscribersLock)
     {
-      Subscribers = null;
+      SubscribersSubscriberNode = null;
     }
   }
 
@@ -441,7 +441,7 @@ internal static class YogaEvent
   /// <param name="heightMeasureMode">The height measure mode.</param>
   /// <param name="measuredWidth">The measured width result.</param>
   /// <param name="measuredHeight">The measured height result.</param>
-  /// <param name="reason">The reason for the measure call.</param>
+  /// <param name="layoutPassReason">The reason for the measure call.</param>
   public static void PublishMeasureCallbackEnd(
       object node,
       float width,
@@ -450,11 +450,11 @@ internal static class YogaEvent
       MeasureMode heightMeasureMode,
       float measuredWidth,
       float measuredHeight,
-      LayoutPassReason reason)
+      LayoutPassReason layoutPassReason)
   {
     Publish(node, EventType.MeasureCallbackEnd, new MeasureCallbackEndEventData(
         width, widthMeasureMode, height, heightMeasureMode,
-        measuredWidth, measuredHeight, reason));
+        measuredWidth, measuredHeight, layoutPassReason));
   }
 
   /// <summary>
@@ -483,25 +483,25 @@ internal static class YogaEvent
   /// <param name="eventData">The event data.</param>
   public static void Publish(object? node, EventType eventType, IEventData eventData)
   {
-    SubscriberNode? current;
+    SubscriberNode? currentSubscriberNode;
     lock (SubscribersLock)
     {
-      current = Subscribers;
+      currentSubscriberNode = SubscribersSubscriberNode;
     }
 
-    while (current is not null)
+    while (currentSubscriberNode is not null)
     {
-      current.Subscriber(node, eventType, eventData);
-      current = current.Next;
+      currentSubscriberNode.EventSubscriber(node, eventType, eventData);
+      currentSubscriberNode = currentSubscriberNode.NextSubscriberNode;
     }
   }
 
-  private static void Push(SubscriberNode newNode)
+  private static void Push(SubscriberNode newSubscriberNode)
   {
     lock (SubscribersLock)
     {
-      newNode.Next = Subscribers;
-      Subscribers = newNode;
+      newSubscriberNode.NextSubscriberNode = SubscribersSubscriberNode;
+      SubscribersSubscriberNode = newSubscriberNode;
     }
   }
 
@@ -515,11 +515,11 @@ internal static class YogaEvent
       int count = 0;
       lock (SubscribersLock)
       {
-        SubscriberNode? current = Subscribers;
-        while (current is not null)
+        SubscriberNode? currentSubscriberNode = SubscribersSubscriberNode;
+        while (currentSubscriberNode is not null)
         {
           count++;
-          current = current.Next;
+          currentSubscriberNode = currentSubscriberNode.NextSubscriberNode;
         }
       }
 

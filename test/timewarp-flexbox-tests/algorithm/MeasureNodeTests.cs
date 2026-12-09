@@ -38,8 +38,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert
     measureCalled.ShouldBeTrue();
@@ -65,8 +65,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - measured dimensions should be set (50 and 30 from measure func)
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(50f);
@@ -107,8 +107,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - inner dimensions = available - padding (100 - 20 = 80)
     receivedWidth.ShouldBe(80f);
@@ -148,8 +148,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 200f,
         ownerHeight: 200f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - measured + padding (10*2) + border (5*2) = 50 + 30 = 80
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(80f);
@@ -160,17 +160,17 @@ public class MeasureNodeTests
   {
     // Arrange
     FlexNode node = new();
-    MeasureMode receivedWidthMode = MeasureMode.Exactly;
-    MeasureMode receivedHeightMode = MeasureMode.Exactly;
+    MeasureMode receivedWidthMeasureMode = MeasureMode.Exactly;
+    MeasureMode receivedHeightMeasureMode = MeasureMode.Exactly;
     float receivedWidth = 0;
     float receivedHeight = 0;
 
     node.SetMeasureFunc((_, width, widthMode, height, heightMode) =>
     {
       receivedWidth = width;
-      receivedWidthMode = widthMode;
+      receivedWidthMeasureMode = widthMode;
       receivedHeight = height;
-      receivedHeightMode = heightMode;
+      receivedHeightMeasureMode = heightMode;
       return new YGSize(50f, 30f);
     });
 
@@ -186,27 +186,27 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.MaxContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - MaxContent mode passes undefined dimensions
     Comparison.IsUndefined(receivedWidth).ShouldBeTrue();
     Comparison.IsUndefined(receivedHeight).ShouldBeTrue();
-    receivedWidthMode.ShouldBe(MeasureMode.Undefined);
-    receivedHeightMode.ShouldBe(MeasureMode.Undefined);
+    receivedWidthMeasureMode.ShouldBe(MeasureMode.Undefined);
+    receivedHeightMeasureMode.ShouldBe(MeasureMode.Undefined);
   }
 
   public void MeasureNodeWithMeasureFuncShouldConvertSizingModesToMeasureModes()
   {
     // Arrange
     FlexNode node = new();
-    MeasureMode receivedWidthMode = MeasureMode.Undefined;
-    MeasureMode receivedHeightMode = MeasureMode.Undefined;
+    MeasureMode receivedWidthMeasureMode = MeasureMode.Undefined;
+    MeasureMode receivedHeightMeasureMode = MeasureMode.Undefined;
 
     node.SetMeasureFunc((_, _, widthMode, _, heightMode) =>
     {
-      receivedWidthMode = widthMode;
-      receivedHeightMode = heightMode;
+      receivedWidthMeasureMode = widthMode;
+      receivedHeightMeasureMode = heightMode;
       return new YGSize(50f, 30f);
     });
 
@@ -222,12 +222,12 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert
-    receivedWidthMode.ShouldBe(MeasureMode.Exactly);
-    receivedHeightMode.ShouldBe(MeasureMode.AtMost);
+    receivedWidthMeasureMode.ShouldBe(MeasureMode.Exactly);
+    receivedHeightMeasureMode.ShouldBe(MeasureMode.AtMost);
   }
 
   public void MeasureNodeWithMeasureFuncShouldApplyMinMaxBounds()
@@ -252,8 +252,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 200f,
         ownerHeight: 200f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - width bounded to min 100, height bounded to max 20
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(100f);
@@ -279,8 +279,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.FlexMeasure);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.FlexMeasure);
 
     // Assert
     layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.FlexMeasure).ShouldBe(1);
@@ -303,8 +303,8 @@ public class MeasureNodeTests
             heightSizingMode: SizingMode.FitContent,
             ownerWidth: 100f,
             ownerHeight: 100f,
-            layoutMarkerData: layoutData,
-            reason: LayoutPassReason.Initial));
+            layoutMarkerLayoutData: layoutData,
+            layoutPassReason: LayoutPassReason.Initial));
   }
 
   public void MeasureNodeWithMeasureFuncShouldThrowForNullLayoutData()
@@ -325,8 +325,8 @@ public class MeasureNodeTests
             heightSizingMode: SizingMode.FitContent,
             ownerWidth: 100f,
             ownerHeight: 100f,
-            layoutMarkerData: null!,
-            reason: LayoutPassReason.Initial));
+            layoutMarkerLayoutData: null!,
+            layoutPassReason: LayoutPassReason.Initial));
   }
 
   #endregion
@@ -688,8 +688,8 @@ public class MeasureNodeTests
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
         ownerHeight: 100f,
-        layoutMarkerData: layoutData,
-        reason: LayoutPassReason.Initial);
+        layoutMarkerLayoutData: layoutData,
+        layoutPassReason: LayoutPassReason.Initial);
 
     // Assert - padding should be applied regardless of direction
     // inner width = 100 - 10 - 20 = 70

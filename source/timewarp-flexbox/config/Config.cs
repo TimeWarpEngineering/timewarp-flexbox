@@ -41,28 +41,28 @@ public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSe
   /// <summary>
   /// Tests whether a feature is enabled.
   /// </summary>
-  /// <param name="feature">The feature to test.</param>
+  /// <param name="experimentalFeature">The feature to test.</param>
   /// <returns>True if the feature is enabled.</returns>
-  public bool Test(ExperimentalFeature feature)
+  public bool Test(ExperimentalFeature experimentalFeature)
   {
-    return (Bits & (1 << (int)feature)) != 0;
+    return (Bits & (1 << (int)experimentalFeature)) != 0;
   }
 
   /// <summary>
   /// Creates a new set with the specified feature enabled or disabled.
   /// </summary>
-  /// <param name="feature">The feature to modify.</param>
+  /// <param name="experimentalFeature">The feature to modify.</param>
   /// <param name="value">True to enable, false to disable.</param>
   /// <returns>A new set with the modification applied.</returns>
-  public ExperimentalFeatureSet Set(ExperimentalFeature feature, bool value)
+  public ExperimentalFeatureSet Set(ExperimentalFeature experimentalFeature, bool value)
   {
     if (value)
     {
-      return new ExperimentalFeatureSet(Bits | (1 << (int)feature));
+      return new ExperimentalFeatureSet(Bits | (1 << (int)experimentalFeature));
     }
     else
     {
-      return new ExperimentalFeatureSet(Bits & ~(1 << (int)feature));
+      return new ExperimentalFeatureSet(Bits & ~(1 << (int)experimentalFeature));
     }
   }
 
@@ -70,7 +70,7 @@ public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSe
   public bool Equals(ExperimentalFeatureSet other) => Bits == other.Bits;
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is ExperimentalFeatureSet other && Equals(other);
+  public override bool Equals(object? obj) => obj is ExperimentalFeatureSet otherExperimentalFeatureSet && Equals(otherExperimentalFeatureSet);
 
   /// <inheritdoc />
   public override int GetHashCode() => Bits.GetHashCode();
@@ -78,12 +78,12 @@ public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSe
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(ExperimentalFeatureSet left, ExperimentalFeatureSet right) => left.Equals(right);
+  public static bool operator ==(ExperimentalFeatureSet leftExperimentalFeatureSet, ExperimentalFeatureSet rightExperimentalFeatureSet) => leftExperimentalFeatureSet.Equals(rightExperimentalFeatureSet);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(ExperimentalFeatureSet left, ExperimentalFeatureSet right) => !left.Equals(right);
+  public static bool operator !=(ExperimentalFeatureSet leftExperimentalFeatureSet, ExperimentalFeatureSet rightExperimentalFeatureSet) => !leftExperimentalFeatureSet.Equals(rightExperimentalFeatureSet);
 }
 
 /// <summary>
@@ -98,12 +98,13 @@ public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSe
 /// </remarks>
 public sealed class Config
 {
-  private CloneNodeFunc? CloneNodeCallback;
-  private YogaLogHandler? Logger;
+  private CloneNodeFunc? CloneNodeCallbackCloneNodeFunc;
+  private YogaLogHandler? YogaLogHandler;
 
   /// <summary>
   /// Gets the default configuration instance.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static Config Default { get; } = new();
 
   /// <summary>
@@ -111,16 +112,16 @@ public sealed class Config
   /// </summary>
   public Config()
   {
-    Logger = null;
+    YogaLogHandler = null;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Config"/> class with a custom logger.
   /// </summary>
-  /// <param name="logger">The custom log handler.</param>
-  public Config(YogaLogHandler? logger)
+  /// <param name="yogaLogHandler">The custom log handler.</param>
+  public Config(YogaLogHandler? yogaLogHandler)
   {
-    Logger = logger;
+    YogaLogHandler = yogaLogHandler;
   }
 
   #region UseWebDefaults
@@ -142,13 +143,13 @@ public sealed class Config
   /// <summary>
   /// Sets whether an experimental feature is enabled.
   /// </summary>
-  /// <param name="feature">The feature to enable or disable.</param>
+  /// <param name="experimentalFeature">The feature to enable or disable.</param>
   /// <param name="enabled">True to enable, false to disable.</param>
-  public void SetExperimentalFeatureEnabled(ExperimentalFeature feature, bool enabled)
+  public void SetExperimentalFeatureEnabled(ExperimentalFeature experimentalFeature, bool enabled)
   {
-    if (IsExperimentalFeatureEnabled(feature) != enabled)
+    if (IsExperimentalFeatureEnabled(experimentalFeature) != enabled)
     {
-      EnabledExperiments = EnabledExperiments.Set(feature, enabled);
+      EnabledExperiments = EnabledExperiments.Set(experimentalFeature, enabled);
       Version++;
     }
   }
@@ -156,16 +157,17 @@ public sealed class Config
   /// <summary>
   /// Gets whether an experimental feature is enabled.
   /// </summary>
-  /// <param name="feature">The feature to check.</param>
+  /// <param name="experimentalFeature">The feature to check.</param>
   /// <returns>True if the feature is enabled.</returns>
-  public bool IsExperimentalFeatureEnabled(ExperimentalFeature feature)
+  public bool IsExperimentalFeatureEnabled(ExperimentalFeature experimentalFeature)
   {
-    return EnabledExperiments.Test(feature);
+    return EnabledExperiments.Test(experimentalFeature);
   }
 
   /// <summary>
   /// Gets the set of enabled experimental features.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public ExperimentalFeatureSet EnabledExperiments { get; private set; }
 
   #endregion
@@ -295,27 +297,27 @@ public sealed class Config
   /// <summary>
   /// Sets a custom log function to use when logging diagnostics or fatal errors.
   /// </summary>
-  /// <param name="logger">The custom log handler, or null to use the default.</param>
-  public void SetLogger(YogaLogHandler? logger)
+  /// <param name="yogaLogHandler">The custom log handler, or null to use the default.</param>
+  public void SetLogger(YogaLogHandler? yogaLogHandler)
   {
-    Logger = logger;
+    YogaLogHandler = yogaLogHandler;
   }
 
   /// <summary>
   /// Logs a message using this configuration's logger.
   /// </summary>
   /// <param name="node">The node context, if any.</param>
-  /// <param name="level">The log level.</param>
+  /// <param name="logLevel">The log level.</param>
   /// <param name="message">The message to log.</param>
-  public void Log(object? node, LogLevel level, string message)
+  public void Log(object? node, LogLevel logLevel, string message)
   {
-    if (Logger is not null)
+    if (YogaLogHandler is not null)
     {
-      Logger(node ?? this, level, message);
+      YogaLogHandler(node ?? this, logLevel, message);
     }
     else
     {
-      YogaLog.DefaultLog(node ?? this, level, message);
+      YogaLog.DefaultLog(node ?? this, logLevel, message);
     }
   }
 
@@ -327,10 +329,10 @@ public sealed class Config
   /// Sets a callback, called during layout, to create a new mutable Yoga node if
   /// Yoga must write to it and its owner is not its parent observed during layout.
   /// </summary>
-  /// <param name="cloneNode">The clone node callback.</param>
-  public void SetCloneNodeCallback(CloneNodeFunc? cloneNode)
+  /// <param name="cloneNodeFunc">The clone node callback.</param>
+  public void SetCloneNodeCallback(CloneNodeFunc? cloneNodeFunc)
   {
-    CloneNodeCallback = cloneNode;
+    CloneNodeCallbackCloneNodeFunc = cloneNodeFunc;
   }
 
   /// <summary>
@@ -343,9 +345,9 @@ public sealed class Config
   public object? CloneNode(object node, object? owner, int childIndex)
   {
     object? clone = null;
-    if (CloneNodeCallback is not null)
+    if (CloneNodeCallbackCloneNodeFunc is not null)
     {
-      clone = CloneNodeCallback(node, owner, childIndex);
+      clone = CloneNodeCallbackCloneNodeFunc(node, owner, childIndex);
     }
     // Note: Default cloning (YGNodeClone equivalent) will be implemented when Node is ported.
     // For now, we return the callback result or null.

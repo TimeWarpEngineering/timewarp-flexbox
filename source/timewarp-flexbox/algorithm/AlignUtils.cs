@@ -17,16 +17,16 @@ internal static class AlignUtils
   /// Resolves the alignment for a child based on parent's alignItems and child's alignSelf.
   /// </summary>
   /// <param name="node">The parent node.</param>
-  /// <param name="child">The child node.</param>
+  /// <param name="childNode">The child node.</param>
   /// <returns>The resolved alignment for the child.</returns>
-  public static Align ResolveChildAlignment(Node node, Node child)
+  public static Align ResolveChildAlignment(Node node, Node childNode)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(child);
+    ArgumentNullException.ThrowIfNull(childNode);
 
-    Align align = child.Style.AlignSelf == Align.Auto
+    Align align = childNode.Style.AlignSelf == Align.Auto
         ? node.Style.AlignItems
-        : child.Style.AlignSelf;
+        : childNode.Style.AlignSelf;
 
     // Baseline alignment in column flex direction defaults to flex-start
     if (align == Align.Baseline && node.Style.FlexDirection.IsColumn())

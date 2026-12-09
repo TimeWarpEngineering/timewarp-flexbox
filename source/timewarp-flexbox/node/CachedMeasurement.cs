@@ -46,7 +46,7 @@ internal struct CachedMeasurement : IEquatable<CachedMeasurement>
   /// <summary>
   /// Creates a default cached measurement with invalid values.
   /// </summary>
-  public static CachedMeasurement Default => new()
+  public static CachedMeasurement DefaultCachedMeasurement => new()
   {
     AvailableWidth = -1,
     AvailableHeight = -1,
@@ -90,7 +90,7 @@ internal struct CachedMeasurement : IEquatable<CachedMeasurement>
   }
 
   /// <inheritdoc />
-  public override readonly bool Equals(object? obj) => obj is CachedMeasurement other && Equals(other);
+  public override readonly bool Equals(object? obj) => obj is CachedMeasurement otherCachedMeasurement && Equals(otherCachedMeasurement);
 
   /// <inheritdoc />
   public override readonly int GetHashCode() =>
@@ -99,10 +99,10 @@ internal struct CachedMeasurement : IEquatable<CachedMeasurement>
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(CachedMeasurement left, CachedMeasurement right) => left.Equals(right);
+  public static bool operator ==(CachedMeasurement leftCachedMeasurement, CachedMeasurement rightCachedMeasurement) => leftCachedMeasurement.Equals(rightCachedMeasurement);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(CachedMeasurement left, CachedMeasurement right) => !left.Equals(right);
+  public static bool operator !=(CachedMeasurement leftCachedMeasurement, CachedMeasurement rightCachedMeasurement) => !leftCachedMeasurement.Equals(rightCachedMeasurement);
 }

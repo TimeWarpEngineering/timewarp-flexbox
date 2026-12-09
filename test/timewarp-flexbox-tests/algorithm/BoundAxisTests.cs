@@ -161,19 +161,19 @@ public class BoundAxisTests
   {
     // Arrange
     FlexNode node = new();
-    FloatOptional value = new(50f);
+    FloatOptional valueFloatOptional = new(50f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Row,
-        value,
+        valueFloatOptional,
         axisSize: 100f,
         widthSize: 100f);
 
     // Assert
-    result.Unwrap().ShouldBe(50f);
+    resultFloatOptional.Unwrap().ShouldBe(50f);
   }
 
   #endregion
@@ -185,19 +185,19 @@ public class BoundAxisTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(40f));
-    FloatOptional value = new(50f);
+    FloatOptional valueFloatOptional = new(50f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Row,
-        value,
+        valueFloatOptional,
         axisSize: 100f,
         widthSize: 100f);
 
     // Assert - Clamped to max of 40
-    result.Unwrap().ShouldBe(40f);
+    resultFloatOptional.Unwrap().ShouldBe(40f);
   }
 
   public void BoundAxisWithinMinAndMaxShouldNotClampWhenBelowMax()
@@ -205,19 +205,19 @@ public class BoundAxisTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    FloatOptional value = new(50f);
+    FloatOptional valueFloatOptional = new(50f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Row,
-        value,
+        valueFloatOptional,
         axisSize: 100f,
         widthSize: 100f);
 
     // Assert - Value is below max, returns value
-    result.Unwrap().ShouldBe(50f);
+    resultFloatOptional.Unwrap().ShouldBe(50f);
   }
 
   #endregion
@@ -229,19 +229,19 @@ public class BoundAxisTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(60f));
-    FloatOptional value = new(50f);
+    FloatOptional valueFloatOptional = new(50f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Row,
-        value,
+        valueFloatOptional,
         axisSize: 100f,
         widthSize: 100f);
 
     // Assert - Clamped to min of 60
-    result.Unwrap().ShouldBe(60f);
+    resultFloatOptional.Unwrap().ShouldBe(60f);
   }
 
   public void BoundAxisWithinMinAndMaxShouldNotClampWhenAboveMin()
@@ -249,19 +249,19 @@ public class BoundAxisTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(30f));
-    FloatOptional value = new(50f);
+    FloatOptional valueFloatOptional = new(50f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Row,
-        value,
+        valueFloatOptional,
         axisSize: 100f,
         widthSize: 100f);
 
     // Assert - Value is above min, returns value
-    result.Unwrap().ShouldBe(50f);
+    resultFloatOptional.Unwrap().ShouldBe(50f);
   }
 
   #endregion
@@ -273,19 +273,19 @@ public class BoundAxisTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Height, StyleSizeLength.Points(80f));
-    FloatOptional value = new(100f);
+    FloatOptional valueFloatOptional = new(100f);
 
     // Act
-    FloatOptional result = BoundAxis.BoundAxisWithinMinAndMax(
+    FloatOptional resultFloatOptional = BoundAxis.BoundAxisWithinMinAndMax(
         node,
         Direction.LTR,
         FlexDirection.Column,
-        value,
+        valueFloatOptional,
         axisSize: 200f,
         widthSize: 100f);
 
     // Assert - Clamped to max height of 80
-    result.Unwrap().ShouldBe(80f);
+    resultFloatOptional.Unwrap().ShouldBe(80f);
   }
 
   #endregion

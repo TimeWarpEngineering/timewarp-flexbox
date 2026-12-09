@@ -64,7 +64,7 @@ internal readonly struct LayoutableChildren<T> : IEnumerable<T>, IEquatable<Layo
   public bool Equals(LayoutableChildren<T> other) => ReferenceEquals(Parent, other.Parent);
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is LayoutableChildren<T> other && Equals(other);
+  public override bool Equals(object? obj) => obj is LayoutableChildren<T> otherLayoutableChildren && Equals(otherLayoutableChildren);
 
   /// <inheritdoc />
   public override int GetHashCode() => Parent?.GetHashCode() ?? 0;
@@ -72,12 +72,12 @@ internal readonly struct LayoutableChildren<T> : IEnumerable<T>, IEquatable<Layo
   /// <summary>
   /// Equality operator.
   /// </summary>
-  public static bool operator ==(LayoutableChildren<T> left, LayoutableChildren<T> right) => left.Equals(right);
+  public static bool operator ==(LayoutableChildren<T> leftLayoutableChildren, LayoutableChildren<T> rightLayoutableChildren) => leftLayoutableChildren.Equals(rightLayoutableChildren);
 
   /// <summary>
   /// Inequality operator.
   /// </summary>
-  public static bool operator !=(LayoutableChildren<T> left, LayoutableChildren<T> right) => !left.Equals(right);
+  public static bool operator !=(LayoutableChildren<T> leftLayoutableChildren, LayoutableChildren<T> rightLayoutableChildren) => !leftLayoutableChildren.Equals(rightLayoutableChildren);
 
   #endregion
 

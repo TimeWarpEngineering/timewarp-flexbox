@@ -23,23 +23,23 @@ public class SmallValueBufferTests
     const int bufferSize = 4;
     ushort[] handles = new ushort[bufferSize + 1];
 
-    SmallValueBuffer<BufferSize4> buffer1 = new();
+    SmallValueBuffer<BufferSize4> firstSmallValueBuffer = new();
     for (int i = 0; i < bufferSize + 1; i++)
     {
-      handles[i] = buffer1.Push((uint)i);
+      handles[i] = firstSmallValueBuffer.Push((uint)i);
     }
 
-    SmallValueBuffer<BufferSize4> buffer2 = new(buffer1);
+    SmallValueBuffer<BufferSize4> secondSmallValueBuffer = new(firstSmallValueBuffer);
     for (int i = 0; i < bufferSize + 1; i++)
     {
-      buffer2.Get32(handles[i]).ShouldBe((uint)i);
+      secondSmallValueBuffer.Get32(handles[i]).ShouldBe((uint)i);
     }
 
-    ushort handle = buffer1.Push(42u);
-    buffer1.Get32(handle).ShouldBe(42u);
+    ushort handle = firstSmallValueBuffer.Push(42u);
+    firstSmallValueBuffer.Get32(handle).ShouldBe(42u);
 
     // Buffer2 should not have the new value (it's a copy, not a reference)
-    Should.Throw<ArgumentOutOfRangeException>(() => buffer2.Get32(handle));
+    Should.Throw<ArgumentOutOfRangeException>(() => secondSmallValueBuffer.Get32(handle));
   }
 
   /// <summary>
@@ -50,9 +50,9 @@ public class SmallValueBufferTests
   {
     uint magic = 88567114u;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic);
-    buffer.Get32(handle).ShouldBe(magic);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic);
+    smallValueBuffer.Get32(handle).ShouldBe(magic);
   }
 
   /// <summary>
@@ -67,12 +67,12 @@ public class SmallValueBufferTests
     uint magic4 = 2171092154u;
     uint magic5 = 2269016953u;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    buffer.Get32(buffer.Push(magic1)).ShouldBe(magic1);
-    buffer.Get32(buffer.Push(magic2)).ShouldBe(magic2);
-    buffer.Get32(buffer.Push(magic3)).ShouldBe(magic3);
-    buffer.Get32(buffer.Push(magic4)).ShouldBe(magic4);
-    buffer.Get32(buffer.Push(magic5)).ShouldBe(magic5);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    smallValueBuffer.Get32(smallValueBuffer.Push(magic1)).ShouldBe(magic1);
+    smallValueBuffer.Get32(smallValueBuffer.Push(magic2)).ShouldBe(magic2);
+    smallValueBuffer.Get32(smallValueBuffer.Push(magic3)).ShouldBe(magic3);
+    smallValueBuffer.Get32(smallValueBuffer.Push(magic4)).ShouldBe(magic4);
+    smallValueBuffer.Get32(smallValueBuffer.Push(magic5)).ShouldBe(magic5);
   }
 
   /// <summary>
@@ -83,9 +83,9 @@ public class SmallValueBufferTests
   {
     ulong magic = 118138934255546108uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic);
-    buffer.Get64(handle).ShouldBe(magic);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic);
+    smallValueBuffer.Get64(handle).ShouldBe(magic);
   }
 
   /// <summary>
@@ -100,12 +100,12 @@ public class SmallValueBufferTests
     ulong magic4 = 118138934255546108uL;
     ulong magic5 = 237115443124116111uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    buffer.Get64(buffer.Push(magic1)).ShouldBe(magic1);
-    buffer.Get64(buffer.Push(magic2)).ShouldBe(magic2);
-    buffer.Get64(buffer.Push(magic3)).ShouldBe(magic3);
-    buffer.Get64(buffer.Push(magic4)).ShouldBe(magic4);
-    buffer.Get64(buffer.Push(magic5)).ShouldBe(magic5);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    smallValueBuffer.Get64(smallValueBuffer.Push(magic1)).ShouldBe(magic1);
+    smallValueBuffer.Get64(smallValueBuffer.Push(magic2)).ShouldBe(magic2);
+    smallValueBuffer.Get64(smallValueBuffer.Push(magic3)).ShouldBe(magic3);
+    smallValueBuffer.Get64(smallValueBuffer.Push(magic4)).ShouldBe(magic4);
+    smallValueBuffer.Get64(smallValueBuffer.Push(magic5)).ShouldBe(magic5);
   }
 
   /// <summary>
@@ -117,12 +117,12 @@ public class SmallValueBufferTests
     uint magic32 = 88567114u;
     ulong magic64 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle32 = buffer.Push(magic32);
-    buffer.Get32(handle32).ShouldBe(magic32);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle32 = smallValueBuffer.Push(magic32);
+    smallValueBuffer.Get32(handle32).ShouldBe(magic32);
 
-    ushort handle64 = buffer.Push(magic64);
-    buffer.Get64(handle64).ShouldBe(magic64);
+    ushort handle64 = smallValueBuffer.Push(magic64);
+    smallValueBuffer.Get64(handle64).ShouldBe(magic64);
   }
 
   /// <summary>
@@ -134,12 +134,12 @@ public class SmallValueBufferTests
     uint magic32 = 88567114u;
     ulong magic64 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle64 = buffer.Push(magic64);
-    buffer.Get64(handle64).ShouldBe(magic64);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle64 = smallValueBuffer.Push(magic64);
+    smallValueBuffer.Get64(handle64).ShouldBe(magic64);
 
-    ushort handle32 = buffer.Push(magic32);
-    buffer.Get32(handle32).ShouldBe(magic32);
+    ushort handle32 = smallValueBuffer.Push(magic32);
+    smallValueBuffer.Get32(handle32).ShouldBe(magic32);
   }
 
   /// <summary>
@@ -151,10 +151,10 @@ public class SmallValueBufferTests
     uint magic1 = 88567114u;
     uint magic2 = 351012214u;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic1);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic1);
 
-    buffer.Get32(buffer.Replace(handle, magic2)).ShouldBe(magic2);
+    smallValueBuffer.Get32(smallValueBuffer.Replace(handle, magic2)).ShouldBe(magic2);
   }
 
   /// <summary>
@@ -166,10 +166,10 @@ public class SmallValueBufferTests
     uint magic32 = 88567114u;
     ulong magic64 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic32);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic32);
 
-    buffer.Get64(buffer.Replace(handle, magic64)).ShouldBe(magic64);
+    smallValueBuffer.Get64(smallValueBuffer.Replace(handle, magic64)).ShouldBe(magic64);
   }
 
   /// <summary>
@@ -185,13 +185,13 @@ public class SmallValueBufferTests
 
     ulong magic64 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle1 = buffer.Push(magic1);
-    buffer.Push(magic2);
-    buffer.Push(magic3);
-    buffer.Push(magic4);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle1 = smallValueBuffer.Push(magic1);
+    smallValueBuffer.Push(magic2);
+    smallValueBuffer.Push(magic3);
+    smallValueBuffer.Push(magic4);
 
-    buffer.Get64(buffer.Replace(handle1, magic64)).ShouldBe(magic64);
+    smallValueBuffer.Get64(smallValueBuffer.Replace(handle1, magic64)).ShouldBe(magic64);
   }
 
   /// <summary>
@@ -203,10 +203,10 @@ public class SmallValueBufferTests
     uint magic32 = 88567114u;
     ulong magic64 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic64);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic64);
 
-    buffer.Get32(buffer.Replace(handle, magic32)).ShouldBe(magic32);
+    smallValueBuffer.Get32(smallValueBuffer.Replace(handle, magic32)).ShouldBe(magic32);
   }
 
   /// <summary>
@@ -218,9 +218,9 @@ public class SmallValueBufferTests
     ulong magic1 = 1401612388342512uL;
     ulong magic2 = 118712305386210uL;
 
-    SmallValueBuffer<BufferSize4> buffer = new();
-    ushort handle = buffer.Push(magic1);
+    SmallValueBuffer<BufferSize4> smallValueBuffer = new();
+    ushort handle = smallValueBuffer.Push(magic1);
 
-    buffer.Get64(buffer.Replace(handle, magic2)).ShouldBe(magic2);
+    smallValueBuffer.Get64(smallValueBuffer.Replace(handle, magic2)).ShouldBe(magic2);
   }
 }

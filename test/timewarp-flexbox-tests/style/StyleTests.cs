@@ -211,42 +211,42 @@ public class StyleTests
 
   public void style_equality_identical_styles()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    (style1 == style2).ShouldBeTrue();
-    style1.Equals(style2).ShouldBeTrue();
+    (firstStyle == secondStyle).ShouldBeTrue();
+    firstStyle.Equals(secondStyle).ShouldBeTrue();
   }
 
   public void style_equality_different_enum_values()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.FlexDirection = FlexDirection.Row;
+    secondStyle.FlexDirection = FlexDirection.Row;
 
-    (style1 == style2).ShouldBeFalse();
-    (style1 != style2).ShouldBeTrue();
+    (firstStyle == secondStyle).ShouldBeFalse();
+    (firstStyle != secondStyle).ShouldBeTrue();
   }
 
   public void style_equality_different_flex_values()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.FlexGrow = new FloatOptional(1.0f);
+    secondStyle.FlexGrow = new FloatOptional(1.0f);
 
-    (style1 == style2).ShouldBeFalse();
+    (firstStyle == secondStyle).ShouldBeFalse();
   }
 
   public void style_equality_different_dimensions()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.SetDimension(Dimension.Width, StyleSizeLength.Points(100.0f));
+    secondStyle.SetDimension(Dimension.Width, StyleSizeLength.Points(100.0f));
 
-    (style1 == style2).ShouldBeFalse();
+    (firstStyle == secondStyle).ShouldBeFalse();
   }
 
   public void style_compute_margin_for_axis()
@@ -281,8 +281,8 @@ public class StyleTests
     style.SetPadding(Edge.Right, StyleLength.Points(10.0f));
 
     // With border-box, the resolved value is the style value (padding is included in the 100)
-    FloatOptional resolved = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
-    resolved.Unwrap().ShouldBe(100.0f);
+    FloatOptional resolvedFloatOptional = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
+    resolvedFloatOptional.Unwrap().ShouldBe(100.0f);
   }
 
   public void style_resolved_min_dimension_with_content_box()
@@ -297,8 +297,8 @@ public class StyleTests
     style.SetBorder(Edge.Right, StyleLength.Points(5.0f));
 
     // With content-box, padding and border are added to the style value
-    FloatOptional resolved = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
-    resolved.Unwrap().ShouldBe(130.0f); // 100 + 10 + 10 + 5 + 5
+    FloatOptional resolvedFloatOptional = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
+    resolvedFloatOptional.Unwrap().ShouldBe(130.0f); // 100 + 10 + 10 + 5 + 5
   }
 
   #endregion

@@ -25,11 +25,13 @@ public readonly struct FloatOptional : IEquatable<FloatOptional>, IComparable<Fl
   /// <summary>
   /// A FloatOptional representing an undefined value.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static FloatOptional Undefined => new(float.NaN);
 
   /// <summary>
   /// A FloatOptional representing zero.
   /// </summary>
+  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static readonly FloatOptional Zero = new(0f);
 
   // Note: C++ initializes to NaN by default. In C#, default(float) is 0.
@@ -89,7 +91,7 @@ public readonly struct FloatOptional : IEquatable<FloatOptional>, IComparable<Fl
   /// <summary>
   /// Adds two FloatOptional values.
   /// </summary>
-  public static FloatOptional Add(FloatOptional left, FloatOptional right) => new(left.Value + right.Value);
+  public static FloatOptional Add(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => new(leftFloatOptional.Value + rightFloatOptional.Value);
 
   /// <summary>
   /// Compares this FloatOptional with another.
@@ -121,7 +123,7 @@ public readonly struct FloatOptional : IEquatable<FloatOptional>, IComparable<Fl
       Value == other.Value || (IsUndefined && other.IsUndefined);
 
   /// <inheritdoc />
-  public override bool Equals(object? obj) => obj is FloatOptional other && Equals(other);
+  public override bool Equals(object? obj) => obj is FloatOptional otherFloatOptional && Equals(otherFloatOptional);
 
   /// <inheritdoc />
   public override int GetHashCode() =>
@@ -133,39 +135,39 @@ public readonly struct FloatOptional : IEquatable<FloatOptional>, IComparable<Fl
 
   // Equality operators
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator ==(FloatOptional left, FloatOptional right) => left.Equals(right);
+  public static bool operator ==(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => leftFloatOptional.Equals(rightFloatOptional);
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator !=(FloatOptional left, FloatOptional right) => !left.Equals(right);
+  public static bool operator !=(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => !leftFloatOptional.Equals(rightFloatOptional);
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator ==(FloatOptional left, float right) => left.Equals(new FloatOptional(right));
+  public static bool operator ==(FloatOptional leftFloatOptional, float right) => leftFloatOptional.Equals(new FloatOptional(right));
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator !=(FloatOptional left, float right) => !left.Equals(new FloatOptional(right));
+  public static bool operator !=(FloatOptional leftFloatOptional, float right) => !leftFloatOptional.Equals(new FloatOptional(right));
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator ==(float left, FloatOptional right) => right.Equals(new FloatOptional(left));
+  public static bool operator ==(float left, FloatOptional rightFloatOptional) => rightFloatOptional.Equals(new FloatOptional(left));
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator !=(float left, FloatOptional right) => !right.Equals(new FloatOptional(left));
+  public static bool operator !=(float left, FloatOptional rightFloatOptional) => !rightFloatOptional.Equals(new FloatOptional(left));
 
   // Comparison operators
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator >(FloatOptional left, FloatOptional right) => left.Value > right.Value;
+  public static bool operator >(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => leftFloatOptional.Value > rightFloatOptional.Value;
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator <(FloatOptional left, FloatOptional right) => left.Value < right.Value;
+  public static bool operator <(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => leftFloatOptional.Value < rightFloatOptional.Value;
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator >=(FloatOptional left, FloatOptional right) => left > right || left == right;
+  public static bool operator >=(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => leftFloatOptional > rightFloatOptional || leftFloatOptional == rightFloatOptional;
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool operator <=(FloatOptional left, FloatOptional right) => left < right || left == right;
+  public static bool operator <=(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => leftFloatOptional < rightFloatOptional || leftFloatOptional == rightFloatOptional;
 
   // Arithmetic operators
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static FloatOptional operator +(FloatOptional left, FloatOptional right) => new(left.Value + right.Value);
+  public static FloatOptional operator +(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) => new(leftFloatOptional.Value + rightFloatOptional.Value);
 
   // Implicit conversion from float
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -182,14 +184,14 @@ internal static class FloatOptionalExtensions
   /// If one value is undefined, returns the other. If both are undefined, returns undefined.
   /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static FloatOptional MaxOrDefined(FloatOptional left, FloatOptional right) =>
-      new(Comparison.MaxOrDefined(left.Unwrap(), right.Unwrap()));
+  public static FloatOptional MaxOrDefined(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) =>
+      new(Comparison.MaxOrDefined(leftFloatOptional.Unwrap(), rightFloatOptional.Unwrap()));
 
   /// <summary>
   /// Compares two FloatOptional values for approximate equality using a tolerance.
   /// Returns true if both values are undefined.
   /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
-  public static bool InexactEquals(FloatOptional left, FloatOptional right) =>
-      Comparison.InexactEquals(left.Unwrap(), right.Unwrap());
+  public static bool InexactEquals(FloatOptional leftFloatOptional, FloatOptional rightFloatOptional) =>
+      Comparison.InexactEquals(leftFloatOptional.Unwrap(), rightFloatOptional.Unwrap());
 }

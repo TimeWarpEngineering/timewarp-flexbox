@@ -37,11 +37,11 @@ public sealed class EventTests : IDisposable
     _events.Add(new RecordedEvent(node, eventType, eventData));
   }
 
-  private RecordedEvent LastEvent => _events[^1];
+  private RecordedEvent LastRecordedEvent => _events[^1];
 
   #region Helper Types
 
-  private sealed record RecordedEvent(object? Node, EventType Type, IEventData Data);
+  private sealed record RecordedEvent(object? Node, EventType EventType, IEventData EventData);
 
   /// <summary>
   /// Mock node for testing events without full Node implementation.
@@ -60,9 +60,9 @@ public sealed class EventTests : IDisposable
     YogaEvent.Reset();
 
     // Verify no events are received after reset
-    MockNode node = new();
+    MockNode mockNode = new();
     int countBefore = _events.Count;
-    YogaEvent.PublishNodeAllocation(node, null);
+    YogaEvent.PublishNodeAllocation(mockNode, null);
     _events.Count.ShouldBe(countBefore); // No new events since subscriber was removed
 
     // Re-subscribe for other tests
@@ -77,8 +77,8 @@ public sealed class EventTests : IDisposable
     YogaEvent.Subscribe((_, _, _) => subscriber2Count++);
     YogaEvent.Subscribe((_, _, _) => subscriber3Count++);
 
-    MockNode node = new();
-    YogaEvent.PublishNodeAllocation(node, null);
+    MockNode mockNode = new();
+    YogaEvent.PublishNodeAllocation(mockNode, null);
 
     // Original subscriber
     _events.Count.ShouldBe(1);
@@ -93,36 +93,36 @@ public sealed class EventTests : IDisposable
 
   public void PublishNodeAllocationShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
     TimeWarp.Flexbox.Config config = new();
 
-    YogaEvent.PublishNodeAllocation(node, config);
+    YogaEvent.PublishNodeAllocation(mockNode, config);
 
     _events.Count.ShouldBeGreaterThan(0);
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.NodeAllocation);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.NodeAllocation);
   }
 
   public void NodeAllocationEventShouldContainConfig()
   {
     TimeWarp.Flexbox.Config config = new();
-    MockNode node = new() { Config = config };
+    MockNode mockNode = new() { Config = config };
 
-    YogaEvent.PublishNodeAllocation(node, config);
+    YogaEvent.PublishNodeAllocation(mockNode, config);
 
-    LastEvent.Data.ShouldBeOfType<NodeAllocationEventData>();
-    NodeAllocationEventData data = (NodeAllocationEventData)LastEvent.Data;
-    data.Config.ShouldBeSameAs(config);
+    LastRecordedEvent.EventData.ShouldBeOfType<NodeAllocationEventData>();
+    NodeAllocationEventData nodeAllocationEventData = (NodeAllocationEventData)LastRecordedEvent.EventData;
+    nodeAllocationEventData.Config.ShouldBeSameAs(config);
   }
 
   public void NodeAllocationEventShouldAllowNullConfig()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeAllocation(node, null);
+    YogaEvent.PublishNodeAllocation(mockNode, null);
 
-    NodeAllocationEventData data = (NodeAllocationEventData)LastEvent.Data;
-    data.Config.ShouldBeNull();
+    NodeAllocationEventData nodeAllocationEventData = (NodeAllocationEventData)LastRecordedEvent.EventData;
+    nodeAllocationEventData.Config.ShouldBeNull();
   }
 
   #endregion
@@ -131,24 +131,24 @@ public sealed class EventTests : IDisposable
 
   public void PublishNodeDeallocationShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
     TimeWarp.Flexbox.Config config = new();
 
-    YogaEvent.PublishNodeDeallocation(node, config);
+    YogaEvent.PublishNodeDeallocation(mockNode, config);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.NodeDeallocation);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.NodeDeallocation);
   }
 
   public void NodeDeallocationEventShouldContainConfig()
   {
     TimeWarp.Flexbox.Config config = new();
-    MockNode node = new() { Config = config };
+    MockNode mockNode = new() { Config = config };
 
-    YogaEvent.PublishNodeDeallocation(node, config);
+    YogaEvent.PublishNodeDeallocation(mockNode, config);
 
-    NodeDeallocationEventData data = (NodeDeallocationEventData)LastEvent.Data;
-    data.Config.ShouldBeSameAs(config);
+    NodeDeallocationEventData nodeDeallocationEventData = (NodeDeallocationEventData)LastRecordedEvent.EventData;
+    nodeDeallocationEventData.Config.ShouldBeSameAs(config);
   }
 
   #endregion
@@ -157,35 +157,35 @@ public sealed class EventTests : IDisposable
 
   public void PublishNodeLayoutShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeLayout(node, LayoutType.Layout);
+    YogaEvent.PublishNodeLayout(mockNode, LayoutType.Layout);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.NodeLayout);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.NodeLayout);
   }
 
   public void NodeLayoutEventShouldContainLayoutType()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeLayout(node, LayoutType.Measure);
+    YogaEvent.PublishNodeLayout(mockNode, LayoutType.Measure);
 
-    NodeLayoutEventData data = (NodeLayoutEventData)LastEvent.Data;
-    data.LayoutType.ShouldBe(LayoutType.Measure);
+    NodeLayoutEventData nodeLayoutEventData = (NodeLayoutEventData)LastRecordedEvent.EventData;
+    nodeLayoutEventData.LayoutType.ShouldBe(LayoutType.Measure);
   }
 
   public void NodeLayoutEventShouldDistinguishCachedOperations()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeLayout(node, LayoutType.CachedLayout);
-    NodeLayoutEventData cachedLayoutData = (NodeLayoutEventData)LastEvent.Data;
-    cachedLayoutData.LayoutType.ShouldBe(LayoutType.CachedLayout);
+    YogaEvent.PublishNodeLayout(mockNode, LayoutType.CachedLayout);
+    NodeLayoutEventData cachedLayoutNodeLayoutEventData = (NodeLayoutEventData)LastRecordedEvent.EventData;
+    cachedLayoutNodeLayoutEventData.LayoutType.ShouldBe(LayoutType.CachedLayout);
 
-    YogaEvent.PublishNodeLayout(node, LayoutType.CachedMeasure);
-    NodeLayoutEventData cachedMeasureData = (NodeLayoutEventData)LastEvent.Data;
-    cachedMeasureData.LayoutType.ShouldBe(LayoutType.CachedMeasure);
+    YogaEvent.PublishNodeLayout(mockNode, LayoutType.CachedMeasure);
+    NodeLayoutEventData cachedMeasureNodeLayoutEventData = (NodeLayoutEventData)LastRecordedEvent.EventData;
+    cachedMeasureNodeLayoutEventData.LayoutType.ShouldBe(LayoutType.CachedMeasure);
   }
 
   #endregion
@@ -194,22 +194,22 @@ public sealed class EventTests : IDisposable
 
   public void PublishLayoutPassStartShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishLayoutPassStart(node);
+    YogaEvent.PublishLayoutPassStart(mockNode);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.LayoutPassStart);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.LayoutPassStart);
   }
 
   public void LayoutPassStartEventDataShouldHaveCorrectType()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishLayoutPassStart(node);
+    YogaEvent.PublishLayoutPassStart(mockNode);
 
-    LastEvent.Data.ShouldBeOfType<LayoutPassStartEventData>();
-    LastEvent.Data.EventType.ShouldBe(EventType.LayoutPassStart);
+    LastRecordedEvent.EventData.ShouldBeOfType<LayoutPassStartEventData>();
+    LastRecordedEvent.EventData.EventType.ShouldBe(EventType.LayoutPassStart);
   }
 
   #endregion
@@ -218,18 +218,18 @@ public sealed class EventTests : IDisposable
 
   public void PublishLayoutPassEndShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
     LayoutData layoutData = new();
 
-    YogaEvent.PublishLayoutPassEnd(node, layoutData);
+    YogaEvent.PublishLayoutPassEnd(mockNode, layoutData);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.LayoutPassEnd);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.LayoutPassEnd);
   }
 
   public void LayoutPassEndEventShouldContainLayoutData()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
     LayoutData layoutData = new()
     {
       Layouts = 5,
@@ -239,25 +239,25 @@ public sealed class EventTests : IDisposable
       MaxMeasureCache = 15
     };
 
-    YogaEvent.PublishLayoutPassEnd(node, layoutData);
+    YogaEvent.PublishLayoutPassEnd(mockNode, layoutData);
 
-    LayoutPassEndEventData data = (LayoutPassEndEventData)LastEvent.Data;
-    data.LayoutData.ShouldNotBeNull();
-    data.LayoutData!.Layouts.ShouldBe(5);
-    data.LayoutData.Measures.ShouldBe(10);
-    data.LayoutData.CachedLayouts.ShouldBe(2);
-    data.LayoutData.CachedMeasures.ShouldBe(3);
-    data.LayoutData.MaxMeasureCache.ShouldBe(15u);
+    LayoutPassEndEventData layoutPassEndEventData = (LayoutPassEndEventData)LastRecordedEvent.EventData;
+    layoutPassEndEventData.LayoutData.ShouldNotBeNull();
+    layoutPassEndEventData.LayoutData!.Layouts.ShouldBe(5);
+    layoutPassEndEventData.LayoutData.Measures.ShouldBe(10);
+    layoutPassEndEventData.LayoutData.CachedLayouts.ShouldBe(2);
+    layoutPassEndEventData.LayoutData.CachedMeasures.ShouldBe(3);
+    layoutPassEndEventData.LayoutData.MaxMeasureCache.ShouldBe(15u);
   }
 
   public void LayoutPassEndEventShouldAllowNullLayoutData()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishLayoutPassEnd(node, null);
+    YogaEvent.PublishLayoutPassEnd(mockNode, null);
 
-    LayoutPassEndEventData data = (LayoutPassEndEventData)LastEvent.Data;
-    data.LayoutData.ShouldBeNull();
+    LayoutPassEndEventData layoutPassEndEventData = (LayoutPassEndEventData)LastRecordedEvent.EventData;
+    layoutPassEndEventData.LayoutData.ShouldBeNull();
   }
 
   #endregion
@@ -266,54 +266,54 @@ public sealed class EventTests : IDisposable
 
   public void PublishMeasureCallbackStartShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishMeasureCallbackStart(node);
+    YogaEvent.PublishMeasureCallbackStart(mockNode);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.MeasureCallbackStart);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.MeasureCallbackStart);
   }
 
   public void PublishMeasureCallbackEndShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
     YogaEvent.PublishMeasureCallbackEnd(
-        node,
+        mockNode,
         width: 100.0f,
         widthMeasureMode: MeasureMode.Exactly,
         height: 200.0f,
         heightMeasureMode: MeasureMode.AtMost,
         measuredWidth: 100.0f,
         measuredHeight: 150.0f,
-        reason: LayoutPassReason.Initial);
+        layoutPassReason: LayoutPassReason.Initial);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.MeasureCallbackEnd);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.MeasureCallbackEnd);
   }
 
   public void MeasureCallbackEndEventShouldContainMeasurementData()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
     YogaEvent.PublishMeasureCallbackEnd(
-        node,
+        mockNode,
         width: 100.0f,
         widthMeasureMode: MeasureMode.Exactly,
         height: 200.0f,
         heightMeasureMode: MeasureMode.AtMost,
         measuredWidth: 100.0f,
         measuredHeight: 150.0f,
-        reason: LayoutPassReason.FlexMeasure);
+        layoutPassReason: LayoutPassReason.FlexMeasure);
 
-    MeasureCallbackEndEventData data = (MeasureCallbackEndEventData)LastEvent.Data;
-    data.Width.ShouldBe(100.0f);
-    data.WidthMeasureMode.ShouldBe(MeasureMode.Exactly);
-    data.Height.ShouldBe(200.0f);
-    data.HeightMeasureMode.ShouldBe(MeasureMode.AtMost);
-    data.MeasuredWidth.ShouldBe(100.0f);
-    data.MeasuredHeight.ShouldBe(150.0f);
-    data.Reason.ShouldBe(LayoutPassReason.FlexMeasure);
+    MeasureCallbackEndEventData measureCallbackEndEventData = (MeasureCallbackEndEventData)LastRecordedEvent.EventData;
+    measureCallbackEndEventData.Width.ShouldBe(100.0f);
+    measureCallbackEndEventData.WidthMeasureMode.ShouldBe(MeasureMode.Exactly);
+    measureCallbackEndEventData.Height.ShouldBe(200.0f);
+    measureCallbackEndEventData.HeightMeasureMode.ShouldBe(MeasureMode.AtMost);
+    measureCallbackEndEventData.MeasuredWidth.ShouldBe(100.0f);
+    measureCallbackEndEventData.MeasuredHeight.ShouldBe(150.0f);
+    measureCallbackEndEventData.LayoutPassReason.ShouldBe(LayoutPassReason.FlexMeasure);
   }
 
   #endregion
@@ -322,22 +322,22 @@ public sealed class EventTests : IDisposable
 
   public void PublishNodeBaselineStartShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeBaselineStart(node);
+    YogaEvent.PublishNodeBaselineStart(mockNode);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.NodeBaselineStart);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.NodeBaselineStart);
   }
 
   public void PublishNodeBaselineEndShouldPublishEvent()
   {
-    MockNode node = new();
+    MockNode mockNode = new();
 
-    YogaEvent.PublishNodeBaselineEnd(node);
+    YogaEvent.PublishNodeBaselineEnd(mockNode);
 
-    LastEvent.Node.ShouldBeSameAs(node);
-    LastEvent.Type.ShouldBe(EventType.NodeBaselineEnd);
+    LastRecordedEvent.Node.ShouldBeSameAs(mockNode);
+    LastRecordedEvent.EventType.ShouldBe(EventType.NodeBaselineEnd);
   }
 
   #endregion
@@ -346,7 +346,7 @@ public sealed class EventTests : IDisposable
 
   public void LayoutDataCopyShouldCreateIndependentCopy()
   {
-    LayoutData original = new()
+    LayoutData originalLayoutData = new()
     {
       Layouts = 5,
       Measures = 10,
@@ -355,40 +355,40 @@ public sealed class EventTests : IDisposable
       MaxMeasureCache = 15,
       MeasureCallbacks = 7
     };
-    original.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
-    original.IncrementMeasureCallbackReasonCount(LayoutPassReason.FlexLayout);
+    originalLayoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
+    originalLayoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.FlexLayout);
 
-    LayoutData copy = original.Copy();
+    LayoutData copyLayoutData = originalLayoutData.Copy();
 
     // Verify values are copied
-    copy.Layouts.ShouldBe(5);
-    copy.Measures.ShouldBe(10);
-    copy.CachedLayouts.ShouldBe(2);
-    copy.CachedMeasures.ShouldBe(3);
-    copy.MaxMeasureCache.ShouldBe(15u);
-    copy.MeasureCallbacks.ShouldBe(7);
-    copy.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(1);
-    copy.GetMeasureCallbackReasonCount(LayoutPassReason.FlexLayout).ShouldBe(1);
+    copyLayoutData.Layouts.ShouldBe(5);
+    copyLayoutData.Measures.ShouldBe(10);
+    copyLayoutData.CachedLayouts.ShouldBe(2);
+    copyLayoutData.CachedMeasures.ShouldBe(3);
+    copyLayoutData.MaxMeasureCache.ShouldBe(15u);
+    copyLayoutData.MeasureCallbacks.ShouldBe(7);
+    copyLayoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(1);
+    copyLayoutData.GetMeasureCallbackReasonCount(LayoutPassReason.FlexLayout).ShouldBe(1);
 
     // Verify independence
-    original.Layouts = 100;
-    copy.Layouts.ShouldBe(5);
+    originalLayoutData.Layouts = 100;
+    copyLayoutData.Layouts.ShouldBe(5);
 
-    original.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
-    copy.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(1);
+    originalLayoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
+    copyLayoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(1);
   }
 
   public void LayoutDataMeasureCallbackReasonCountsShouldBeIndependent()
   {
-    LayoutData data = new();
+    LayoutData layoutData = new();
 
-    data.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
-    data.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
-    data.IncrementMeasureCallbackReasonCount(LayoutPassReason.Stretch);
+    layoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
+    layoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.Initial);
+    layoutData.IncrementMeasureCallbackReasonCount(LayoutPassReason.Stretch);
 
-    data.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(2);
-    data.GetMeasureCallbackReasonCount(LayoutPassReason.Stretch).ShouldBe(1);
-    data.GetMeasureCallbackReasonCount(LayoutPassReason.FlexLayout).ShouldBe(0);
+    layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(2);
+    layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Stretch).ShouldBe(1);
+    layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.FlexLayout).ShouldBe(0);
   }
 
   #endregion
@@ -409,8 +409,8 @@ public sealed class EventTests : IDisposable
 
   public void LayoutPassReasonToReasonStringShouldReturnUnknownForInvalidValue()
   {
-    LayoutPassReason invalidReason = (LayoutPassReason)999;
-    invalidReason.ToReasonString().ShouldBe("unknown");
+    LayoutPassReason invalidLayoutPassReason = (LayoutPassReason)999;
+    invalidLayoutPassReason.ToReasonString().ShouldBe("unknown");
   }
 
   #endregion

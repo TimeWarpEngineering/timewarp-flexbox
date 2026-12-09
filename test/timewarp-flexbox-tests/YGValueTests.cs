@@ -79,44 +79,44 @@ public class YGValueTests
   // Tests the factory methods.
   public void FactoryMethodPointCreatesCorrectValue()
   {
-    YGValue point = YGValue.Point(100f);
-    point.Value.ShouldBe(100f);
-    point.Unit.ShouldBe(Unit.Point);
+    YGValue pointYGValue = YGValue.Point(100f);
+    pointYGValue.Value.ShouldBe(100f);
+    pointYGValue.Unit.ShouldBe(Unit.Point);
   }
 
   public void FactoryMethodPercentCreatesCorrectValue()
   {
-    YGValue percent = YGValue.Percent(50f);
-    percent.Value.ShouldBe(50f);
-    percent.Unit.ShouldBe(Unit.Percent);
+    YGValue percentYGValue = YGValue.Percent(50f);
+    percentYGValue.Value.ShouldBe(50f);
+    percentYGValue.Unit.ShouldBe(Unit.Percent);
   }
 
   // Tests the negation operator.
   public void NegationOperatorNegatesPositiveValue()
   {
-    YGValue positive = YGValue.Point(10f);
-    YGValue negated = -positive;
+    YGValue positiveYGValue = YGValue.Point(10f);
+    YGValue negatedYGValue = -positiveYGValue;
 
-    negated.Value.ShouldBe(-10f);
-    negated.Unit.ShouldBe(Unit.Point);
+    negatedYGValue.Value.ShouldBe(-10f);
+    negatedYGValue.Unit.ShouldBe(Unit.Point);
   }
 
   public void NegationOperatorNegatesNegativeValue()
   {
-    YGValue negative = YGValue.Percent(-25f);
-    YGValue doubleNegated = -negative;
+    YGValue negativeYGValue = YGValue.Percent(-25f);
+    YGValue doubleNegatedYGValue = -negativeYGValue;
 
-    doubleNegated.Value.ShouldBe(25f);
-    doubleNegated.Unit.ShouldBe(Unit.Percent);
+    doubleNegatedYGValue.Value.ShouldBe(25f);
+    doubleNegatedYGValue.Unit.ShouldBe(Unit.Percent);
   }
 
   public void NegateMethodWorks()
   {
-    YGValue value = YGValue.Point(10f);
-    YGValue negated = value.Negate();
+    YGValue ygValue = YGValue.Point(10f);
+    YGValue negatedYGValue = ygValue.Negate();
 
-    negated.Value.ShouldBe(-10f);
-    negated.Unit.ShouldBe(Unit.Point);
+    negatedYGValue.Value.ShouldBe(-10f);
+    negatedYGValue.Unit.ShouldBe(Unit.Point);
   }
 
   // Tests equality for all unit-only types (where value is ignored).
@@ -227,19 +227,19 @@ public class YGValueTests
   // Tests GetHashCode consistency with Equals.
   public void GetHashCodeIsConsistentWithEqualsForPointValues()
   {
-    YGValue a = YGValue.Point(100f);
-    YGValue b = YGValue.Point(100f);
-    a.ShouldBe(b);
-    a.GetHashCode().ShouldBe(b.GetHashCode());
+    YGValue aYGValue = YGValue.Point(100f);
+    YGValue bYGValue = YGValue.Point(100f);
+    aYGValue.ShouldBe(bYGValue);
+    aYGValue.GetHashCode().ShouldBe(bYGValue.GetHashCode());
   }
 
   public void GetHashCodeIsConsistentWithEqualsForUnitOnlyTypes()
   {
     // Unit-only types with different values should still have equal hash codes
-    YGValue auto1 = new(0, Unit.Auto);
-    YGValue auto2 = new(-1, Unit.Auto);
-    auto1.ShouldBe(auto2);
-    auto1.GetHashCode().ShouldBe(auto2.GetHashCode());
+    YGValue auto1YGValue = new(0, Unit.Auto);
+    YGValue auto2YGValue = new(-1, Unit.Auto);
+    auto1YGValue.ShouldBe(auto2YGValue);
+    auto1YGValue.GetHashCode().ShouldBe(auto2YGValue.GetHashCode());
   }
 
   #endregion

@@ -23,278 +23,278 @@ public class DirtyMarkingTests
 {
   public void dirty_propagation()
   {
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new();
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new();
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new();
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new();
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(20f));
 
-    root_child0.IsDirty.ShouldBeTrue();
-    root_child1.IsDirty.ShouldBeFalse();
-    root.IsDirty.ShouldBeTrue();
+    rootChild0Node.IsDirty.ShouldBeTrue();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeTrue();
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
   }
 
   public void dirty_propagation_only_if_prop_changed()
   {
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new();
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new();
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new();
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new();
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
 
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
   }
 
   public void dirty_propagation_changing_layout_config()
   {
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new();
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new();
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new();
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new();
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    FlexNode root_child0_child0 = new();
-    root_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(25f));
-    root_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0_child0, 0);
+    FlexNode rootChild0Child0Node = new();
+    rootChild0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(25f));
+    rootChild0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Child0Node, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.IsDirty.ShouldBeFalse();
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root_child0_child0.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
     FlexConfig newConfig = new();
     newConfig.SetErrata(Errata.StretchFlexBasis);
-    root_child0.SetConfig(newConfig);
+    rootChild0Node.SetConfig(newConfig);
 
-    root.IsDirty.ShouldBeTrue();
-    root_child0.IsDirty.ShouldBeTrue();
-    root_child1.IsDirty.ShouldBeFalse();
-    root_child0_child0.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeTrue();
+    rootChild0Node.IsDirty.ShouldBeTrue();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.IsDirty.ShouldBeFalse();
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root_child0_child0.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootChild0Child0Node.IsDirty.ShouldBeFalse();
   }
 
   public void dirty_propagation_changing_benign_config()
   {
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode root_child0 = new();
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new();
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new();
-    root_child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root_child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new();
+    rootChild1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootChild1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    FlexNode root_child0_child0 = new();
-    root_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(25f));
-    root_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
-    root.InsertChild(root_child0_child0, 0);
+    FlexNode rootChild0Child0Node = new();
+    rootChild0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(25f));
+    rootChild0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(20f));
+    rootNode.InsertChild(rootChild0Child0Node, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.IsDirty.ShouldBeFalse();
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root_child0_child0.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
     FlexConfig newConfig = new();
     newConfig.SetLogger((context, level, message) => { });
-    root_child0.SetConfig(newConfig);
+    rootChild0Node.SetConfig(newConfig);
 
-    root.IsDirty.ShouldBeFalse();
-    root_child0.IsDirty.ShouldBeFalse();
-    root_child1.IsDirty.ShouldBeFalse();
-    root_child0_child0.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
+    rootChild0Node.IsDirty.ShouldBeFalse();
+    rootChild1Node.IsDirty.ShouldBeFalse();
+    rootChild0Child0Node.IsDirty.ShouldBeFalse();
   }
 
   public void dirty_mark_all_children_as_dirty_when_display_changes()
   {
-    FlexNode root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode child0 = new();
-    child0.Style.FlexGrow = new FloatOptional(1f);
-    FlexNode child1 = new();
-    child1.Style.FlexGrow = new FloatOptional(1f);
+    FlexNode child0Node = new();
+    child0Node.Style.FlexGrow = new FloatOptional(1f);
+    FlexNode child1Node = new();
+    child1Node.Style.FlexGrow = new FloatOptional(1f);
 
-    FlexNode child1_child0 = new();
-    FlexNode child1_child0_child0 = new();
-    child1_child0_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(8f));
-    child1_child0_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(16f));
+    FlexNode child1Child0Node = new();
+    FlexNode child1Child0Child0Node = new();
+    child1Child0Child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(8f));
+    child1Child0Child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(16f));
 
-    child1_child0.InsertChild(child1_child0_child0, 0);
+    child1Child0Node.InsertChild(child1Child0Child0Node, 0);
 
-    child1.InsertChild(child1_child0, 0);
-    root.InsertChild(child0, 0);
-    root.InsertChild(child1, 0);
+    child1Node.InsertChild(child1Child0Node, 0);
+    rootNode.InsertChild(child0Node, 0);
+    rootNode.InsertChild(child1Node, 0);
 
-    child0.Style.Display = Display.Flex;
-    child1.Style.Display = Display.None;
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    child1_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    child1_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    child0Node.Style.Display = Display.Flex;
+    child1Node.Style.Display = Display.None;
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    child0.Style.Display = Display.None;
-    child1.Style.Display = Display.Flex;
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    child1_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(8f);
-    child1_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(16f);
+    child0Node.Style.Display = Display.None;
+    child1Node.Style.Display = Display.Flex;
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(8f);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(16f);
 
-    child0.Style.Display = Display.Flex;
-    child1.Style.Display = Display.None;
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    child1_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    child1_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    child0Node.Style.Display = Display.Flex;
+    child1Node.Style.Display = Display.None;
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    child0.Style.Display = Display.None;
-    child1.Style.Display = Display.Flex;
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    child1_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(8f);
-    child1_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(16f);
+    child0Node.Style.Display = Display.None;
+    child1Node.Style.Display = Display.Flex;
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(8f);
+    child1Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(16f);
   }
 
   public void dirty_node_only_if_children_are_actually_removed()
   {
-    FlexNode root = new();
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    FlexNode rootNode = new();
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
 
-    FlexNode child0 = new();
-    child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
-    root.InsertChild(child0, 0);
+    FlexNode child0Node = new();
+    child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
+    rootNode.InsertChild(child0Node, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    FlexNode child1 = new();
-    root.RemoveChild(child1);
-    root.IsDirty.ShouldBeFalse();
+    FlexNode child1Node = new();
+    rootNode.RemoveChild(child1Node);
+    rootNode.IsDirty.ShouldBeFalse();
 
-    root.RemoveChild(child0);
-    root.IsDirty.ShouldBeTrue();
+    rootNode.RemoveChild(child0Node);
+    rootNode.IsDirty.ShouldBeTrue();
   }
 
   public void dirty_node_only_if_undefined_values_gets_set_to_undefined()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(float.NaN));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(float.NaN));
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    root.IsDirty.ShouldBeFalse();
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    rootNode.IsDirty.ShouldBeFalse();
 
-    root.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(float.NaN));
+    rootNode.Style.SetMinDimension(Dimension.Width, StyleSizeLength.Points(float.NaN));
 
-    root.IsDirty.ShouldBeFalse();
+    rootNode.IsDirty.ShouldBeFalse();
   }
 
   public void dirty_removed_child_node()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode child = new();
-    child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    root.InsertChild(child, 0);
+    FlexNode childNode = new();
+    childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.InsertChild(childNode, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    child.IsDirty.ShouldBeFalse();
+    childNode.IsDirty.ShouldBeFalse();
 
-    root.RemoveChild(child);
+    rootNode.RemoveChild(childNode);
 
     // Child should be marked dirty after removal so layout is recalculated
     // when the child is reused (e.g., in a recycling view system)
-    child.IsDirty.ShouldBeTrue();
+    childNode.IsDirty.ShouldBeTrue();
   }
 
   public void dirty_removed_child_nodes_when_removing_all()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
 
-    FlexNode child0 = new();
-    child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
-    root.InsertChild(child0, 0);
+    FlexNode child0Node = new();
+    child0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    child0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
+    rootNode.InsertChild(child0Node, 0);
 
-    FlexNode child1 = new();
-    child1.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    child1.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
-    root.InsertChild(child1, 1);
+    FlexNode child1Node = new();
+    child1Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    child1Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(25f));
+    rootNode.InsertChild(child1Node, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    child0.IsDirty.ShouldBeFalse();
-    child1.IsDirty.ShouldBeFalse();
+    child0Node.IsDirty.ShouldBeFalse();
+    child1Node.IsDirty.ShouldBeFalse();
 
-    root.ClearChildren();
+    rootNode.ClearChildren();
 
     // All children should be marked dirty after removal
-    child0.IsDirty.ShouldBeTrue();
-    child1.IsDirty.ShouldBeTrue();
+    child0Node.IsDirty.ShouldBeTrue();
+    child1Node.IsDirty.ShouldBeTrue();
   }
 }

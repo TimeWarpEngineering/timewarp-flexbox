@@ -20,10 +20,10 @@ internal static class LayoutHelpers
   /// </summary>
   /// <param name="node">The node being measured.</param>
   /// <param name="direction">The resolved direction.</param>
-  /// <param name="axis">The flex direction axis.</param>
+  /// <param name="flexDirection">The flex direction axis.</param>
   /// <param name="ownerAxisSize">The size of the owner along the axis.</param>
   /// <param name="ownerWidth">The owner width for percentage calculations.</param>
-  /// <param name="mode">The sizing mode (modified by reference).</param>
+  /// <param name="sizingMode">The sizing mode (modified by reference).</param>
   /// <param name="size">The size dimension (modified by reference).</param>
   /// <remarks>
   /// This corresponds to constrainMaxSizeForMode in CalculateLayout.cpp (lines 38-64).
@@ -33,31 +33,31 @@ internal static class LayoutHelpers
   public static void ConstrainMaxSizeForMode(
       Node node,
       Direction direction,
-      FlexDirection axis,
+      FlexDirection flexDirection,
       float ownerAxisSize,
       float ownerWidth,
-      ref SizingMode mode,
+      ref SizingMode sizingMode,
       ref float size)
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    FloatOptional maxSize =
-        node.Style.ResolvedMaxDimension(direction, axis.GetDimension(), ownerAxisSize, ownerWidth) +
-        new FloatOptional(node.Style.ComputeMarginForAxis(axis, ownerWidth));
+    FloatOptional maxSizeFloatOptional =
+        node.Style.ResolvedMaxDimension(direction, flexDirection.GetDimension(), ownerAxisSize, ownerWidth) +
+        new FloatOptional(node.Style.ComputeMarginForAxis(flexDirection, ownerWidth));
 
-    switch (mode)
+    switch (sizingMode)
     {
       case SizingMode.StretchFit:
       case SizingMode.FitContent:
-        size = (maxSize.IsUndefined || size < maxSize.Unwrap())
+        size = (maxSizeFloatOptional.IsUndefined || size < maxSizeFloatOptional.Unwrap())
             ? size
-            : maxSize.Unwrap();
+            : maxSizeFloatOptional.Unwrap();
         break;
       case SizingMode.MaxContent:
-        if (maxSize.IsDefined)
+        if (maxSizeFloatOptional.IsDefined)
         {
-          mode = SizingMode.FitContent;
-          size = maxSize.Unwrap();
+          sizingMode = SizingMode.FitContent;
+          size = maxSizeFloatOptional.Unwrap();
         }
 
         break;
@@ -125,20 +125,20 @@ internal static class LayoutHelpers
     float availableInnerDim = Comparison.MaxOrDefined(availableDim - paddingAndBorder, 0.0f);
 
     // Get min and max constraints
-    FloatOptional minDim = node.Style.ResolvedMinDimension(direction, dimension, ownerDim, ownerWidth);
-    FloatOptional maxDim = node.Style.ResolvedMaxDimension(direction, dimension, ownerDim, ownerWidth);
+    FloatOptional minDimFloatOptional = node.Style.ResolvedMinDimension(direction, dimension, ownerDim, ownerWidth);
+    FloatOptional maxDimFloatOptional = node.Style.ResolvedMaxDimension(direction, dimension, ownerDim, ownerWidth);
 
     // Apply min constraint (ensure we're at least as large as min, minus padding/border)
-    if (minDim.IsDefined && minDim.Unwrap() >= 0)
+    if (minDimFloatOptional.IsDefined && minDimFloatOptional.Unwrap() >= 0)
     {
-      float minInner = Comparison.MaxOrDefined(minDim.Unwrap() - paddingAndBorder, 0.0f);
+      float minInner = Comparison.MaxOrDefined(minDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
       availableInnerDim = Comparison.MaxOrDefined(availableInnerDim, minInner);
     }
 
     // Apply max constraint (ensure we're no larger than max, minus padding/border)
-    if (maxDim.IsDefined && maxDim.Unwrap() >= 0)
+    if (maxDimFloatOptional.IsDefined && maxDimFloatOptional.Unwrap() >= 0)
     {
-      float maxInner = Comparison.MaxOrDefined(maxDim.Unwrap() - paddingAndBorder, 0.0f);
+      float maxInner = Comparison.MaxOrDefined(maxDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
       availableInnerDim = Comparison.MinOrDefined(availableInnerDim, maxInner);
     }
 
@@ -170,9 +170,9 @@ internal static class LayoutHelpers
 
     // Recursively zero out children
     node.CloneChildrenIfNeeded();
-    foreach (Node child in node.Children)
+    foreach (Node childNode in node.Children)
     {
-      ZeroOutLayoutRecursively(child);
+      ZeroOutLayoutRecursively(childNode);
     }
   }
 
@@ -198,25 +198,25 @@ internal static class LayoutHelpers
     }
 
     node.CloneContentsChildrenIfNeeded();
-    foreach (Node child in node.Children)
+    foreach (Node childNode in node.Children)
     {
-      if (child.Style.Display == Display.Contents)
+      if (childNode.Style.Display == Display.Contents)
       {
         // The contents node generates no box: reset its layout entirely and
         // pin the dimensions at zero
-        child.ResetLayoutResults();
-        child.SetLayoutDimension(0, Dimension.Width);
-        child.SetLayoutDimension(0, Dimension.Height);
+        childNode.ResetLayoutResults();
+        childNode.SetLayoutDimension(0, Dimension.Width);
+        childNode.SetLayoutDimension(0, Dimension.Height);
 
         if (didPerformLayout)
         {
-          child.HasNewLayout = true;
+          childNode.HasNewLayout = true;
         }
 
-        child.SetDirty(false);
-        child.CloneChildrenIfNeeded();
+        childNode.SetDirty(false);
+        childNode.CloneChildrenIfNeeded();
 
-        CleanupContentsNodesRecursively(child, didPerformLayout);
+        CleanupContentsNodesRecursively(childNode, didPerformLayout);
       }
     }
   }

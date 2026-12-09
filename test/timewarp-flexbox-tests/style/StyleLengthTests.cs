@@ -17,46 +17,46 @@ public class StyleLengthTests
 
   public void PointsCreatesPointValue()
   {
-    StyleLength length = StyleLength.Points(100f);
-    length.IsPoints.ShouldBeTrue();
-    length.Value.Unwrap().ShouldBe(100f);
+    StyleLength styleLength = StyleLength.Points(100f);
+    styleLength.IsPoints.ShouldBeTrue();
+    styleLength.Value.Unwrap().ShouldBe(100f);
   }
 
   public void PointsWithNaNReturnsUndefined()
   {
-    StyleLength length = StyleLength.Points(float.NaN);
-    length.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Points(float.NaN);
+    styleLength.IsUndefined.ShouldBeTrue();
   }
 
   public void PointsWithInfinityReturnsUndefined()
   {
-    StyleLength length = StyleLength.Points(float.PositiveInfinity);
-    length.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Points(float.PositiveInfinity);
+    styleLength.IsUndefined.ShouldBeTrue();
   }
 
   public void PercentCreatesPercentValue()
   {
-    StyleLength length = StyleLength.Percent(50f);
-    length.IsPercent.ShouldBeTrue();
-    length.Value.Unwrap().ShouldBe(50f);
+    StyleLength styleLength = StyleLength.Percent(50f);
+    styleLength.IsPercent.ShouldBeTrue();
+    styleLength.Value.Unwrap().ShouldBe(50f);
   }
 
   public void PercentWithNaNReturnsUndefined()
   {
-    StyleLength length = StyleLength.Percent(float.NaN);
-    length.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Percent(float.NaN);
+    styleLength.IsUndefined.ShouldBeTrue();
   }
 
   public void AutoCreatesAutoValue()
   {
-    StyleLength length = StyleLength.Auto;
-    length.IsAuto.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Auto;
+    styleLength.IsAuto.ShouldBeTrue();
   }
 
   public void UndefinedCreatesUndefinedValue()
   {
-    StyleLength length = StyleLength.Undefined;
-    length.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Undefined;
+    styleLength.IsUndefined.ShouldBeTrue();
   }
 
   #endregion
@@ -81,30 +81,30 @@ public class StyleLengthTests
 
   public void ResolvePointsReturnsValue()
   {
-    StyleLength length = StyleLength.Points(100f);
-    FloatOptional result = length.Resolve(200f);
-    result.Unwrap().ShouldBe(100f);
+    StyleLength styleLength = StyleLength.Points(100f);
+    FloatOptional floatOptional = styleLength.Resolve(200f);
+    floatOptional.Unwrap().ShouldBe(100f);
   }
 
   public void ResolvePercentReturnsCalculatedValue()
   {
-    StyleLength length = StyleLength.Percent(50f);
-    FloatOptional result = length.Resolve(200f);
-    result.Unwrap().ShouldBe(100f); // 50% of 200 = 100
+    StyleLength styleLength = StyleLength.Percent(50f);
+    FloatOptional floatOptional = styleLength.Resolve(200f);
+    floatOptional.Unwrap().ShouldBe(100f); // 50% of 200 = 100
   }
 
   public void ResolveAutoReturnsUndefined()
   {
-    StyleLength length = StyleLength.Auto;
-    FloatOptional result = length.Resolve(200f);
-    result.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Auto;
+    FloatOptional floatOptional = styleLength.Resolve(200f);
+    floatOptional.IsUndefined.ShouldBeTrue();
   }
 
   public void ResolveUndefinedReturnsUndefined()
   {
-    StyleLength length = StyleLength.Undefined;
-    FloatOptional result = length.Resolve(200f);
-    result.IsUndefined.ShouldBeTrue();
+    StyleLength styleLength = StyleLength.Undefined;
+    FloatOptional floatOptional = styleLength.Resolve(200f);
+    floatOptional.IsUndefined.ShouldBeTrue();
   }
 
   #endregion
@@ -113,37 +113,37 @@ public class StyleLengthTests
 
   public void EqualPointValuesAreEqual()
   {
-    StyleLength a = StyleLength.Points(100f);
-    StyleLength b = StyleLength.Points(100f);
-    (a == b).ShouldBeTrue();
+    StyleLength aStyleLength = StyleLength.Points(100f);
+    StyleLength bStyleLength = StyleLength.Points(100f);
+    (aStyleLength == bStyleLength).ShouldBeTrue();
   }
 
   public void DifferentPointValuesAreNotEqual()
   {
-    StyleLength a = StyleLength.Points(100f);
-    StyleLength b = StyleLength.Points(200f);
-    (a != b).ShouldBeTrue();
+    StyleLength aStyleLength = StyleLength.Points(100f);
+    StyleLength bStyleLength = StyleLength.Points(200f);
+    (aStyleLength != bStyleLength).ShouldBeTrue();
   }
 
   public void SameValueDifferentUnitsAreNotEqual()
   {
-    StyleLength a = StyleLength.Points(100f);
-    StyleLength b = StyleLength.Percent(100f);
-    (a != b).ShouldBeTrue();
+    StyleLength aStyleLength = StyleLength.Points(100f);
+    StyleLength bStyleLength = StyleLength.Percent(100f);
+    (aStyleLength != bStyleLength).ShouldBeTrue();
   }
 
   public void InexactEqualsWithinTolerance()
   {
-    StyleLength a = StyleLength.Points(100f);
-    StyleLength b = StyleLength.Points(100.00005f);
-    a.InexactEquals(b).ShouldBeTrue();
+    StyleLength aStyleLength = StyleLength.Points(100f);
+    StyleLength bStyleLength = StyleLength.Points(100.00005f);
+    aStyleLength.InexactEquals(bStyleLength).ShouldBeTrue();
   }
 
   public void InexactEqualsOutsideTolerance()
   {
-    StyleLength a = StyleLength.Points(100f);
-    StyleLength b = StyleLength.Points(100.001f);
-    a.InexactEquals(b).ShouldBeFalse();
+    StyleLength aStyleLength = StyleLength.Points(100f);
+    StyleLength bStyleLength = StyleLength.Points(100.001f);
+    aStyleLength.InexactEquals(bStyleLength).ShouldBeFalse();
   }
 
   #endregion
@@ -152,18 +152,18 @@ public class StyleLengthTests
 
   public void ToYGValueConvertsCorrectly()
   {
-    StyleLength length = StyleLength.Points(100f);
-    YGValue value = length.ToYGValue();
-    value.Value.ShouldBe(100f);
-    value.Unit.ShouldBe(Unit.Point);
+    StyleLength styleLength = StyleLength.Points(100f);
+    YGValue ygValue = styleLength.ToYGValue();
+    ygValue.Value.ShouldBe(100f);
+    ygValue.Unit.ShouldBe(Unit.Point);
   }
 
   public void ExplicitCastToYGValueWorks()
   {
-    StyleLength length = StyleLength.Percent(50f);
-    YGValue value = (YGValue)length;
-    value.Value.ShouldBe(50f);
-    value.Unit.ShouldBe(Unit.Percent);
+    StyleLength styleLength = StyleLength.Percent(50f);
+    YGValue ygValue = (YGValue)styleLength;
+    ygValue.Value.ShouldBe(50f);
+    ygValue.Unit.ShouldBe(Unit.Percent);
   }
 
   #endregion
@@ -202,52 +202,52 @@ public class StyleSizeLengthTests
 
   public void PointsCreatesPointValue()
   {
-    StyleSizeLength length = StyleSizeLength.Points(100f);
-    length.IsPoints.ShouldBeTrue();
-    length.Value.Unwrap().ShouldBe(100f);
+    StyleSizeLength styleSizeLength = StyleSizeLength.Points(100f);
+    styleSizeLength.IsPoints.ShouldBeTrue();
+    styleSizeLength.Value.Unwrap().ShouldBe(100f);
   }
 
   public void PointsWithNaNReturnsUndefined()
   {
-    StyleSizeLength length = StyleSizeLength.Points(float.NaN);
-    length.IsUndefined.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.Points(float.NaN);
+    styleSizeLength.IsUndefined.ShouldBeTrue();
   }
 
   public void PercentCreatesPercentValue()
   {
-    StyleSizeLength length = StyleSizeLength.Percent(50f);
-    length.IsPercent.ShouldBeTrue();
-    length.Value.Unwrap().ShouldBe(50f);
+    StyleSizeLength styleSizeLength = StyleSizeLength.Percent(50f);
+    styleSizeLength.IsPercent.ShouldBeTrue();
+    styleSizeLength.Value.Unwrap().ShouldBe(50f);
   }
 
   public void AutoCreatesAutoValue()
   {
-    StyleSizeLength length = StyleSizeLength.Auto;
-    length.IsAuto.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.Auto;
+    styleSizeLength.IsAuto.ShouldBeTrue();
   }
 
   public void MaxContentCreatesMaxContentValue()
   {
-    StyleSizeLength length = StyleSizeLength.MaxContent;
-    length.IsMaxContent.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.MaxContent;
+    styleSizeLength.IsMaxContent.ShouldBeTrue();
   }
 
   public void FitContentCreatesFitContentValue()
   {
-    StyleSizeLength length = StyleSizeLength.FitContent;
-    length.IsFitContent.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.FitContent;
+    styleSizeLength.IsFitContent.ShouldBeTrue();
   }
 
   public void StretchCreatesStretchValue()
   {
-    StyleSizeLength length = StyleSizeLength.Stretch;
-    length.IsStretch.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.Stretch;
+    styleSizeLength.IsStretch.ShouldBeTrue();
   }
 
   public void UndefinedCreatesUndefinedValue()
   {
-    StyleSizeLength length = StyleSizeLength.Undefined;
-    length.IsUndefined.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.Undefined;
+    styleSizeLength.IsUndefined.ShouldBeTrue();
   }
 
   #endregion
@@ -256,37 +256,37 @@ public class StyleSizeLengthTests
 
   public void ResolvePointsReturnsValue()
   {
-    StyleSizeLength length = StyleSizeLength.Points(100f);
-    FloatOptional result = length.Resolve(200f);
-    result.Unwrap().ShouldBe(100f);
+    StyleSizeLength styleSizeLength = StyleSizeLength.Points(100f);
+    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
+    floatOptional.Unwrap().ShouldBe(100f);
   }
 
   public void ResolvePercentReturnsCalculatedValue()
   {
-    StyleSizeLength length = StyleSizeLength.Percent(25f);
-    FloatOptional result = length.Resolve(400f);
-    result.Unwrap().ShouldBe(100f); // 25% of 400 = 100
+    StyleSizeLength styleSizeLength = StyleSizeLength.Percent(25f);
+    FloatOptional floatOptional = styleSizeLength.Resolve(400f);
+    floatOptional.Unwrap().ShouldBe(100f); // 25% of 400 = 100
   }
 
   public void ResolveMaxContentReturnsUndefined()
   {
-    StyleSizeLength length = StyleSizeLength.MaxContent;
-    FloatOptional result = length.Resolve(200f);
-    result.IsUndefined.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.MaxContent;
+    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
+    floatOptional.IsUndefined.ShouldBeTrue();
   }
 
   public void ResolveFitContentReturnsUndefined()
   {
-    StyleSizeLength length = StyleSizeLength.FitContent;
-    FloatOptional result = length.Resolve(200f);
-    result.IsUndefined.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.FitContent;
+    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
+    floatOptional.IsUndefined.ShouldBeTrue();
   }
 
   public void ResolveStretchReturnsUndefined()
   {
-    StyleSizeLength length = StyleSizeLength.Stretch;
-    FloatOptional result = length.Resolve(200f);
-    result.IsUndefined.ShouldBeTrue();
+    StyleSizeLength styleSizeLength = StyleSizeLength.Stretch;
+    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
+    floatOptional.IsUndefined.ShouldBeTrue();
   }
 
   #endregion
@@ -295,16 +295,16 @@ public class StyleSizeLengthTests
 
   public void EqualPointValuesAreEqual()
   {
-    StyleSizeLength a = StyleSizeLength.Points(100f);
-    StyleSizeLength b = StyleSizeLength.Points(100f);
-    (a == b).ShouldBeTrue();
+    StyleSizeLength aStyleSizeLength = StyleSizeLength.Points(100f);
+    StyleSizeLength bStyleSizeLength = StyleSizeLength.Points(100f);
+    (aStyleSizeLength == bStyleSizeLength).ShouldBeTrue();
   }
 
   public void InexactEqualsWithinTolerance()
   {
-    StyleSizeLength a = StyleSizeLength.Points(100f);
-    StyleSizeLength b = StyleSizeLength.Points(100.00005f);
-    a.InexactEquals(b).ShouldBeTrue();
+    StyleSizeLength aStyleSizeLength = StyleSizeLength.Points(100f);
+    StyleSizeLength bStyleSizeLength = StyleSizeLength.Points(100.00005f);
+    aStyleSizeLength.InexactEquals(bStyleSizeLength).ShouldBeTrue();
   }
 
   #endregion

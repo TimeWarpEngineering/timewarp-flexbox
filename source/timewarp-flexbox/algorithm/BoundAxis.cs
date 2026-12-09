@@ -17,20 +17,20 @@ internal static class BoundAxis
   /// Gets the total padding and border for the specified axis.
   /// </summary>
   /// <param name="node">The node.</param>
-  /// <param name="axis">The flex direction axis.</param>
+  /// <param name="flexDirection">The flex direction axis.</param>
   /// <param name="direction">The resolved direction.</param>
   /// <param name="widthSize">The width for percentage calculations.</param>
   /// <returns>The total padding and border for the axis.</returns>
   public static float PaddingAndBorderForAxis(
       Node node,
-      FlexDirection axis,
+      FlexDirection flexDirection,
       Direction direction,
       float widthSize)
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    return node.Style.ComputeInlineStartPaddingAndBorder(axis, direction, widthSize) +
-           node.Style.ComputeInlineEndPaddingAndBorder(axis, direction, widthSize);
+    return node.Style.ComputeInlineStartPaddingAndBorder(flexDirection, direction, widthSize) +
+           node.Style.ComputeInlineEndPaddingAndBorder(flexDirection, direction, widthSize);
   }
 
   /// <summary>
@@ -38,46 +38,46 @@ internal static class BoundAxis
   /// </summary>
   /// <param name="node">The node.</param>
   /// <param name="direction">The resolved direction.</param>
-  /// <param name="axis">The flex direction axis.</param>
-  /// <param name="value">The value to bound.</param>
+  /// <param name="flexDirection">The flex direction axis.</param>
+  /// <param name="floatOptional">The value to bound.</param>
   /// <param name="axisSize">The size of the container along the axis.</param>
   /// <param name="widthSize">The width for percentage calculations.</param>
   /// <returns>The bounded value.</returns>
   public static FloatOptional BoundAxisWithinMinAndMax(
       Node node,
       Direction direction,
-      FlexDirection axis,
-      FloatOptional value,
+      FlexDirection flexDirection,
+      FloatOptional floatOptional,
       float axisSize,
       float widthSize)
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    FloatOptional min;
-    FloatOptional max;
+    FloatOptional minFloatOptional;
+    FloatOptional maxFloatOptional;
 
-    if (axis.IsColumn())
+    if (flexDirection.IsColumn())
     {
-      min = node.Style.ResolvedMinDimension(direction, Dimension.Height, axisSize, widthSize);
-      max = node.Style.ResolvedMaxDimension(direction, Dimension.Height, axisSize, widthSize);
+      minFloatOptional = node.Style.ResolvedMinDimension(direction, Dimension.Height, axisSize, widthSize);
+      maxFloatOptional = node.Style.ResolvedMaxDimension(direction, Dimension.Height, axisSize, widthSize);
     }
     else // isRow
     {
-      min = node.Style.ResolvedMinDimension(direction, Dimension.Width, axisSize, widthSize);
-      max = node.Style.ResolvedMaxDimension(direction, Dimension.Width, axisSize, widthSize);
+      minFloatOptional = node.Style.ResolvedMinDimension(direction, Dimension.Width, axisSize, widthSize);
+      maxFloatOptional = node.Style.ResolvedMaxDimension(direction, Dimension.Width, axisSize, widthSize);
     }
 
-    if (max >= new FloatOptional(0) && value > max)
+    if (maxFloatOptional >= new FloatOptional(0) && floatOptional > maxFloatOptional)
     {
-      return max;
+      return maxFloatOptional;
     }
 
-    if (min >= new FloatOptional(0) && value < min)
+    if (minFloatOptional >= new FloatOptional(0) && floatOptional < minFloatOptional)
     {
-      return min;
+      return minFloatOptional;
     }
 
-    return value;
+    return floatOptional;
   }
 
   /// <summary>
@@ -85,7 +85,7 @@ internal static class BoundAxis
   /// go below the padding and border amount.
   /// </summary>
   /// <param name="node">The node.</param>
-  /// <param name="axis">The flex direction axis.</param>
+  /// <param name="flexDirection">The flex direction axis.</param>
   /// <param name="direction">The resolved direction.</param>
   /// <param name="value">The value to bound.</param>
   /// <param name="axisSize">The size of the container along the axis.</param>
@@ -93,7 +93,7 @@ internal static class BoundAxis
   /// <returns>The bounded value.</returns>
   public static float BoundAxisValue(
       Node node,
-      FlexDirection axis,
+      FlexDirection flexDirection,
       Direction direction,
       float value,
       float axisSize,
@@ -105,10 +105,10 @@ internal static class BoundAxis
         BoundAxisWithinMinAndMax(
             node,
             direction,
-            axis,
+            flexDirection,
             new FloatOptional(value),
             axisSize,
             widthSize).Unwrap(),
-        PaddingAndBorderForAxis(node, axis, direction, widthSize));
+        PaddingAndBorderForAxis(node, flexDirection, direction, widthSize));
   }
 }

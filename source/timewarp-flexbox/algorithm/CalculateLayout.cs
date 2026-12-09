@@ -41,7 +41,7 @@ public static class CalculateLayout
 
     // Initialize the internal layout callbacks to break circular dependencies.
     // These delegates allow FlexBasis and AbsoluteLayout to call back into CalculateLayout.
-    FlexBasis.CalculateLayoutInternal ??= (node, availableWidth, availableHeight, ownerDirection,
+    FlexBasis.CalculateLayoutInternalFunc ??= (node, availableWidth, availableHeight, ownerDirection,
         widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, reason,
         layoutMarkerData, depth, generationCount) =>
         CalculateLayoutInternal(node, availableWidth, availableHeight, ownerDirection,
@@ -50,7 +50,7 @@ public static class CalculateLayout
     AbsoluteLayout.CalculateLayoutInternal ??= CalculateLayoutInternal;
 
     YogaEvent.PublishLayoutPassStart(node);
-    LayoutData markerData = new();
+    LayoutData markerLayoutData = new();
 
     // Increment the generation count. This will force the recursive routine to
     // visit all dirty nodes at least once. Subsequent visits will be skipped if
@@ -120,7 +120,7 @@ public static class CalculateLayout
             ownerHeight,
             performLayout: true,
             LayoutPassReason.Initial,
-            markerData,
+            markerLayoutData,
             depth: 0,
             generationCount))
     {
@@ -128,7 +128,7 @@ public static class CalculateLayout
       PixelGrid.RoundLayoutResultsToPixelGrid(node, 0.0f, 0.0f);
     }
 
-    YogaEvent.PublishLayoutPassEnd(node, markerData);
+    YogaEvent.PublishLayoutPassEnd(node, markerLayoutData);
   }
 
   /// <summary>
@@ -143,8 +143,8 @@ public static class CalculateLayout
   /// <param name="ownerWidth">The owner's width.</param>
   /// <param name="ownerHeight">The owner's height.</param>
   /// <param name="performLayout">True to perform layout, false for measurement only.</param>
-  /// <param name="reason">The reason for this layout pass.</param>
-  /// <param name="layoutMarkerData">Statistics about the layout pass.</param>
+  /// <param name="layoutPassReason">The reason for this layout pass.</param>
+  /// <param name="layoutMarkerLayoutData">Statistics about the layout pass.</param>
   /// <param name="depth">The current depth in the tree.</param>
   /// <param name="generationCount">The current generation count.</param>
   /// <returns>True if layout was performed, false if skipped.</returns>
@@ -158,25 +158,25 @@ public static class CalculateLayout
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason reason,
-      LayoutData layoutMarkerData,
+      LayoutPassReason layoutPassReason,
+      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
-    LayoutResults layout = node.Layout;
+    LayoutResults layoutResults = node.Layout;
 
     depth++;
 
     bool needToVisitNode =
-        (node.IsDirty && layout.GenerationCount != generationCount) ||
-        layout.ConfigVersion != node.Config.Version ||
-        layout.LastOwnerDirection != ownerDirection;
+        (node.IsDirty && layoutResults.GenerationCount != generationCount) ||
+        layoutResults.ConfigVersion != node.Config.Version ||
+        layoutResults.LastOwnerDirection != ownerDirection;
 
     if (needToVisitNode)
     {
       // Invalidate the cached results.
-      layout.NextCachedMeasurementsIndex = 0;
-      layout.CachedLayout = new CachedMeasurement
+      layoutResults.NextCachedMeasurementsIndex = 0;
+      layoutResults.CachedLayoutCachedMeasurement = new CachedMeasurement
       {
         AvailableWidth = -1,
         AvailableHeight = -1,
@@ -187,7 +187,7 @@ public static class CalculateLayout
       };
     }
 
-    CachedMeasurement? cachedResults = null;
+    CachedMeasurement? cachedResultsCachedMeasurement = null;
 
     // Determine whether the results are already cached. We maintain a separate
     // cache for layouts and measurements. A layout operation modifies the
@@ -208,40 +208,40 @@ public static class CalculateLayout
               availableWidth,
               heightSizingMode,
               availableHeight,
-              layout.CachedLayout.WidthSizingMode,
-              layout.CachedLayout.AvailableWidth,
-              layout.CachedLayout.HeightSizingMode,
-              layout.CachedLayout.AvailableHeight,
-              layout.CachedLayout.ComputedWidth,
-              layout.CachedLayout.ComputedHeight,
+              layoutResults.CachedLayoutCachedMeasurement.WidthSizingMode,
+              layoutResults.CachedLayoutCachedMeasurement.AvailableWidth,
+              layoutResults.CachedLayoutCachedMeasurement.HeightSizingMode,
+              layoutResults.CachedLayoutCachedMeasurement.AvailableHeight,
+              layoutResults.CachedLayoutCachedMeasurement.ComputedWidth,
+              layoutResults.CachedLayoutCachedMeasurement.ComputedHeight,
               marginAxisRow,
               marginAxisColumn,
               node.Config))
       {
-        cachedResults = layout.CachedLayout;
+        cachedResultsCachedMeasurement = layoutResults.CachedLayoutCachedMeasurement;
       }
       else
       {
         // Try to use the measurement cache.
-        for (int i = 0; i < layout.NextCachedMeasurementsIndex; i++)
+        for (int i = 0; i < layoutResults.NextCachedMeasurementsIndex; i++)
         {
-          CachedMeasurement cached = layout.GetCachedMeasurement(i);
+          CachedMeasurement cachedMeasurement = layoutResults.GetCachedMeasurement(i);
           if (Cache.CanUseCachedMeasurement(
                   widthSizingMode,
                   availableWidth,
                   heightSizingMode,
                   availableHeight,
-                  cached.WidthSizingMode,
-                  cached.AvailableWidth,
-                  cached.HeightSizingMode,
-                  cached.AvailableHeight,
-                  cached.ComputedWidth,
-                  cached.ComputedHeight,
+                  cachedMeasurement.WidthSizingMode,
+                  cachedMeasurement.AvailableWidth,
+                  cachedMeasurement.HeightSizingMode,
+                  cachedMeasurement.AvailableHeight,
+                  cachedMeasurement.ComputedWidth,
+                  cachedMeasurement.ComputedHeight,
                   marginAxisRow,
                   marginAxisColumn,
                   node.Config))
           {
-            cachedResults = cached;
+            cachedResultsCachedMeasurement = cachedMeasurement;
             break;
           }
         }
@@ -249,42 +249,42 @@ public static class CalculateLayout
     }
     else if (performLayout)
     {
-      if (Comparison.InexactEquals(layout.CachedLayout.AvailableWidth, availableWidth) &&
-          Comparison.InexactEquals(layout.CachedLayout.AvailableHeight, availableHeight) &&
-          layout.CachedLayout.WidthSizingMode == widthSizingMode &&
-          layout.CachedLayout.HeightSizingMode == heightSizingMode)
+      if (Comparison.InexactEquals(layoutResults.CachedLayoutCachedMeasurement.AvailableWidth, availableWidth) &&
+          Comparison.InexactEquals(layoutResults.CachedLayoutCachedMeasurement.AvailableHeight, availableHeight) &&
+          layoutResults.CachedLayoutCachedMeasurement.WidthSizingMode == widthSizingMode &&
+          layoutResults.CachedLayoutCachedMeasurement.HeightSizingMode == heightSizingMode)
       {
-        cachedResults = layout.CachedLayout;
+        cachedResultsCachedMeasurement = layoutResults.CachedLayoutCachedMeasurement;
       }
     }
     else
     {
-      for (int i = 0; i < layout.NextCachedMeasurementsIndex; i++)
+      for (int i = 0; i < layoutResults.NextCachedMeasurementsIndex; i++)
       {
-        CachedMeasurement cached = layout.GetCachedMeasurement(i);
-        if (Comparison.InexactEquals(cached.AvailableWidth, availableWidth) &&
-            Comparison.InexactEquals(cached.AvailableHeight, availableHeight) &&
-            cached.WidthSizingMode == widthSizingMode &&
-            cached.HeightSizingMode == heightSizingMode)
+        CachedMeasurement cachedMeasurement = layoutResults.GetCachedMeasurement(i);
+        if (Comparison.InexactEquals(cachedMeasurement.AvailableWidth, availableWidth) &&
+            Comparison.InexactEquals(cachedMeasurement.AvailableHeight, availableHeight) &&
+            cachedMeasurement.WidthSizingMode == widthSizingMode &&
+            cachedMeasurement.HeightSizingMode == heightSizingMode)
         {
-          cachedResults = cached;
+          cachedResultsCachedMeasurement = cachedMeasurement;
           break;
         }
       }
     }
 
-    if (!needToVisitNode && cachedResults is not null)
+    if (!needToVisitNode && cachedResultsCachedMeasurement is not null)
     {
-      layout.SetMeasuredDimension(Dimension.Width, cachedResults.Value.ComputedWidth);
-      layout.SetMeasuredDimension(Dimension.Height, cachedResults.Value.ComputedHeight);
+      layoutResults.SetMeasuredDimension(Dimension.Width, cachedResultsCachedMeasurement.Value.ComputedWidth);
+      layoutResults.SetMeasuredDimension(Dimension.Height, cachedResultsCachedMeasurement.Value.ComputedHeight);
 
       if (performLayout)
       {
-        layoutMarkerData.CachedLayouts++;
+        layoutMarkerLayoutData.CachedLayouts++;
       }
       else
       {
-        layoutMarkerData.CachedMeasures++;
+        layoutMarkerLayoutData.CachedMeasures++;
       }
     }
     else
@@ -299,46 +299,46 @@ public static class CalculateLayout
           ownerWidth,
           ownerHeight,
           performLayout,
-          reason,
-          layoutMarkerData,
+          layoutPassReason,
+          layoutMarkerLayoutData,
           depth,
           generationCount);
 
-      layout.LastOwnerDirection = ownerDirection;
-      layout.ConfigVersion = node.Config.Version;
+      layoutResults.LastOwnerDirection = ownerDirection;
+      layoutResults.ConfigVersion = node.Config.Version;
 
-      if (cachedResults is null)
+      if (cachedResultsCachedMeasurement is null)
       {
-        layoutMarkerData.MaxMeasureCache = Math.Max(
-            layoutMarkerData.MaxMeasureCache,
-            layout.NextCachedMeasurementsIndex + 1);
+        layoutMarkerLayoutData.MaxMeasureCache = Math.Max(
+            layoutMarkerLayoutData.MaxMeasureCache,
+            layoutResults.NextCachedMeasurementsIndex + 1);
 
-        if (layout.NextCachedMeasurementsIndex == LayoutResults.MaxCachedMeasurements)
+        if (layoutResults.NextCachedMeasurementsIndex == LayoutResults.MaxCachedMeasurements)
         {
-          layout.NextCachedMeasurementsIndex = 0;
+          layoutResults.NextCachedMeasurementsIndex = 0;
         }
 
-        CachedMeasurement newCacheEntry = new()
+        CachedMeasurement newCacheEntryCachedMeasurement = new()
         {
           AvailableWidth = availableWidth,
           AvailableHeight = availableHeight,
           WidthSizingMode = widthSizingMode,
           HeightSizingMode = heightSizingMode,
-          ComputedWidth = layout.GetMeasuredDimension(Dimension.Width),
-          ComputedHeight = layout.GetMeasuredDimension(Dimension.Height)
+          ComputedWidth = layoutResults.GetMeasuredDimension(Dimension.Width),
+          ComputedHeight = layoutResults.GetMeasuredDimension(Dimension.Height)
         };
 
         if (performLayout)
         {
           // Use the single layout cache entry.
-          layout.CachedLayout = newCacheEntry;
+          layoutResults.CachedLayoutCachedMeasurement = newCacheEntryCachedMeasurement;
         }
         else
         {
           // Allocate a new measurement cache entry.
-          int index = (int)layout.NextCachedMeasurementsIndex;
-          layout.SetCachedMeasurement(index, newCacheEntry);
-          layout.NextCachedMeasurementsIndex++;
+          int index = (int)layoutResults.NextCachedMeasurementsIndex;
+          layoutResults.SetCachedMeasurement(index, newCacheEntryCachedMeasurement);
+          layoutResults.NextCachedMeasurementsIndex++;
         }
       }
     }
@@ -356,24 +356,24 @@ public static class CalculateLayout
       node.SetDirty(false);
     }
 
-    layout.GenerationCount = (uint)generationCount;
+    layoutResults.GenerationCount = (uint)generationCount;
 
     LayoutType layoutType;
     if (performLayout)
     {
-      layoutType = !needToVisitNode && cachedResults?.Equals(layout.CachedLayout) == true
+      layoutType = !needToVisitNode && cachedResultsCachedMeasurement?.Equals(layoutResults.CachedLayoutCachedMeasurement) == true
           ? LayoutType.CachedLayout
           : LayoutType.Layout;
     }
     else
     {
-      layoutType = cachedResults is not null
+      layoutType = cachedResultsCachedMeasurement is not null
           ? LayoutType.CachedMeasure
           : LayoutType.Measure;
     }
 
     YogaEvent.PublishNodeLayout(node, layoutType);
 
-    return needToVisitNode || cachedResults is null;
+    return needToVisitNode || cachedResultsCachedMeasurement is null;
   }
 }

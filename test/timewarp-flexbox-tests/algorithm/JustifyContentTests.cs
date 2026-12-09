@@ -74,7 +74,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f
       }
@@ -97,7 +97,7 @@ public class JustifyContentTests
         false);
 
     // Assert - mainDim should include leading padding and border
-    flexLine.Layout.MainDim.ShouldBe(15f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(15f);
   }
 
   public void JustifyMainAxisShouldSetCrossDimToZeroForEmptyLine()
@@ -106,7 +106,7 @@ public class JustifyContentTests
     FlexNode node = new();
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f,
         CrossDim = 50f // Set to non-zero to verify it gets reset
@@ -130,7 +130,7 @@ public class JustifyContentTests
         false);
 
     // Assert
-    flexLine.Layout.CrossDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.CrossDim.ShouldBe(0f);
   }
 
   #endregion
@@ -145,7 +145,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f
       }
@@ -168,7 +168,7 @@ public class JustifyContentTests
         false);
 
     // Assert - mainDim should be 0 (no leading padding/border set, no leading space)
-    flexLine.Layout.MainDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(0f);
   }
 
   #endregion
@@ -183,7 +183,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f
       }
@@ -206,7 +206,7 @@ public class JustifyContentTests
         false);
 
     // Assert - all free space should be leading
-    flexLine.Layout.MainDim.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(100f);
   }
 
   #endregion
@@ -221,7 +221,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f
       }
@@ -244,7 +244,7 @@ public class JustifyContentTests
         false);
 
     // Assert - half free space should be leading
-    flexLine.Layout.MainDim.ShouldBe(50f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(50f);
   }
 
   #endregion
@@ -259,7 +259,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f
       }
@@ -282,7 +282,7 @@ public class JustifyContentTests
         false);
 
     // Assert
-    flexLine.Layout.MainDim.ShouldBe(50f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(50f);
   }
 
   public void JustifyMainAxisShouldWorkWithColumnDirection()
@@ -293,7 +293,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 80f
       }
@@ -316,7 +316,7 @@ public class JustifyContentTests
         false);
 
     // Assert
-    flexLine.Layout.MainDim.ShouldBe(80f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(80f);
   }
 
   #endregion
@@ -331,7 +331,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = -50f // Negative = overflow
       }
@@ -354,7 +354,7 @@ public class JustifyContentTests
         false);
 
     // Assert - should fallback to flex-start (no leading space)
-    flexLine.Layout.MainDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(0f);
   }
 
   public void JustifyMainAxisShouldFallbackToFlexStartOnOverflowForSpaceAround()
@@ -365,7 +365,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = -50f // Negative = overflow
       }
@@ -388,7 +388,7 @@ public class JustifyContentTests
         false);
 
     // Assert - should fallback to flex-start (no leading space)
-    flexLine.Layout.MainDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(0f);
   }
 
   public void JustifyMainAxisShouldFallbackToFlexStartOnOverflowForSpaceEvenly()
@@ -399,7 +399,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = -50f // Negative = overflow
       }
@@ -422,7 +422,7 @@ public class JustifyContentTests
         false);
 
     // Assert - should fallback to flex-start (no leading space)
-    flexLine.Layout.MainDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(0f);
   }
 
   public void JustifyMainAxisShouldNotFallbackForCenterOnOverflow()
@@ -433,7 +433,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = -50f // Negative = overflow
       }
@@ -456,7 +456,7 @@ public class JustifyContentTests
         false);
 
     // Assert - center doesn't fallback, so leading = -50/2 = -25
-    flexLine.Layout.MainDim.ShouldBe(-25f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(-25f);
   }
 
   #endregion
@@ -471,7 +471,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f
       }
@@ -494,7 +494,7 @@ public class JustifyContentTests
         false);
 
     // Assert - remaining free space should be set to 0
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(0f);
   }
 
   #endregion
@@ -507,7 +507,7 @@ public class JustifyContentTests
     FlexNode node = new();
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f
       }
@@ -530,7 +530,7 @@ public class JustifyContentTests
         false); // performLayout = false
 
     // Assert - should complete without error (no children to position anyway)
-    flexLine.Layout.MainDim.ShouldBeGreaterThanOrEqualTo(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBeGreaterThanOrEqualTo(0f);
   }
 
   #endregion
@@ -545,7 +545,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f
       }
@@ -568,7 +568,7 @@ public class JustifyContentTests
         false);
 
     // Assert - 0/2 = 0
-    flexLine.Layout.MainDim.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBe(0f);
   }
 
   #endregion
@@ -583,7 +583,7 @@ public class JustifyContentTests
 
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f
       }
@@ -606,7 +606,7 @@ public class JustifyContentTests
         false);
 
     // Assert - should complete without error
-    flexLine.Layout.MainDim.ShouldBeGreaterThanOrEqualTo(0f);
+    flexLine.FlexLineRunningLayout.MainDim.ShouldBeGreaterThanOrEqualTo(0f);
   }
 
   #endregion

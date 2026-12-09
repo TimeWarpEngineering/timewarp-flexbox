@@ -125,7 +125,7 @@ internal static partial class Converter
         output.AppendLine("  {");
         foreach (string line in translated)
         {
-          output.AppendLine(line);
+          output.AppendLine(RenameNodes(line));
         }
 
         output.AppendLine("  }");
@@ -364,6 +364,18 @@ internal static partial class Converter
     string member = ygValue[prefix.Length..];
     return member.Length == 0 ? null : $"{enumType}.{member}";
   }
+
+  // Yoga names nodes root, root_child0, root_child0_child1. TWA0023 wants a Node local to end
+  // with Node, and the repo uses camelCase, so root_child0 becomes rootChild0Node.
+  private static string RenameNodes(string line) =>
+    NodeNameRegex().Replace(line, m =>
+    {
+      string[] parts = m.Value.Split('_');
+      return parts[0] + string.Concat(parts.Skip(1).Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "Node";
+    });
+
+  [GeneratedRegex(@"\broot\d*(?:_child\d+)*\b")]
+  private static partial Regex NodeNameRegex();
 
   [GeneratedRegex(@"^TEST\(YogaTest, (\w+)\) \{$")]
   private static partial Regex TestStartRegex();

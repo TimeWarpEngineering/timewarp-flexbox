@@ -38,7 +38,7 @@ public class FlexDistributionTests
     // Arrange
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 50f,
         TotalFlexGrowFactors = 0f,
@@ -57,7 +57,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(50f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(50f);
   }
 
   #endregion
@@ -220,7 +220,7 @@ public class FlexDistributionTests
     FlexNode node = new();
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 50f,
         TotalFlexGrowFactors = 0f,
@@ -249,7 +249,7 @@ public class FlexDistributionTests
         1);
 
     // Assert - remaining free space should be preserved when no items
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(50f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(50f);
   }
 
   #endregion
@@ -261,7 +261,7 @@ public class FlexDistributionTests
     // Arrange
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f,
         TotalFlexGrowFactors = 0f,
@@ -280,7 +280,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   public void DistributeFreeSpaceFirstPassShouldWorkWithColumnDirection()
@@ -288,7 +288,7 @@ public class FlexDistributionTests
     // Arrange
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f,
         TotalFlexGrowFactors = 0f,
@@ -307,7 +307,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   public void DistributeFreeSpaceFirstPassShouldWorkWithColumnReverseDirection()
@@ -315,7 +315,7 @@ public class FlexDistributionTests
     // Arrange
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f,
         TotalFlexGrowFactors = 0f,
@@ -334,7 +334,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   #endregion
@@ -346,7 +346,7 @@ public class FlexDistributionTests
     // Arrange - negative free space means we need to shrink
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = -50f,
         TotalFlexGrowFactors = 0f,
@@ -365,7 +365,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert - no items, so space unchanged
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(-50f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(-50f);
   }
 
   #endregion
@@ -377,7 +377,7 @@ public class FlexDistributionTests
     // Arrange - positive free space means we can grow
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f,
         TotalFlexGrowFactors = 0f,
@@ -396,7 +396,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert - no items with flex grow, so space unchanged
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   #endregion
@@ -408,7 +408,7 @@ public class FlexDistributionTests
     // Arrange - zero free space means perfect fit
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 0f,
         TotalFlexGrowFactors = 0f,
@@ -427,7 +427,7 @@ public class FlexDistributionTests
         100f);
 
     // Assert
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(0f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(0f);
   }
 
   #endregion
@@ -440,7 +440,7 @@ public class FlexDistributionTests
     FlexNode node = new();
     FlexLine flexLine = new()
     {
-      Layout = new FlexLineRunningLayout
+      FlexLineRunningLayout = new FlexLineRunningLayout
       {
         RemainingFreeSpace = 100f,
         TotalFlexGrowFactors = 0f,
@@ -469,7 +469,7 @@ public class FlexDistributionTests
         1);
 
     // Assert - no items, so originalFreeSpace - 0 = originalFreeSpace
-    flexLine.Layout.RemainingFreeSpace.ShouldBe(100f);
+    flexLine.FlexLineRunningLayout.RemainingFreeSpace.ShouldBe(100f);
   }
 
   #endregion

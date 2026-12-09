@@ -59,7 +59,7 @@ public class LayoutHelpersTests
   {
     // Arrange
     FlexNode node = new();
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act
@@ -69,11 +69,11 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - No max set, so values unchanged
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(100f);
   }
 
@@ -82,7 +82,7 @@ public class LayoutHelpersTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act
@@ -92,11 +92,11 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - Size clamped to max (50); StretchFit mode is preserved
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(50f);
   }
 
@@ -105,7 +105,7 @@ public class LayoutHelpersTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(150f));
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act
@@ -115,11 +115,11 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - Size is below max, so size and mode are unchanged
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(100f);
   }
 
@@ -128,7 +128,7 @@ public class LayoutHelpersTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    SizingMode mode = SizingMode.MaxContent;
+    SizingMode sizingMode = SizingMode.MaxContent;
     float size = 100f;
 
     // Act
@@ -138,11 +138,11 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - MaxContent with a defined max becomes FitContent at the max size
-    mode.ShouldBe(SizingMode.FitContent);
+    sizingMode.ShouldBe(SizingMode.FitContent);
     size.ShouldBe(50f);
   }
 
@@ -151,7 +151,7 @@ public class LayoutHelpersTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Height, StyleSizeLength.Points(50f));
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act
@@ -161,11 +161,11 @@ public class LayoutHelpersTests
         FlexDirection.Column,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - Size clamped to max height; StretchFit mode is preserved
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(50f);
   }
 
@@ -174,7 +174,7 @@ public class LayoutHelpersTests
     // Arrange
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = float.NaN;
 
     // Act
@@ -184,11 +184,11 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - Undefined size, so use max; StretchFit mode is preserved
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(50f);
   }
 
@@ -363,46 +363,46 @@ public class LayoutHelpersTests
   public void ZeroOutLayoutRecursivelyShouldZeroChildNodes()
   {
     // Arrange
-    FlexNode parent = new();
-    FlexNode child = new();
-    child.SetLayoutDimension(50f, Dimension.Width);
-    child.SetLayoutDimension(50f, Dimension.Height);
-    child.HasNewLayout = false;
-    parent.InsertChild(child, 0);
-    child.Owner = parent;
+    FlexNode parentNode = new();
+    FlexNode childNode = new();
+    childNode.SetLayoutDimension(50f, Dimension.Width);
+    childNode.SetLayoutDimension(50f, Dimension.Height);
+    childNode.HasNewLayout = false;
+    parentNode.InsertChild(childNode, 0);
+    childNode.Owner = parentNode;
 
     // Act
-    LayoutHelpers.ZeroOutLayoutRecursively(parent);
+    LayoutHelpers.ZeroOutLayoutRecursively(parentNode);
 
     // Assert - Child is also zeroed
-    child.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    child.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
-    child.HasNewLayout.ShouldBeTrue();
+    childNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    childNode.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    childNode.HasNewLayout.ShouldBeTrue();
   }
 
   public void ZeroOutLayoutRecursivelyShouldZeroDeeplyNestedNodes()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode child = new();
-    FlexNode grandchild = new();
+    FlexNode rootNode = new();
+    FlexNode childNode = new();
+    FlexNode grandchildNode = new();
 
-    grandchild.SetLayoutDimension(25f, Dimension.Width);
-    grandchild.SetLayoutDimension(25f, Dimension.Height);
-    grandchild.HasNewLayout = false;
+    grandchildNode.SetLayoutDimension(25f, Dimension.Width);
+    grandchildNode.SetLayoutDimension(25f, Dimension.Height);
+    grandchildNode.HasNewLayout = false;
 
-    child.InsertChild(grandchild, 0);
-    grandchild.Owner = child;
-    root.InsertChild(child, 0);
-    child.Owner = root;
+    childNode.InsertChild(grandchildNode, 0);
+    grandchildNode.Owner = childNode;
+    rootNode.InsertChild(childNode, 0);
+    childNode.Owner = rootNode;
 
     // Act
-    LayoutHelpers.ZeroOutLayoutRecursively(root);
+    LayoutHelpers.ZeroOutLayoutRecursively(rootNode);
 
     // Assert - Grandchild is also zeroed
-    grandchild.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    grandchild.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
-    grandchild.HasNewLayout.ShouldBeTrue();
+    grandchildNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    grandchildNode.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    grandchildNode.HasNewLayout.ShouldBeTrue();
   }
 
   #endregion
@@ -412,74 +412,74 @@ public class LayoutHelpersTests
   public void CleanupContentsNodesRecursivelyShouldZeroContentsNodes()
   {
     // Arrange
-    FlexNode parent = new();
-    FlexNode contentsChild = new();
-    contentsChild.Style.Display = Display.Contents;
-    contentsChild.SetLayoutDimension(100f, Dimension.Width);
-    contentsChild.SetLayoutDimension(100f, Dimension.Height);
-    contentsChild.HasNewLayout = false;
-    parent.InsertChild(contentsChild, 0);
-    contentsChild.Owner = parent;
+    FlexNode parentNode = new();
+    FlexNode contentsChildNode = new();
+    contentsChildNode.Style.Display = Display.Contents;
+    contentsChildNode.SetLayoutDimension(100f, Dimension.Width);
+    contentsChildNode.SetLayoutDimension(100f, Dimension.Height);
+    contentsChildNode.HasNewLayout = false;
+    parentNode.InsertChild(contentsChildNode, 0);
+    contentsChildNode.Owner = parentNode;
 
     // Act
-    LayoutHelpers.CleanupContentsNodesRecursively(parent, didPerformLayout: true);
+    LayoutHelpers.CleanupContentsNodesRecursively(parentNode, didPerformLayout: true);
 
     // Assert - Contents node is zeroed
-    contentsChild.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    contentsChild.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
-    contentsChild.HasNewLayout.ShouldBeTrue();
+    contentsChildNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    contentsChildNode.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    contentsChildNode.HasNewLayout.ShouldBeTrue();
   }
 
   public void CleanupContentsNodesRecursivelyShouldNotZeroRegularNodes()
   {
     // Arrange
-    FlexNode parent = new();
-    FlexNode regularChild = new();
-    regularChild.Style.Display = Display.Flex;
-    regularChild.SetLayoutDimension(100f, Dimension.Width);
-    regularChild.SetLayoutDimension(100f, Dimension.Height);
-    regularChild.HasNewLayout = false;
-    parent.InsertChild(regularChild, 0);
-    regularChild.Owner = parent;
+    FlexNode parentNode = new();
+    FlexNode regularChildNode = new();
+    regularChildNode.Style.Display = Display.Flex;
+    regularChildNode.SetLayoutDimension(100f, Dimension.Width);
+    regularChildNode.SetLayoutDimension(100f, Dimension.Height);
+    regularChildNode.HasNewLayout = false;
+    parentNode.InsertChild(regularChildNode, 0);
+    regularChildNode.Owner = parentNode;
 
     // Act
-    LayoutHelpers.CleanupContentsNodesRecursively(parent, didPerformLayout: true);
+    LayoutHelpers.CleanupContentsNodesRecursively(parentNode, didPerformLayout: true);
 
     // Assert - Regular node is NOT zeroed
-    regularChild.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    regularChild.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
-    regularChild.HasNewLayout.ShouldBeFalse();
+    regularChildNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    regularChildNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    regularChildNode.HasNewLayout.ShouldBeFalse();
   }
 
   public void CleanupContentsNodesRecursivelyShouldProcessNestedContentsNodes()
   {
     // Arrange
-    FlexNode root = new();
-    FlexNode contentsParent = new();
-    FlexNode contentsChild = new();
+    FlexNode rootNode = new();
+    FlexNode contentsParentNode = new();
+    FlexNode contentsChildNode = new();
 
-    contentsParent.Style.Display = Display.Contents;
-    contentsChild.Style.Display = Display.Contents;
+    contentsParentNode.Style.Display = Display.Contents;
+    contentsChildNode.Style.Display = Display.Contents;
 
-    contentsParent.SetLayoutDimension(100f, Dimension.Width);
-    contentsChild.SetLayoutDimension(50f, Dimension.Width);
+    contentsParentNode.SetLayoutDimension(100f, Dimension.Width);
+    contentsChildNode.SetLayoutDimension(50f, Dimension.Width);
 
-    contentsChild.HasNewLayout = false;
-    contentsParent.HasNewLayout = false;
+    contentsChildNode.HasNewLayout = false;
+    contentsParentNode.HasNewLayout = false;
 
-    contentsParent.InsertChild(contentsChild, 0);
-    contentsChild.Owner = contentsParent;
-    root.InsertChild(contentsParent, 0);
-    contentsParent.Owner = root;
+    contentsParentNode.InsertChild(contentsChildNode, 0);
+    contentsChildNode.Owner = contentsParentNode;
+    rootNode.InsertChild(contentsParentNode, 0);
+    contentsParentNode.Owner = rootNode;
 
     // Act
-    LayoutHelpers.CleanupContentsNodesRecursively(root, didPerformLayout: true);
+    LayoutHelpers.CleanupContentsNodesRecursively(rootNode, didPerformLayout: true);
 
     // Assert - Both contents nodes are zeroed
-    contentsParent.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    contentsChild.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    contentsParent.HasNewLayout.ShouldBeTrue();
-    contentsChild.HasNewLayout.ShouldBeTrue();
+    contentsParentNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    contentsChildNode.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    contentsParentNode.HasNewLayout.ShouldBeTrue();
+    contentsChildNode.HasNewLayout.ShouldBeTrue();
   }
 
   public void CleanupContentsNodesRecursivelyShouldNotWalkIntoRegularChildren()
@@ -488,25 +488,25 @@ public class LayoutHelpersTests
     // children of the given node; a regular child's contents children are
     // handled when cleanup runs for that child during its own layout pass.
     // Arrange
-    FlexNode root = new();
-    FlexNode regularChild = new();
-    FlexNode contentsGrandchild = new();
+    FlexNode rootNode = new();
+    FlexNode regularChildNode = new();
+    FlexNode contentsGrandchildNode = new();
 
-    regularChild.Style.Display = Display.Flex;
-    contentsGrandchild.Style.Display = Display.Contents;
+    regularChildNode.Style.Display = Display.Flex;
+    contentsGrandchildNode.Style.Display = Display.Contents;
 
-    contentsGrandchild.SetLayoutDimension(50f, Dimension.Width);
-    contentsGrandchild.HasNewLayout = false;
+    contentsGrandchildNode.SetLayoutDimension(50f, Dimension.Width);
+    contentsGrandchildNode.HasNewLayout = false;
 
-    regularChild.InsertChild(contentsGrandchild, 0);
-    root.InsertChild(regularChild, 0);
+    regularChildNode.InsertChild(contentsGrandchildNode, 0);
+    rootNode.InsertChild(regularChildNode, 0);
 
     // Act
-    LayoutHelpers.CleanupContentsNodesRecursively(root, didPerformLayout: true);
+    LayoutHelpers.CleanupContentsNodesRecursively(rootNode, didPerformLayout: true);
 
     // Assert - the grandchild under a regular (non-contents) child is untouched
-    contentsGrandchild.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
-    contentsGrandchild.HasNewLayout.ShouldBeFalse();
+    contentsGrandchildNode.Layout.GetDimension(Dimension.Width).ShouldBe(50f);
+    contentsGrandchildNode.HasNewLayout.ShouldBeFalse();
   }
 
   #endregion
@@ -518,7 +518,7 @@ public class LayoutHelpersTests
     // Arrange - Negative max is applied as-is (matches C++ constrainMaxSizeForMode)
     FlexNode node = new();
     node.Style.SetMaxDimension(Dimension.Width, StyleSizeLength.Points(-10f));
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act
@@ -528,18 +528,18 @@ public class LayoutHelpersTests
         FlexDirection.Row,
         ownerAxisSize: 200f,
         ownerWidth: 200f,
-        ref mode,
+        ref sizingMode,
         ref size);
 
     // Assert - Size is clamped to the negative max, mode unchanged
-    mode.ShouldBe(SizingMode.StretchFit);
+    sizingMode.ShouldBe(SizingMode.StretchFit);
     size.ShouldBe(-10f);
   }
 
   public void ConstrainMaxSizeForModeShouldThrowForNullNode()
   {
     // Arrange
-    SizingMode mode = SizingMode.StretchFit;
+    SizingMode sizingMode = SizingMode.StretchFit;
     float size = 100f;
 
     // Act & Assert
@@ -550,7 +550,7 @@ public class LayoutHelpersTests
             FlexDirection.Row,
             ownerAxisSize: 200f,
             ownerWidth: 200f,
-            ref mode,
+            ref sizingMode,
             ref size));
   }
 

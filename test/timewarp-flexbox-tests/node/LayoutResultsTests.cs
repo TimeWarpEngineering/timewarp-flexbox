@@ -16,48 +16,48 @@ public class LayoutResultsTests
   public void DefaultValuesShouldBeCorrect()
   {
     // Arrange & Act
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Assert - Cache fields
-    layout.ComputedFlexBasisGeneration.ShouldBe(0u);
-    layout.ComputedFlexBasis.IsUndefined.ShouldBeTrue();
-    layout.GenerationCount.ShouldBe(0u);
-    layout.ConfigVersion.ShouldBe(0u);
-    layout.LastOwnerDirection.ShouldBe(Direction.Inherit);
-    layout.NextCachedMeasurementsIndex.ShouldBe(0u);
+    layoutResults.ComputedFlexBasisGeneration.ShouldBe(0u);
+    layoutResults.ComputedFlexBasis.IsUndefined.ShouldBeTrue();
+    layoutResults.GenerationCount.ShouldBe(0u);
+    layoutResults.ConfigVersion.ShouldBe(0u);
+    layoutResults.LastOwnerDirection.ShouldBe(Direction.Inherit);
+    layoutResults.NextCachedMeasurementsIndex.ShouldBe(0u);
 
     // Assert - Direction and overflow
-    layout.Direction.ShouldBe(Direction.Inherit);
-    layout.HadOverflow.ShouldBeFalse();
+    layoutResults.Direction.ShouldBe(Direction.Inherit);
+    layoutResults.HadOverflow.ShouldBeFalse();
 
     // Assert - Dimensions should be NaN (undefined)
-    Comparison.IsUndefined(layout.GetDimension(Dimension.Width)).ShouldBeTrue();
-    Comparison.IsUndefined(layout.GetDimension(Dimension.Height)).ShouldBeTrue();
-    Comparison.IsUndefined(layout.GetMeasuredDimension(Dimension.Width)).ShouldBeTrue();
-    Comparison.IsUndefined(layout.GetMeasuredDimension(Dimension.Height)).ShouldBeTrue();
-    Comparison.IsUndefined(layout.GetRawDimension(Dimension.Width)).ShouldBeTrue();
-    Comparison.IsUndefined(layout.GetRawDimension(Dimension.Height)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetDimension(Dimension.Width)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetDimension(Dimension.Height)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetMeasuredDimension(Dimension.Width)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetMeasuredDimension(Dimension.Height)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetRawDimension(Dimension.Width)).ShouldBeTrue();
+    Comparison.IsUndefined(layoutResults.GetRawDimension(Dimension.Height)).ShouldBeTrue();
 
     // Assert - Position, margin, border, padding should be 0
-    layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    layout.GetPosition(PhysicalEdge.Right).ShouldBe(0f);
-    layout.GetPosition(PhysicalEdge.Bottom).ShouldBe(0f);
+    layoutResults.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    layoutResults.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    layoutResults.GetPosition(PhysicalEdge.Right).ShouldBe(0f);
+    layoutResults.GetPosition(PhysicalEdge.Bottom).ShouldBe(0f);
 
-    layout.GetMargin(PhysicalEdge.Left).ShouldBe(0f);
-    layout.GetMargin(PhysicalEdge.Top).ShouldBe(0f);
-    layout.GetMargin(PhysicalEdge.Right).ShouldBe(0f);
-    layout.GetMargin(PhysicalEdge.Bottom).ShouldBe(0f);
+    layoutResults.GetMargin(PhysicalEdge.Left).ShouldBe(0f);
+    layoutResults.GetMargin(PhysicalEdge.Top).ShouldBe(0f);
+    layoutResults.GetMargin(PhysicalEdge.Right).ShouldBe(0f);
+    layoutResults.GetMargin(PhysicalEdge.Bottom).ShouldBe(0f);
 
-    layout.GetBorder(PhysicalEdge.Left).ShouldBe(0f);
-    layout.GetBorder(PhysicalEdge.Top).ShouldBe(0f);
-    layout.GetBorder(PhysicalEdge.Right).ShouldBe(0f);
-    layout.GetBorder(PhysicalEdge.Bottom).ShouldBe(0f);
+    layoutResults.GetBorder(PhysicalEdge.Left).ShouldBe(0f);
+    layoutResults.GetBorder(PhysicalEdge.Top).ShouldBe(0f);
+    layoutResults.GetBorder(PhysicalEdge.Right).ShouldBe(0f);
+    layoutResults.GetBorder(PhysicalEdge.Bottom).ShouldBe(0f);
 
-    layout.GetPadding(PhysicalEdge.Left).ShouldBe(0f);
-    layout.GetPadding(PhysicalEdge.Top).ShouldBe(0f);
-    layout.GetPadding(PhysicalEdge.Right).ShouldBe(0f);
-    layout.GetPadding(PhysicalEdge.Bottom).ShouldBe(0f);
+    layoutResults.GetPadding(PhysicalEdge.Left).ShouldBe(0f);
+    layoutResults.GetPadding(PhysicalEdge.Top).ShouldBe(0f);
+    layoutResults.GetPadding(PhysicalEdge.Right).ShouldBe(0f);
+    layoutResults.GetPadding(PhysicalEdge.Bottom).ShouldBe(0f);
   }
 
   #endregion
@@ -67,81 +67,81 @@ public class LayoutResultsTests
   public void ComputedFlexBasisGenerationShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.ComputedFlexBasisGeneration = 42;
+    layoutResults.ComputedFlexBasisGeneration = 42;
 
     // Assert
-    layout.ComputedFlexBasisGeneration.ShouldBe(42u);
+    layoutResults.ComputedFlexBasisGeneration.ShouldBe(42u);
   }
 
   public void ComputedFlexBasisShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.ComputedFlexBasis = new FloatOptional(100.5f);
+    layoutResults.ComputedFlexBasis = new FloatOptional(100.5f);
 
     // Assert
-    layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
-    layout.ComputedFlexBasis.Unwrap().ShouldBe(100.5f);
+    layoutResults.ComputedFlexBasis.IsDefined.ShouldBeTrue();
+    layoutResults.ComputedFlexBasis.Unwrap().ShouldBe(100.5f);
   }
 
   public void GenerationCountShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.GenerationCount = 123;
+    layoutResults.GenerationCount = 123;
 
     // Assert
-    layout.GenerationCount.ShouldBe(123u);
+    layoutResults.GenerationCount.ShouldBe(123u);
   }
 
   public void ConfigVersionShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.ConfigVersion = 456;
+    layoutResults.ConfigVersion = 456;
 
     // Assert
-    layout.ConfigVersion.ShouldBe(456u);
+    layoutResults.ConfigVersion.ShouldBe(456u);
   }
 
   public void LastOwnerDirectionShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.LastOwnerDirection = Direction.LTR;
+    layoutResults.LastOwnerDirection = Direction.LTR;
 
     // Assert
-    layout.LastOwnerDirection.ShouldBe(Direction.LTR);
+    layoutResults.LastOwnerDirection.ShouldBe(Direction.LTR);
   }
 
   public void NextCachedMeasurementsIndexShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.NextCachedMeasurementsIndex = 5;
+    layoutResults.NextCachedMeasurementsIndex = 5;
 
     // Assert
-    layout.NextCachedMeasurementsIndex.ShouldBe(5u);
+    layoutResults.NextCachedMeasurementsIndex.ShouldBe(5u);
   }
 
   public void CachedMeasurementsShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
-    CachedMeasurement measurement = new()
+    LayoutResults layoutResults = new();
+    CachedMeasurement cachedMeasurement = new()
     {
       AvailableWidth = 100,
       AvailableHeight = 200,
@@ -152,23 +152,23 @@ public class LayoutResultsTests
     };
 
     // Act
-    layout.SetCachedMeasurement(3, measurement);
+    layoutResults.SetCachedMeasurement(3, cachedMeasurement);
 
     // Assert
-    CachedMeasurement retrieved = layout.GetCachedMeasurement(3);
-    retrieved.AvailableWidth.ShouldBe(100f);
-    retrieved.AvailableHeight.ShouldBe(200f);
-    retrieved.WidthSizingMode.ShouldBe(SizingMode.StretchFit);
-    retrieved.HeightSizingMode.ShouldBe(SizingMode.MaxContent);
-    retrieved.ComputedWidth.ShouldBe(100f);
-    retrieved.ComputedHeight.ShouldBe(200f);
+    CachedMeasurement retrievedCachedMeasurement = layoutResults.GetCachedMeasurement(3);
+    retrievedCachedMeasurement.AvailableWidth.ShouldBe(100f);
+    retrievedCachedMeasurement.AvailableHeight.ShouldBe(200f);
+    retrievedCachedMeasurement.WidthSizingMode.ShouldBe(SizingMode.StretchFit);
+    retrievedCachedMeasurement.HeightSizingMode.ShouldBe(SizingMode.MaxContent);
+    retrievedCachedMeasurement.ComputedWidth.ShouldBe(100f);
+    retrievedCachedMeasurement.ComputedHeight.ShouldBe(200f);
   }
 
   public void CachedLayoutShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
-    CachedMeasurement cachedLayout = new()
+    LayoutResults layoutResults = new();
+    CachedMeasurement cachedLayoutCachedMeasurement = new()
     {
       AvailableWidth = 500,
       AvailableHeight = 600,
@@ -177,11 +177,11 @@ public class LayoutResultsTests
     };
 
     // Act
-    layout.CachedLayout = cachedLayout;
+    layoutResults.CachedLayoutCachedMeasurement = cachedLayoutCachedMeasurement;
 
     // Assert
-    layout.CachedLayout.AvailableWidth.ShouldBe(500f);
-    layout.CachedLayout.AvailableHeight.ShouldBe(600f);
+    layoutResults.CachedLayoutCachedMeasurement.AvailableWidth.ShouldBe(500f);
+    layoutResults.CachedLayoutCachedMeasurement.AvailableHeight.ShouldBe(600f);
   }
 
   #endregion
@@ -191,13 +191,13 @@ public class LayoutResultsTests
   public void DirectionShouldGetSetViaMethod()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetDirection(Direction.RTL);
+    layoutResults.SetDirection(Direction.RTL);
 
     // Assert
-    layout.Direction.ShouldBe(Direction.RTL);
+    layoutResults.Direction.ShouldBe(Direction.RTL);
   }
 
   #endregion
@@ -207,13 +207,13 @@ public class LayoutResultsTests
   public void HadOverflowShouldGetSetViaMethod()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetHadOverflow(true);
+    layoutResults.SetHadOverflow(true);
 
     // Assert
-    layout.HadOverflow.ShouldBeTrue();
+    layoutResults.HadOverflow.ShouldBeTrue();
   }
 
   #endregion
@@ -223,73 +223,73 @@ public class LayoutResultsTests
   public void DimensionWidthShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetDimension(Dimension.Width, 200f);
+    layoutResults.SetDimension(Dimension.Width, 200f);
 
     // Assert
-    layout.GetDimension(Dimension.Width).ShouldBe(200f);
+    layoutResults.GetDimension(Dimension.Width).ShouldBe(200f);
   }
 
   public void DimensionHeightShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetDimension(Dimension.Height, 300f);
+    layoutResults.SetDimension(Dimension.Height, 300f);
 
     // Assert
-    layout.GetDimension(Dimension.Height).ShouldBe(300f);
+    layoutResults.GetDimension(Dimension.Height).ShouldBe(300f);
   }
 
   public void MeasuredDimensionWidthShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetMeasuredDimension(Dimension.Width, 150f);
+    layoutResults.SetMeasuredDimension(Dimension.Width, 150f);
 
     // Assert
-    layout.GetMeasuredDimension(Dimension.Width).ShouldBe(150f);
+    layoutResults.GetMeasuredDimension(Dimension.Width).ShouldBe(150f);
   }
 
   public void MeasuredDimensionHeightShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetMeasuredDimension(Dimension.Height, 250f);
+    layoutResults.SetMeasuredDimension(Dimension.Height, 250f);
 
     // Assert
-    layout.GetMeasuredDimension(Dimension.Height).ShouldBe(250f);
+    layoutResults.GetMeasuredDimension(Dimension.Height).ShouldBe(250f);
   }
 
   public void RawDimensionWidthShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetRawDimension(Dimension.Width, 175.5f);
+    layoutResults.SetRawDimension(Dimension.Width, 175.5f);
 
     // Assert
-    layout.GetRawDimension(Dimension.Width).ShouldBe(175.5f);
+    layoutResults.GetRawDimension(Dimension.Width).ShouldBe(175.5f);
   }
 
   public void RawDimensionHeightShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetRawDimension(Dimension.Height, 275.5f);
+    layoutResults.SetRawDimension(Dimension.Height, 275.5f);
 
     // Assert
-    layout.GetRawDimension(Dimension.Height).ShouldBe(275.5f);
+    layoutResults.GetRawDimension(Dimension.Height).ShouldBe(275.5f);
   }
 
   #endregion
@@ -299,49 +299,49 @@ public class LayoutResultsTests
   public void PositionLeftShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetPosition(PhysicalEdge.Left, 10f);
+    layoutResults.SetPosition(PhysicalEdge.Left, 10f);
 
     // Assert
-    layout.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
+    layoutResults.GetPosition(PhysicalEdge.Left).ShouldBe(10f);
   }
 
   public void PositionTopShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetPosition(PhysicalEdge.Top, 20f);
+    layoutResults.SetPosition(PhysicalEdge.Top, 20f);
 
     // Assert
-    layout.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
+    layoutResults.GetPosition(PhysicalEdge.Top).ShouldBe(20f);
   }
 
   public void PositionRightShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetPosition(PhysicalEdge.Right, 30f);
+    layoutResults.SetPosition(PhysicalEdge.Right, 30f);
 
     // Assert
-    layout.GetPosition(PhysicalEdge.Right).ShouldBe(30f);
+    layoutResults.GetPosition(PhysicalEdge.Right).ShouldBe(30f);
   }
 
   public void PositionBottomShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetPosition(PhysicalEdge.Bottom, 40f);
+    layoutResults.SetPosition(PhysicalEdge.Bottom, 40f);
 
     // Assert
-    layout.GetPosition(PhysicalEdge.Bottom).ShouldBe(40f);
+    layoutResults.GetPosition(PhysicalEdge.Bottom).ShouldBe(40f);
   }
 
   #endregion
@@ -351,19 +351,19 @@ public class LayoutResultsTests
   public void MarginAllEdgesShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetMargin(PhysicalEdge.Left, 5f);
-    layout.SetMargin(PhysicalEdge.Top, 10f);
-    layout.SetMargin(PhysicalEdge.Right, 15f);
-    layout.SetMargin(PhysicalEdge.Bottom, 20f);
+    layoutResults.SetMargin(PhysicalEdge.Left, 5f);
+    layoutResults.SetMargin(PhysicalEdge.Top, 10f);
+    layoutResults.SetMargin(PhysicalEdge.Right, 15f);
+    layoutResults.SetMargin(PhysicalEdge.Bottom, 20f);
 
     // Assert
-    layout.GetMargin(PhysicalEdge.Left).ShouldBe(5f);
-    layout.GetMargin(PhysicalEdge.Top).ShouldBe(10f);
-    layout.GetMargin(PhysicalEdge.Right).ShouldBe(15f);
-    layout.GetMargin(PhysicalEdge.Bottom).ShouldBe(20f);
+    layoutResults.GetMargin(PhysicalEdge.Left).ShouldBe(5f);
+    layoutResults.GetMargin(PhysicalEdge.Top).ShouldBe(10f);
+    layoutResults.GetMargin(PhysicalEdge.Right).ShouldBe(15f);
+    layoutResults.GetMargin(PhysicalEdge.Bottom).ShouldBe(20f);
   }
 
   #endregion
@@ -373,19 +373,19 @@ public class LayoutResultsTests
   public void BorderAllEdgesShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetBorder(PhysicalEdge.Left, 1f);
-    layout.SetBorder(PhysicalEdge.Top, 2f);
-    layout.SetBorder(PhysicalEdge.Right, 3f);
-    layout.SetBorder(PhysicalEdge.Bottom, 4f);
+    layoutResults.SetBorder(PhysicalEdge.Left, 1f);
+    layoutResults.SetBorder(PhysicalEdge.Top, 2f);
+    layoutResults.SetBorder(PhysicalEdge.Right, 3f);
+    layoutResults.SetBorder(PhysicalEdge.Bottom, 4f);
 
     // Assert
-    layout.GetBorder(PhysicalEdge.Left).ShouldBe(1f);
-    layout.GetBorder(PhysicalEdge.Top).ShouldBe(2f);
-    layout.GetBorder(PhysicalEdge.Right).ShouldBe(3f);
-    layout.GetBorder(PhysicalEdge.Bottom).ShouldBe(4f);
+    layoutResults.GetBorder(PhysicalEdge.Left).ShouldBe(1f);
+    layoutResults.GetBorder(PhysicalEdge.Top).ShouldBe(2f);
+    layoutResults.GetBorder(PhysicalEdge.Right).ShouldBe(3f);
+    layoutResults.GetBorder(PhysicalEdge.Bottom).ShouldBe(4f);
   }
 
   #endregion
@@ -395,19 +395,19 @@ public class LayoutResultsTests
   public void PaddingAllEdgesShouldGetSet()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Act
-    layout.SetPadding(PhysicalEdge.Left, 8f);
-    layout.SetPadding(PhysicalEdge.Top, 16f);
-    layout.SetPadding(PhysicalEdge.Right, 24f);
-    layout.SetPadding(PhysicalEdge.Bottom, 32f);
+    layoutResults.SetPadding(PhysicalEdge.Left, 8f);
+    layoutResults.SetPadding(PhysicalEdge.Top, 16f);
+    layoutResults.SetPadding(PhysicalEdge.Right, 24f);
+    layoutResults.SetPadding(PhysicalEdge.Bottom, 32f);
 
     // Assert
-    layout.GetPadding(PhysicalEdge.Left).ShouldBe(8f);
-    layout.GetPadding(PhysicalEdge.Top).ShouldBe(16f);
-    layout.GetPadding(PhysicalEdge.Right).ShouldBe(24f);
-    layout.GetPadding(PhysicalEdge.Bottom).ShouldBe(32f);
+    layoutResults.GetPadding(PhysicalEdge.Left).ShouldBe(8f);
+    layoutResults.GetPadding(PhysicalEdge.Top).ShouldBe(16f);
+    layoutResults.GetPadding(PhysicalEdge.Right).ShouldBe(24f);
+    layoutResults.GetPadding(PhysicalEdge.Bottom).ShouldBe(32f);
   }
 
   #endregion
@@ -417,99 +417,99 @@ public class LayoutResultsTests
   public void EqualitySameValuesShouldBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetDimension(Dimension.Width, 100f);
-    layout1.SetDimension(Dimension.Height, 200f);
-    layout1.SetPosition(PhysicalEdge.Left, 10f);
-    layout1.SetPosition(PhysicalEdge.Top, 20f);
-    layout1.SetDirection(Direction.LTR);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDimension(Dimension.Width, 100f);
+    firstLayoutResults.SetDimension(Dimension.Height, 200f);
+    firstLayoutResults.SetPosition(PhysicalEdge.Left, 10f);
+    firstLayoutResults.SetPosition(PhysicalEdge.Top, 20f);
+    firstLayoutResults.SetDirection(Direction.LTR);
 
-    LayoutResults layout2 = new();
-    layout2.SetDimension(Dimension.Width, 100f);
-    layout2.SetDimension(Dimension.Height, 200f);
-    layout2.SetPosition(PhysicalEdge.Left, 10f);
-    layout2.SetPosition(PhysicalEdge.Top, 20f);
-    layout2.SetDirection(Direction.LTR);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDimension(Dimension.Width, 100f);
+    secondLayoutResults.SetDimension(Dimension.Height, 200f);
+    secondLayoutResults.SetPosition(PhysicalEdge.Left, 10f);
+    secondLayoutResults.SetPosition(PhysicalEdge.Top, 20f);
+    secondLayoutResults.SetDirection(Direction.LTR);
 
     // Assert
-    layout1.Equals(layout2).ShouldBeTrue();
-    (layout1 == layout2).ShouldBeTrue();
-    (layout1 != layout2).ShouldBeFalse();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeTrue();
+    (firstLayoutResults == secondLayoutResults).ShouldBeTrue();
+    (firstLayoutResults != secondLayoutResults).ShouldBeFalse();
   }
 
   public void EqualityDifferentDimensionsShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetDimension(Dimension.Width, 100f);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDimension(Dimension.Width, 100f);
 
-    LayoutResults layout2 = new();
-    layout2.SetDimension(Dimension.Width, 150f);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDimension(Dimension.Width, 150f);
 
     // Assert
-    layout1.Equals(layout2).ShouldBeFalse();
-    (layout1 == layout2).ShouldBeFalse();
-    (layout1 != layout2).ShouldBeTrue();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeFalse();
+    (firstLayoutResults == secondLayoutResults).ShouldBeFalse();
+    (firstLayoutResults != secondLayoutResults).ShouldBeTrue();
   }
 
   public void EqualityDifferentDirectionShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetDirection(Direction.LTR);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDirection(Direction.LTR);
 
-    LayoutResults layout2 = new();
-    layout2.SetDirection(Direction.RTL);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDirection(Direction.RTL);
 
     // Assert
-    layout1.Equals(layout2).ShouldBeFalse();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeFalse();
   }
 
   public void EqualityDifferentOverflowShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetHadOverflow(false);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetHadOverflow(false);
 
-    LayoutResults layout2 = new();
-    layout2.SetHadOverflow(true);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetHadOverflow(true);
 
     // Assert
-    layout1.Equals(layout2).ShouldBeFalse();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeFalse();
   }
 
   public void EqualityNullShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout = new();
-    LayoutResults? nullLayout = GetNullLayout();
+    LayoutResults layoutResults = new();
+    LayoutResults? nullLayoutResults = GetNullLayout();
 
     // Assert
-    layout.Equals(nullLayout).ShouldBeFalse();
-    (layout == nullLayout).ShouldBeFalse();
-    (nullLayout == layout).ShouldBeFalse();
+    layoutResults.Equals(nullLayoutResults).ShouldBeFalse();
+    (layoutResults == nullLayoutResults).ShouldBeFalse();
+    (nullLayoutResults == layoutResults).ShouldBeFalse();
   }
 
   public void EqualitySameReferenceShouldBeEqual()
   {
     // Arrange
-    LayoutResults layout = new();
+    LayoutResults layoutResults = new();
 
     // Assert
-    layout.Equals(layout).ShouldBeTrue();
+    layoutResults.Equals(layoutResults).ShouldBeTrue();
 #pragma warning disable CS1718 // Comparison made to same variable
-    (layout == layout).ShouldBeTrue();
+    (layoutResults == layoutResults).ShouldBeTrue();
 #pragma warning restore CS1718
   }
 
   public void EqualityBothNullShouldBeEqual()
   {
     // Arrange
-    LayoutResults? layout1 = GetNullLayout();
-    LayoutResults? layout2 = GetNullLayout();
+    LayoutResults? firstLayoutResults = GetNullLayout();
+    LayoutResults? secondLayoutResults = GetNullLayout();
 
     // Assert
-    (layout1 == layout2).ShouldBeTrue();
+    (firstLayoutResults == secondLayoutResults).ShouldBeTrue();
   }
 
   // Helper to avoid dead code analysis warnings
@@ -518,50 +518,50 @@ public class LayoutResultsTests
   public void EqualityInexactFloatsShouldBeEqual()
   {
     // Arrange - Values within tolerance (0.0001f)
-    LayoutResults layout1 = new();
-    layout1.SetDimension(Dimension.Width, 100.00001f);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDimension(Dimension.Width, 100.00001f);
 
-    LayoutResults layout2 = new();
-    layout2.SetDimension(Dimension.Width, 100.00002f);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDimension(Dimension.Width, 100.00002f);
 
     // Assert - Should be equal due to inexact comparison
-    layout1.Equals(layout2).ShouldBeTrue();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeTrue();
   }
 
   public void EqualityMeasuredDimensionsUndefinedShouldBeEqual()
   {
     // Arrange - Both have undefined measured dimensions (default)
-    LayoutResults layout1 = new();
-    LayoutResults layout2 = new();
+    LayoutResults firstLayoutResults = new();
+    LayoutResults secondLayoutResults = new();
 
     // Assert
-    layout1.Equals(layout2).ShouldBeTrue();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeTrue();
   }
 
   public void EqualityMeasuredDimensionsDifferentShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetMeasuredDimension(Dimension.Width, 100f);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetMeasuredDimension(Dimension.Width, 100f);
 
-    LayoutResults layout2 = new();
-    layout2.SetMeasuredDimension(Dimension.Width, 200f);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetMeasuredDimension(Dimension.Width, 200f);
 
     // Assert
-    layout1.Equals(layout2).ShouldBeFalse();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeFalse();
   }
 
   public void EqualityOneUndefinedMeasuredDimensionShouldNotBeEqual()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetMeasuredDimension(Dimension.Width, 100f);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetMeasuredDimension(Dimension.Width, 100f);
 
-    LayoutResults layout2 = new();
+    LayoutResults secondLayoutResults = new();
     // layout2 measured dimension is undefined (NaN by default)
 
     // Assert
-    layout1.Equals(layout2).ShouldBeFalse();
+    firstLayoutResults.Equals(secondLayoutResults).ShouldBeFalse();
   }
 
   #endregion
@@ -571,30 +571,30 @@ public class LayoutResultsTests
   public void HashCodeSameValuesShouldBeSame()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetDimension(Dimension.Width, 100f);
-    layout1.SetDirection(Direction.LTR);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDimension(Dimension.Width, 100f);
+    firstLayoutResults.SetDirection(Direction.LTR);
 
-    LayoutResults layout2 = new();
-    layout2.SetDimension(Dimension.Width, 100f);
-    layout2.SetDirection(Direction.LTR);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDimension(Dimension.Width, 100f);
+    secondLayoutResults.SetDirection(Direction.LTR);
 
     // Assert
-    layout1.GetHashCode().ShouldBe(layout2.GetHashCode());
+    firstLayoutResults.GetHashCode().ShouldBe(secondLayoutResults.GetHashCode());
   }
 
   public void HashCodeDifferentValuesShouldGenerallyBeDifferent()
   {
     // Arrange
-    LayoutResults layout1 = new();
-    layout1.SetDimension(Dimension.Width, 100f);
+    LayoutResults firstLayoutResults = new();
+    firstLayoutResults.SetDimension(Dimension.Width, 100f);
 
-    LayoutResults layout2 = new();
-    layout2.SetDimension(Dimension.Width, 200f);
+    LayoutResults secondLayoutResults = new();
+    secondLayoutResults.SetDimension(Dimension.Width, 200f);
 
     // Assert - Different values should generally produce different hash codes
     // Note: This is not guaranteed but is highly likely for different numeric values
-    layout1.GetHashCode().ShouldNotBe(layout2.GetHashCode());
+    firstLayoutResults.GetHashCode().ShouldNotBe(secondLayoutResults.GetHashCode());
   }
 
   #endregion

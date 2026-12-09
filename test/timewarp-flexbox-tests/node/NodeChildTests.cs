@@ -18,57 +18,57 @@ public class NodeChildTests
 {
   public void reset_layout_when_child_removed()
   {
-    FlexNode root = new();
+    FlexNode rootNode = new();
 
-    FlexNode root_child0 = new();
-    root_child0.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root_child0.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new();
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootChild0Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
-    root.RemoveChild(root_child0);
+    rootNode.RemoveChild(rootChild0Node);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    float.IsNaN(root_child0.Layout.GetDimension(Dimension.Width)).ShouldBeTrue();
-    float.IsNaN(root_child0.Layout.GetDimension(Dimension.Height)).ShouldBeTrue();
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    float.IsNaN(rootChild0Node.Layout.GetDimension(Dimension.Width)).ShouldBeTrue();
+    float.IsNaN(rootChild0Node.Layout.GetDimension(Dimension.Height)).ShouldBeTrue();
   }
 
   public void removed_child_can_be_reused_with_valid_layout()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
 
-    FlexNode child = new();
-    child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.InsertChild(child, 0);
+    FlexNode childNode = new();
+    childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.InsertChild(childNode, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    child.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    child.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    childNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    childNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
 
     // Remove child - layout should be cleared and child marked dirty
-    root.RemoveChild(child);
+    rootNode.RemoveChild(childNode);
 
-    float.IsNaN(child.Layout.GetDimension(Dimension.Width)).ShouldBeTrue();
-    float.IsNaN(child.Layout.GetDimension(Dimension.Height)).ShouldBeTrue();
-    child.IsDirty.ShouldBeTrue();
+    float.IsNaN(childNode.Layout.GetDimension(Dimension.Width)).ShouldBeTrue();
+    float.IsNaN(childNode.Layout.GetDimension(Dimension.Height)).ShouldBeTrue();
+    childNode.IsDirty.ShouldBeTrue();
 
     // Reinsert the child and recalculate - layout should be valid again
-    root.InsertChild(child, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    rootNode.InsertChild(childNode, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    child.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
-    child.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
-    child.IsDirty.ShouldBeFalse();
+    childNode.Layout.GetDimension(Dimension.Width).ShouldBe(100f);
+    childNode.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
+    childNode.IsDirty.ShouldBeFalse();
   }
 }

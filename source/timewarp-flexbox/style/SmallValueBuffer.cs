@@ -29,8 +29,8 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
 {
   private ushort Count;
   private readonly uint[] Buffer;
-  private readonly BitArray WideElements;
-  private Overflow? OverflowStorage;
+  private readonly BitArray WideElementsBitArray;
+  private Overflow? StorageOverflow;
 
   /// <summary>
   /// Initializes a new empty SmallValueBuffer.
@@ -39,24 +39,24 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
   {
     int bufferSize = TBufferSize.Size;
     Buffer = new uint[bufferSize];
-    WideElements = new BitArray(bufferSize);
+    WideElementsBitArray = new BitArray(bufferSize);
     Count = 0;
-    OverflowStorage = null;
+    StorageOverflow = null;
   }
 
   /// <summary>
   /// Copy constructor - creates a deep copy of another buffer.
   /// </summary>
-  public SmallValueBuffer(SmallValueBuffer<TBufferSize> other)
+  public SmallValueBuffer(SmallValueBuffer<TBufferSize> otherSmallValueBuffer)
   {
-    ArgumentNullException.ThrowIfNull(other);
+    ArgumentNullException.ThrowIfNull(otherSmallValueBuffer);
 
     int bufferSize = TBufferSize.Size;
-    Count = other.Count;
+    Count = otherSmallValueBuffer.Count;
     Buffer = new uint[bufferSize];
-    Array.Copy(other.Buffer, Buffer, bufferSize);
-    WideElements = new BitArray(other.WideElements);
-    OverflowStorage = other.OverflowStorage is not null ? new Overflow(other.OverflowStorage) : null;
+    Array.Copy(otherSmallValueBuffer.Buffer, Buffer, bufferSize);
+    WideElementsBitArray = new BitArray(otherSmallValueBuffer.WideElementsBitArray);
+    StorageOverflow = otherSmallValueBuffer.StorageOverflow is not null ? new Overflow(otherSmallValueBuffer.StorageOverflow) : null;
   }
 
   /// <summary>
@@ -80,9 +80,9 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
       return index;
     }
 
-    OverflowStorage ??= new Overflow();
-    OverflowStorage.Buffer.Add(value);
-    OverflowStorage.WideElements.Add(false);
+    StorageOverflow ??= new Overflow();
+    StorageOverflow.Buffer.Add(value);
+    StorageOverflow.WideElements.Add(false);
     return index;
   }
 
@@ -107,11 +107,11 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
 
     if (lsbIndex < Buffer.Length)
     {
-      WideElements[lsbIndex] = true;
+      WideElementsBitArray[lsbIndex] = true;
     }
     else
     {
-      OverflowStorage!.WideElements[lsbIndex - Buffer.Length] = true;
+      StorageOverflow!.WideElements[lsbIndex - Buffer.Length] = true;
     }
 
     return lsbIndex;
@@ -132,12 +132,12 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
     else
     {
       int overflowIndex = index - Buffer.Length;
-      if (OverflowStorage is null || overflowIndex >= OverflowStorage.Buffer.Count)
+      if (StorageOverflow is null || overflowIndex >= StorageOverflow.Buffer.Count)
       {
         throw new ArgumentOutOfRangeException(nameof(index));
       }
 
-      OverflowStorage.Buffer[overflowIndex] = value;
+      StorageOverflow.Buffer[overflowIndex] = value;
     }
 
     return index;
@@ -153,9 +153,9 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
   /// <returns>The index where the value is stored (may be different if widening).</returns>
   public ushort Replace(ushort index, ulong value)
   {
-    bool isWide = index < WideElements.Length
-        ? WideElements[index]
-        : OverflowStorage!.WideElements[index - Buffer.Length];
+    bool isWide = index < WideElementsBitArray.Length
+        ? WideElementsBitArray[index]
+        : StorageOverflow!.WideElements[index - Buffer.Length];
 
     if (isWide)
     {
@@ -186,12 +186,12 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
     }
 
     int overflowIndex = index - Buffer.Length;
-    if (OverflowStorage is null || overflowIndex >= OverflowStorage.Buffer.Count)
+    if (StorageOverflow is null || overflowIndex >= StorageOverflow.Buffer.Count)
     {
       throw new ArgumentOutOfRangeException(nameof(index));
     }
 
-    return OverflowStorage.Buffer[overflowIndex];
+    return StorageOverflow.Buffer[overflowIndex];
   }
 
   /// <summary>
@@ -216,10 +216,10 @@ internal class SmallValueBuffer<TBufferSize> where TBufferSize : IBufferSize
 
     public Overflow() { }
 
-    public Overflow(Overflow other)
+    public Overflow(Overflow otherOverflow)
     {
-      Buffer = [.. other.Buffer];
-      WideElements = [.. other.WideElements];
+      Buffer = [.. otherOverflow.Buffer];
+      WideElements = [.. otherOverflow.WideElements];
     }
   }
 }
@@ -281,5 +281,5 @@ internal class SmallValueBuffer : SmallValueBuffer<BufferSize4>
   /// <summary>
   /// Copy constructor.
   /// </summary>
-  public SmallValueBuffer(SmallValueBuffer other) : base(other) { }
+  public SmallValueBuffer(SmallValueBuffer otherSmallValueBuffer) : base(otherSmallValueBuffer) { }
 }

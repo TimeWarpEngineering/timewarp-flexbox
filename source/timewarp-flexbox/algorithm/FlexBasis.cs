@@ -21,8 +21,8 @@ namespace TimeWarp.Flexbox;
 /// <param name="ownerWidth">Owner width for percentage calculations.</param>
 /// <param name="ownerHeight">Owner height for percentage calculations.</param>
 /// <param name="performLayout">Whether to perform full layout or just measurement.</param>
-/// <param name="reason">The reason for this layout pass.</param>
-/// <param name="layoutMarkerData">Layout statistics tracker.</param>
+/// <param name="layoutPassReason">The reason for this layout pass.</param>
+/// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
 /// <param name="depth">Current recursion depth.</param>
 /// <param name="generationCount">Current generation counter for cache invalidation.</param>
 /// <returns>True if the layout was performed, false if cached.</returns>
@@ -36,8 +36,8 @@ internal delegate bool CalculateLayoutInternalFunc(
     float ownerWidth,
     float ownerHeight,
     bool performLayout,
-    LayoutPassReason reason,
-    LayoutData layoutMarkerData,
+    LayoutPassReason layoutPassReason,
+    LayoutData layoutMarkerLayoutData,
     int depth,
     uint generationCount);
 
@@ -51,21 +51,21 @@ internal static class FlexBasis
   /// The delegate used for internal layout calculations.
   /// Must be set before calling ComputeFlexBasisForChild with measurement.
   /// </summary>
-  public static CalculateLayoutInternalFunc? CalculateLayoutInternal { get; set; }
+  public static CalculateLayoutInternalFunc? CalculateLayoutInternalFunc { get; set; }
 
   /// <summary>
   /// Computes the flex basis for a single child node.
   /// </summary>
   /// <param name="node">The parent node.</param>
-  /// <param name="child">The child node to compute flex basis for.</param>
+  /// <param name="childNode">The child node to compute flex basis for.</param>
   /// <param name="width">Available width.</param>
-  /// <param name="widthMode">Width sizing mode.</param>
+  /// <param name="widthSizingMode">Width sizing mode.</param>
   /// <param name="height">Available height.</param>
   /// <param name="ownerWidth">Owner width for percentage calculations.</param>
   /// <param name="ownerHeight">Owner height for percentage calculations.</param>
-  /// <param name="heightMode">Height sizing mode.</param>
+  /// <param name="heightSizingMode">Height sizing mode.</param>
   /// <param name="direction">Resolved direction.</param>
-  /// <param name="layoutMarkerData">Layout statistics tracker.</param>
+  /// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
   /// <param name="depth">Current recursion depth.</param>
   /// <param name="generationCount">Current generation counter.</param>
   /// <remarks>
@@ -78,24 +78,24 @@ internal static class FlexBasis
   /// </remarks>
   public static void ComputeFlexBasisForChild(
       Node node,
-      Node child,
+      Node childNode,
       float width,
-      SizingMode widthMode,
+      SizingMode widthSizingMode,
       float height,
       float ownerWidth,
       float ownerHeight,
-      SizingMode heightMode,
+      SizingMode heightSizingMode,
       Direction direction,
-      LayoutData layoutMarkerData,
+      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(child);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(childNode);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
-    FlexDirection mainAxis = node.Style.FlexDirection.ResolveDirection(direction);
-    bool isMainAxisRow = mainAxis.IsRow();
+    FlexDirection mainAxisFlexDirection = node.Style.FlexDirection.ResolveDirection(direction);
+    bool isMainAxisRow = mainAxisFlexDirection.IsRow();
     float mainAxisSize = isMainAxisRow ? width : height;
     float mainAxisOwnerSize = isMainAxisRow ? ownerWidth : ownerHeight;
 
@@ -104,45 +104,45 @@ internal static class FlexBasis
     SizingMode childWidthSizingMode;
     SizingMode childHeightSizingMode;
 
-    FloatOptional resolvedFlexBasis = child.ResolveFlexBasis(
+    FloatOptional resolvedFlexBasisFloatOptional = childNode.ResolveFlexBasis(
         direction,
-        mainAxis,
+        mainAxisFlexDirection,
         mainAxisOwnerSize,
         ownerWidth);
 
-    bool isRowStyleDimDefined = child.HasDefiniteLength(Dimension.Width, ownerWidth);
-    bool isColumnStyleDimDefined = child.HasDefiniteLength(Dimension.Height, ownerHeight);
+    bool isRowStyleDimDefined = childNode.HasDefiniteLength(Dimension.Width, ownerWidth);
+    bool isColumnStyleDimDefined = childNode.HasDefiniteLength(Dimension.Height, ownerHeight);
 
     // If flex basis is defined and main axis size is defined, use flex basis directly
-    if (resolvedFlexBasis.IsDefined && Comparison.IsDefined(mainAxisSize))
+    if (resolvedFlexBasisFloatOptional.IsDefined && Comparison.IsDefined(mainAxisSize))
     {
-      if (!child.Layout.ComputedFlexBasis.IsDefined ||
-          (child.Config.IsExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis) &&
-           child.Layout.ComputedFlexBasisGeneration != generationCount))
+      if (!childNode.Layout.ComputedFlexBasis.IsDefined ||
+          (childNode.Config.IsExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis) &&
+           childNode.Layout.ComputedFlexBasisGeneration != generationCount))
       {
-        FloatOptional paddingAndBorder = new(
-            BoundAxis.PaddingAndBorderForAxis(child, mainAxis, direction, ownerWidth));
-        child.SetLayoutComputedFlexBasis(
-            FloatOptionalExtensions.MaxOrDefined(resolvedFlexBasis, paddingAndBorder));
+        FloatOptional paddingAndBorderFloatOptional = new(
+            BoundAxis.PaddingAndBorderForAxis(childNode, mainAxisFlexDirection, direction, ownerWidth));
+        childNode.SetLayoutComputedFlexBasis(
+            FloatOptionalExtensions.MaxOrDefined(resolvedFlexBasisFloatOptional, paddingAndBorderFloatOptional));
       }
     }
     else if (isMainAxisRow && isRowStyleDimDefined)
     {
       // The width is definite, so use that as the flex basis
-      FloatOptional paddingAndBorder = new(
-          BoundAxis.PaddingAndBorderForAxis(child, FlexDirection.Row, direction, ownerWidth));
-      child.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
-          child.GetResolvedDimension(direction, Dimension.Width, ownerWidth, ownerWidth),
-          paddingAndBorder));
+      FloatOptional paddingAndBorderFloatOptional = new(
+          BoundAxis.PaddingAndBorderForAxis(childNode, FlexDirection.Row, direction, ownerWidth));
+      childNode.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
+          childNode.GetResolvedDimension(direction, Dimension.Width, ownerWidth, ownerWidth),
+          paddingAndBorderFloatOptional));
     }
     else if (!isMainAxisRow && isColumnStyleDimDefined)
     {
       // The height is definite, so use that as the flex basis
-      FloatOptional paddingAndBorder = new(
-          BoundAxis.PaddingAndBorderForAxis(child, FlexDirection.Column, direction, ownerWidth));
-      child.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
-          child.GetResolvedDimension(direction, Dimension.Height, ownerHeight, ownerWidth),
-          paddingAndBorder));
+      FloatOptional paddingAndBorderFloatOptional = new(
+          BoundAxis.PaddingAndBorderForAxis(childNode, FlexDirection.Column, direction, ownerWidth));
+      childNode.SetLayoutComputedFlexBasis(FloatOptionalExtensions.MaxOrDefined(
+          childNode.GetResolvedDimension(direction, Dimension.Height, ownerHeight, ownerWidth),
+          paddingAndBorderFloatOptional));
     }
     else
     {
@@ -153,19 +153,19 @@ internal static class FlexBasis
       childWidthSizingMode = SizingMode.MaxContent;
       childHeightSizingMode = SizingMode.MaxContent;
 
-      float marginRow = child.Style.ComputeMarginForAxis(FlexDirection.Row, ownerWidth);
-      float marginColumn = child.Style.ComputeMarginForAxis(FlexDirection.Column, ownerWidth);
+      float marginRow = childNode.Style.ComputeMarginForAxis(FlexDirection.Row, ownerWidth);
+      float marginColumn = childNode.Style.ComputeMarginForAxis(FlexDirection.Column, ownerWidth);
 
       if (isRowStyleDimDefined)
       {
-        childWidth = child.GetResolvedDimension(direction, Dimension.Width, ownerWidth, ownerWidth).Unwrap() +
+        childWidth = childNode.GetResolvedDimension(direction, Dimension.Width, ownerWidth, ownerWidth).Unwrap() +
                      marginRow;
         childWidthSizingMode = SizingMode.StretchFit;
       }
 
       if (isColumnStyleDimDefined)
       {
-        childHeight = child.GetResolvedDimension(direction, Dimension.Height, ownerHeight, ownerWidth).Unwrap() +
+        childHeight = childNode.GetResolvedDimension(direction, Dimension.Height, ownerHeight, ownerWidth).Unwrap() +
                       marginColumn;
         childHeightSizingMode = SizingMode.StretchFit;
       }
@@ -193,59 +193,59 @@ internal static class FlexBasis
       }
 
       // Handle aspect ratio
-      FloatOptional childAspectRatio = child.Style.AspectRatio;
-      if (childAspectRatio.IsDefined)
+      FloatOptional childAspectRatioFloatOptional = childNode.Style.AspectRatio;
+      if (childAspectRatioFloatOptional.IsDefined)
       {
         if (!isMainAxisRow && childWidthSizingMode == SizingMode.StretchFit)
         {
           childHeight = marginColumn +
-                        (childWidth - marginRow) / childAspectRatio.Unwrap();
+                        (childWidth - marginRow) / childAspectRatioFloatOptional.Unwrap();
           childHeightSizingMode = SizingMode.StretchFit;
         }
         else if (isMainAxisRow && childHeightSizingMode == SizingMode.StretchFit)
         {
           childWidth = marginRow +
-                       (childHeight - marginColumn) * childAspectRatio.Unwrap();
+                       (childHeight - marginColumn) * childAspectRatioFloatOptional.Unwrap();
           childWidthSizingMode = SizingMode.StretchFit;
         }
       }
 
       // If child has no defined size in the cross axis and is set to stretch, set
       // the cross axis to be measured exactly with the available inner width
-      bool hasExactWidth = Comparison.IsDefined(width) && widthMode == SizingMode.StretchFit;
+      bool hasExactWidth = Comparison.IsDefined(width) && widthSizingMode == SizingMode.StretchFit;
       bool childWidthStretch =
-          AlignUtils.ResolveChildAlignment(node, child) == Align.Stretch &&
+          AlignUtils.ResolveChildAlignment(node, childNode) == Align.Stretch &&
           childWidthSizingMode != SizingMode.StretchFit;
       if (!isMainAxisRow && !isRowStyleDimDefined && hasExactWidth && childWidthStretch)
       {
         childWidth = width;
         childWidthSizingMode = SizingMode.StretchFit;
-        if (childAspectRatio.IsDefined)
+        if (childAspectRatioFloatOptional.IsDefined)
         {
-          childHeight = (childWidth - marginRow) / childAspectRatio.Unwrap();
+          childHeight = (childWidth - marginRow) / childAspectRatioFloatOptional.Unwrap();
           childHeightSizingMode = SizingMode.StretchFit;
         }
       }
 
-      bool hasExactHeight = Comparison.IsDefined(height) && heightMode == SizingMode.StretchFit;
+      bool hasExactHeight = Comparison.IsDefined(height) && heightSizingMode == SizingMode.StretchFit;
       bool childHeightStretch =
-          AlignUtils.ResolveChildAlignment(node, child) == Align.Stretch &&
+          AlignUtils.ResolveChildAlignment(node, childNode) == Align.Stretch &&
           childHeightSizingMode != SizingMode.StretchFit;
       if (isMainAxisRow && !isColumnStyleDimDefined && hasExactHeight && childHeightStretch)
       {
         childHeight = height;
         childHeightSizingMode = SizingMode.StretchFit;
 
-        if (childAspectRatio.IsDefined)
+        if (childAspectRatioFloatOptional.IsDefined)
         {
-          childWidth = (childHeight - marginColumn) * childAspectRatio.Unwrap();
+          childWidth = (childHeight - marginColumn) * childAspectRatioFloatOptional.Unwrap();
           childWidthSizingMode = SizingMode.StretchFit;
         }
       }
 
       // Apply max size constraints
       LayoutHelpers.ConstrainMaxSizeForMode(
-          child,
+          childNode,
           direction,
           FlexDirection.Row,
           ownerWidth,
@@ -253,7 +253,7 @@ internal static class FlexBasis
           ref childWidthSizingMode,
           ref childWidth);
       LayoutHelpers.ConstrainMaxSizeForMode(
-          child,
+          childNode,
           direction,
           FlexDirection.Column,
           ownerHeight,
@@ -263,11 +263,11 @@ internal static class FlexBasis
 
       // Measure the child
       YogaAssert.Assert(
-          CalculateLayoutInternal is not null,
+          CalculateLayoutInternalFunc is not null,
           "CalculateLayoutInternal delegate must be set before computing flex basis");
 
-      CalculateLayoutInternal(
-          child,
+      CalculateLayoutInternalFunc(
+          childNode,
           childWidth,
           childHeight,
           direction,
@@ -277,17 +277,17 @@ internal static class FlexBasis
           ownerHeight,
           false, // performLayout = false for measurement
           LayoutPassReason.MeasureChild,
-          layoutMarkerData,
+          layoutMarkerLayoutData,
           depth,
           generationCount);
 
-      child.SetLayoutComputedFlexBasis(new FloatOptional(
+      childNode.SetLayoutComputedFlexBasis(new FloatOptional(
           Comparison.MaxOrDefined(
-              child.Layout.GetMeasuredDimension(mainAxis.GetDimension()),
-              BoundAxis.PaddingAndBorderForAxis(child, mainAxis, direction, ownerWidth))));
+              childNode.Layout.GetMeasuredDimension(mainAxisFlexDirection.GetDimension()),
+              BoundAxis.PaddingAndBorderForAxis(childNode, mainAxisFlexDirection, direction, ownerWidth))));
     }
 
-    child.SetLayoutComputedFlexBasisGeneration(generationCount);
+    childNode.SetLayoutComputedFlexBasisGeneration(generationCount);
   }
 
   /// <summary>
@@ -299,9 +299,9 @@ internal static class FlexBasis
   /// <param name="widthSizingMode">Width sizing mode.</param>
   /// <param name="heightSizingMode">Height sizing mode.</param>
   /// <param name="direction">Resolved direction.</param>
-  /// <param name="mainAxis">Main flex direction axis.</param>
+  /// <param name="mainAxisFlexDirection">Main flex direction axis.</param>
   /// <param name="performLayout">Whether to perform full layout (sets initial positions).</param>
-  /// <param name="layoutMarkerData">Layout statistics tracker.</param>
+  /// <param name="layoutMarkerLayoutData">Layout statistics tracker.</param>
   /// <param name="depth">Current recursion depth.</param>
   /// <param name="generationCount">Current generation counter.</param>
   /// <returns>The total outer flex basis (sum of all children's flex basis + margins).</returns>
@@ -321,49 +321,49 @@ internal static class FlexBasis
       SizingMode widthSizingMode,
       SizingMode heightSizingMode,
       Direction direction,
-      FlexDirection mainAxis,
+      FlexDirection mainAxisFlexDirection,
       bool performLayout,
-      LayoutData layoutMarkerData,
+      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     float totalOuterFlexBasis = 0.0f;
-    Node? singleFlexChild = null;
-    bool isMainAxisRow = mainAxis.IsRow();
+    Node? singleFlexChildNode = null;
+    bool isMainAxisRow = mainAxisFlexDirection.IsRow();
     float mainAxisAvailableSize = isMainAxisRow ? availableInnerWidth : availableInnerHeight;
 
     // Determine sizing mode for main dimension
-    SizingMode sizingModeMainDim = isMainAxisRow ? widthSizingMode : heightSizingMode;
+    SizingMode mainDimSizingMode = isMainAxisRow ? widthSizingMode : heightSizingMode;
 
     // If we're sizing to the content (StretchFit with defined available space),
     // look for a single flex child optimization
-    if (sizingModeMainDim == SizingMode.StretchFit)
+    if (mainDimSizingMode == SizingMode.StretchFit)
     {
-      foreach (Node child in node.LayoutChildren)
+      foreach (Node childNode in node.LayoutLayoutableChildren)
       {
-        if (child.Style.Display == Display.None)
+        if (childNode.Style.Display == Display.None)
         {
           continue;
         }
 
-        if (child.IsNodeFlexible())
+        if (childNode.IsNodeFlexible())
         {
-          if (singleFlexChild is not null ||
-              Comparison.InexactEquals(child.ResolveFlexGrow(), 0.0f) ||
-              Comparison.InexactEquals(child.ResolveFlexShrink(), 0.0f))
+          if (singleFlexChildNode is not null ||
+              Comparison.InexactEquals(childNode.ResolveFlexGrow(), 0.0f) ||
+              Comparison.InexactEquals(childNode.ResolveFlexShrink(), 0.0f))
           {
             // There is already a flexible child, or this flexible child
             // doesn't have both flexGrow and flexShrink set, so we can't
             // optimize
-            singleFlexChild = null;
+            singleFlexChildNode = null;
             break;
           }
           else
           {
-            singleFlexChild = child;
+            singleFlexChildNode = childNode;
           }
         }
       }
@@ -372,11 +372,11 @@ internal static class FlexBasis
     float ownerWidth = isMainAxisRow ? availableInnerWidth : availableInnerHeight;
     float ownerHeight = isMainAxisRow ? availableInnerHeight : availableInnerWidth;
 
-    foreach (Node child in node.LayoutChildren)
+    foreach (Node childNode in node.LayoutLayoutableChildren)
     {
-      child.ProcessDimensions();
+      childNode.ProcessDimensions();
 
-      if (child.Style.Display == Display.None)
+      if (childNode.Style.Display == Display.None)
       {
         // Only mutate display:none children during layout passes. Zeroing them
         // out during measure-only passes contributes nothing to the measurement,
@@ -384,9 +384,9 @@ internal static class FlexBasis
         // visit, leaking the flag into lazily-shared clones.
         if (performLayout)
         {
-          LayoutHelpers.ZeroOutLayoutRecursively(child);
-          child.HasNewLayout = true;
-          child.SetDirty(false);
+          LayoutHelpers.ZeroOutLayoutRecursively(childNode);
+          childNode.HasNewLayout = true;
+          childNode.SetDirty(false);
         }
 
         continue;
@@ -395,25 +395,25 @@ internal static class FlexBasis
       // Set the initial position (relative to the owner) when performing layout
       if (performLayout)
       {
-        Direction childDirection = child.ResolveDirection(direction);
-        child.SetPosition(childDirection, availableInnerWidth, availableInnerHeight);
+        Direction childDirection = childNode.ResolveDirection(direction);
+        childNode.SetPosition(childDirection, availableInnerWidth, availableInnerHeight);
       }
 
-      if (child.Style.PositionType == PositionType.Absolute)
+      if (childNode.Style.PositionType == PositionType.Absolute)
       {
         continue;
       }
 
       // Single flex child optimization: set flex basis to 0
-      if (child == singleFlexChild)
+      if (childNode == singleFlexChildNode)
       {
-        child.SetLayoutComputedFlexBasis(new FloatOptional(0));
+        childNode.SetLayoutComputedFlexBasis(new FloatOptional(0));
       }
       else
       {
         ComputeFlexBasisForChild(
             node,
-            child,
+            childNode,
             availableInnerWidth,
             widthSizingMode,
             availableInnerHeight,
@@ -421,20 +421,20 @@ internal static class FlexBasis
             availableInnerHeight,
             heightSizingMode,
             direction,
-            layoutMarkerData,
+            layoutMarkerLayoutData,
             depth + 1,
             generationCount);
       }
 
       totalOuterFlexBasis +=
           BoundAxis.BoundAxisWithinMinAndMax(
-              child,
+              childNode,
               direction,
-              mainAxis,
-              child.Layout.ComputedFlexBasis,
+              mainAxisFlexDirection,
+              childNode.Layout.ComputedFlexBasis,
               mainAxisAvailableSize,
               availableInnerWidth).Unwrap() +
-          child.Style.ComputeMarginForAxis(mainAxis, availableInnerWidth);
+          childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth);
     }
 
     return totalOuterFlexBasis;

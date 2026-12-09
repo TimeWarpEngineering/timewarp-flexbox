@@ -435,16 +435,16 @@ public class YGEnumsTests
 
   public void ErrataShouldSupportBitwiseOr()
   {
-    Errata combined = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize;
-    ((int)combined).ShouldBe(5); // 1 | 4 = 5
+    Errata combinedErrata = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize;
+    ((int)combinedErrata).ShouldBe(5); // 1 | 4 = 5
   }
 
   public void ErrataShouldSupportHasFlag()
   {
-    Errata combined = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize;
-    combined.HasFlag(Errata.StretchFlexBasis).ShouldBeTrue();
-    combined.HasFlag(Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
-    combined.HasFlag(Errata.AbsolutePositionWithoutInsetsExcludesPadding).ShouldBeFalse();
+    Errata combinedErrata = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize;
+    combinedErrata.HasFlag(Errata.StretchFlexBasis).ShouldBeTrue();
+    combinedErrata.HasFlag(Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
+    combinedErrata.HasFlag(Errata.AbsolutePositionWithoutInsetsExcludesPadding).ShouldBeFalse();
   }
 
   #endregion

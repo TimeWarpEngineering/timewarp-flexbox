@@ -37,7 +37,7 @@ public class BaselineTests
   public void IsBaselineLayoutShouldReturnTrueWhenChildHasAlignSelfBaseline()
   {
     // Arrange
-    FlexNode parent = new()
+    FlexNode parentNode = new()
     {
       Style =
             {
@@ -46,7 +46,7 @@ public class BaselineTests
             }
     };
 
-    FlexNode child = new()
+    FlexNode childNode = new()
     {
       Style =
             {
@@ -54,10 +54,10 @@ public class BaselineTests
                 PositionType = PositionType.Relative // Not absolute
             }
     };
-    parent.InsertChild(child, parent.GetChildCount());
+    parentNode.InsertChild(childNode, parentNode.GetChildCount());
 
     // Act
-    bool result = Baseline.IsBaselineLayout(parent);
+    bool result = Baseline.IsBaselineLayout(parentNode);
 
     // Assert
     result.ShouldBeTrue();
@@ -131,7 +131,7 @@ public class BaselineTests
   public void IsBaselineLayoutShouldIgnoreAbsolutePositionedChildren()
   {
     // Arrange
-    FlexNode parent = new()
+    FlexNode parentNode = new()
     {
       Style =
             {
@@ -141,7 +141,7 @@ public class BaselineTests
     };
 
     // Absolute child with baseline alignment should be ignored
-    FlexNode absoluteChild = new()
+    FlexNode absoluteChildNode = new()
     {
       Style =
             {
@@ -149,10 +149,10 @@ public class BaselineTests
                 PositionType = PositionType.Absolute
             }
     };
-    parent.InsertChild(absoluteChild, parent.GetChildCount());
+    parentNode.InsertChild(absoluteChildNode, parentNode.GetChildCount());
 
     // Act
-    bool result = Baseline.IsBaselineLayout(parent);
+    bool result = Baseline.IsBaselineLayout(parentNode);
 
     // Assert - Should be false because absolute children are ignored
     result.ShouldBeFalse();
@@ -203,16 +203,16 @@ public class BaselineTests
   public void CalculateBaselineShouldUseFirstNonAbsoluteChildAsDefault()
   {
     // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 200f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Height, 50f);
-    child.SetLayoutPosition(10f, PhysicalEdge.Top);
-    parent.InsertChild(child, parent.GetChildCount());
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Height, 50f);
+    childNode.SetLayoutPosition(10f, PhysicalEdge.Top);
+    parentNode.InsertChild(childNode, parentNode.GetChildCount());
 
     // Act
-    float baseline = Baseline.CalculateBaseline(parent);
+    float baseline = Baseline.CalculateBaseline(parentNode);
 
     // Assert - Child baseline (50, its height) + top position (10) = 60
     baseline.ShouldBe(60f);
@@ -225,7 +225,7 @@ public class BaselineTests
   public void CalculateBaselineShouldPreferChildWithBaselineAlignment()
   {
     // Arrange
-    FlexNode parent = new()
+    FlexNode parentNode = new()
     {
       Style =
             {
@@ -233,25 +233,25 @@ public class BaselineTests
                 AlignItems = Align.FlexStart
             }
     };
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 200f);
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 200f);
 
     // First child without baseline alignment
-    FlexNode child1 = new();
-    child1.Layout.SetMeasuredDimension(Dimension.Height, 30f);
-    child1.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parent.InsertChild(child1, parent.GetChildCount());
+    FlexNode child1Node = new();
+    child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
+    child1Node.SetLayoutPosition(0f, PhysicalEdge.Top);
+    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
 
     // Second child with baseline alignment (should be preferred)
-    FlexNode child2 = new()
+    FlexNode child2Node = new()
     {
       Style = { AlignSelf = Align.Baseline }
     };
-    child2.Layout.SetMeasuredDimension(Dimension.Height, 40f);
-    child2.SetLayoutPosition(20f, PhysicalEdge.Top);
-    parent.InsertChild(child2, parent.GetChildCount());
+    child2Node.Layout.SetMeasuredDimension(Dimension.Height, 40f);
+    child2Node.SetLayoutPosition(20f, PhysicalEdge.Top);
+    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
 
     // Act
-    float baseline = Baseline.CalculateBaseline(parent);
+    float baseline = Baseline.CalculateBaseline(parentNode);
 
     // Assert - Should use child2: height (40) + top (20) = 60
     baseline.ShouldBe(60f);
@@ -264,29 +264,29 @@ public class BaselineTests
   public void CalculateBaselineShouldSkipAbsolutePositionedChildren()
   {
     // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 200f);
 
     // Absolute child should be skipped
-    FlexNode absoluteChild = new()
+    FlexNode absoluteChildNode = new()
     {
       Style = { PositionType = PositionType.Absolute }
     };
-    absoluteChild.Layout.SetMeasuredDimension(Dimension.Height, 100f);
-    absoluteChild.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parent.InsertChild(absoluteChild, parent.GetChildCount());
+    absoluteChildNode.Layout.SetMeasuredDimension(Dimension.Height, 100f);
+    absoluteChildNode.SetLayoutPosition(0f, PhysicalEdge.Top);
+    parentNode.InsertChild(absoluteChildNode, parentNode.GetChildCount());
 
     // Relative child should be used
-    FlexNode relativeChild = new()
+    FlexNode relativeChildNode = new()
     {
       Style = { PositionType = PositionType.Relative }
     };
-    relativeChild.Layout.SetMeasuredDimension(Dimension.Height, 50f);
-    relativeChild.SetLayoutPosition(10f, PhysicalEdge.Top);
-    parent.InsertChild(relativeChild, parent.GetChildCount());
+    relativeChildNode.Layout.SetMeasuredDimension(Dimension.Height, 50f);
+    relativeChildNode.SetLayoutPosition(10f, PhysicalEdge.Top);
+    parentNode.InsertChild(relativeChildNode, parentNode.GetChildCount());
 
     // Act
-    float baseline = Baseline.CalculateBaseline(parent);
+    float baseline = Baseline.CalculateBaseline(parentNode);
 
     // Assert - Should use relative child: height (50) + top (10) = 60
     baseline.ShouldBe(60f);
@@ -299,24 +299,24 @@ public class BaselineTests
   public void CalculateBaselineShouldPreferReferenceBaselineChild()
   {
     // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 200f);
 
     // First child
-    FlexNode child1 = new();
-    child1.Layout.SetMeasuredDimension(Dimension.Height, 30f);
-    child1.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parent.InsertChild(child1, parent.GetChildCount());
+    FlexNode child1Node = new();
+    child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
+    child1Node.SetLayoutPosition(0f, PhysicalEdge.Top);
+    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
 
     // Second child marked as reference baseline
-    FlexNode child2 = new();
-    child2.IsReferenceBaseline = true;
-    child2.Layout.SetMeasuredDimension(Dimension.Height, 40f);
-    child2.SetLayoutPosition(25f, PhysicalEdge.Top);
-    parent.InsertChild(child2, parent.GetChildCount());
+    FlexNode child2Node = new();
+    child2Node.IsReferenceBaseline = true;
+    child2Node.Layout.SetMeasuredDimension(Dimension.Height, 40f);
+    child2Node.SetLayoutPosition(25f, PhysicalEdge.Top);
+    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
 
     // Act
-    float baseline = Baseline.CalculateBaseline(parent);
+    float baseline = Baseline.CalculateBaseline(parentNode);
 
     // Assert - Should use reference baseline child: height (40) + top (25) = 65
     baseline.ShouldBe(65f);
@@ -329,25 +329,25 @@ public class BaselineTests
   public void CalculateBaselineShouldOnlyConsiderFirstLineChildren()
   {
     // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 200f);
 
     // Child on line 0
-    FlexNode child1 = new();
-    child1.LineIndex = 0;
-    child1.Layout.SetMeasuredDimension(Dimension.Height, 30f);
-    child1.SetLayoutPosition(5f, PhysicalEdge.Top);
-    parent.InsertChild(child1, parent.GetChildCount());
+    FlexNode child1Node = new();
+    child1Node.LineIndex = 0;
+    child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
+    child1Node.SetLayoutPosition(5f, PhysicalEdge.Top);
+    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
 
     // Child on line 1 - should be ignored
-    FlexNode child2 = new();
-    child2.LineIndex = 1;
-    child2.Layout.SetMeasuredDimension(Dimension.Height, 100f);
-    child2.SetLayoutPosition(50f, PhysicalEdge.Top);
-    parent.InsertChild(child2, parent.GetChildCount());
+    FlexNode child2Node = new();
+    child2Node.LineIndex = 1;
+    child2Node.Layout.SetMeasuredDimension(Dimension.Height, 100f);
+    child2Node.SetLayoutPosition(50f, PhysicalEdge.Top);
+    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
 
     // Act
-    float baseline = Baseline.CalculateBaseline(parent);
+    float baseline = Baseline.CalculateBaseline(parentNode);
 
     // Assert - Should use child1 (line 0): height (30) + top (5) = 35
     baseline.ShouldBe(35f);
