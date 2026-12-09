@@ -6,17 +6,24 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// CalculateLayoutImpl follows the 11 steps of the flexbox algorithm in order:
+// 1 values for the rest of the algorithm, 2 available main and cross size, 3 flex basis per item,
+// 4 collect items into flex lines, 5 resolve flexible lengths on the main axis, 6 main-axis
+// justification and cross-axis size, 7 cross-axis alignment, 8 multi-line content alignment, 9 final
+// dimensions, 10 trailing positions for reversed axes, 11 sizing and positioning absolute children.
+// - Early returns, in order: node has a measure function, node has no children, fixed size (measure
+//   only). Everything after them is real work.
+// - Wrap-reverse flips positions after step 9.
+// - Line height: a child is re-measured with the line height, because it was only measured with the
+//   owner's height until the line was known.
+// - The wrapper delegates to CalculateLayout so the layout and measurement caches apply.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// The core layout algorithm implementation.
-/// Implements all 11 steps of the flexbox layout algorithm.
-/// </summary>
 internal static class CalculateLayoutCore
 {
-  /// <summary>
-  /// The main recursive layout function that implements the 11-step flexbox algorithm.
-  /// </summary>
   public static void Calculate(
       Node node,
       float availableWidth,
@@ -27,15 +34,14 @@ internal static class CalculateLayoutCore
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason reason,
-      LayoutData layoutMarkerData,
+      LayoutPassReason layoutPassReason,
+      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
-    // Assertions
     YogaAssert.Assert(
         node,
         !float.IsNaN(availableWidth) || widthSizingMode == SizingMode.MaxContent,
@@ -47,49 +53,44 @@ internal static class CalculateLayoutCore
 
     if (performLayout)
     {
-      layoutMarkerData.Layouts++;
+      layoutMarkerLayoutData.Layouts++;
     }
     else
     {
-      layoutMarkerData.Measures++;
+      layoutMarkerLayoutData.Measures++;
     }
 
-    // Set the resolved direction in the node's layout.
     Direction direction = node.ResolveDirection(ownerDirection);
     node.Layout.SetDirection(direction);
 
-    FlexDirection flexRowDirection = FlexDirection.Row.ResolveDirection(direction);
-    FlexDirection flexColumnDirection = FlexDirection.Column.ResolveDirection(direction);
+    FlexDirection flexRowFlexDirection = FlexDirection.Row.ResolveDirection(direction);
+    FlexDirection flexColumnFlexDirection = FlexDirection.Column.ResolveDirection(direction);
 
-    PhysicalEdge startEdge = direction == Direction.LTR ? PhysicalEdge.Left : PhysicalEdge.Right;
-    PhysicalEdge endEdge = direction == Direction.LTR ? PhysicalEdge.Right : PhysicalEdge.Left;
+    PhysicalEdge startPhysicalEdge = direction == Direction.LTR ? PhysicalEdge.Left : PhysicalEdge.Right;
+    PhysicalEdge endPhysicalEdge = direction == Direction.LTR ? PhysicalEdge.Right : PhysicalEdge.Left;
 
-    // Set margins
-    float marginRowLeading = node.Style.ComputeInlineStartMargin(flexRowDirection, direction, ownerWidth);
-    node.Layout.SetMargin(startEdge, marginRowLeading);
-    float marginRowTrailing = node.Style.ComputeInlineEndMargin(flexRowDirection, direction, ownerWidth);
-    node.Layout.SetMargin(endEdge, marginRowTrailing);
-    float marginColumnLeading = node.Style.ComputeInlineStartMargin(flexColumnDirection, direction, ownerWidth);
+    float marginRowLeading = node.Style.ComputeInlineStartMargin(flexRowFlexDirection, direction, ownerWidth);
+    node.Layout.SetMargin(startPhysicalEdge, marginRowLeading);
+    float marginRowTrailing = node.Style.ComputeInlineEndMargin(flexRowFlexDirection, direction, ownerWidth);
+    node.Layout.SetMargin(endPhysicalEdge, marginRowTrailing);
+    float marginColumnLeading = node.Style.ComputeInlineStartMargin(flexColumnFlexDirection, direction, ownerWidth);
     node.Layout.SetMargin(PhysicalEdge.Top, marginColumnLeading);
-    float marginColumnTrailing = node.Style.ComputeInlineEndMargin(flexColumnDirection, direction, ownerWidth);
+    float marginColumnTrailing = node.Style.ComputeInlineEndMargin(flexColumnFlexDirection, direction, ownerWidth);
     node.Layout.SetMargin(PhysicalEdge.Bottom, marginColumnTrailing);
 
     float marginAxisRow = marginRowLeading + marginRowTrailing;
     float marginAxisColumn = marginColumnLeading + marginColumnTrailing;
 
-    // Set borders
-    node.Layout.SetBorder(startEdge, node.Style.ComputeInlineStartBorder(flexRowDirection, direction));
-    node.Layout.SetBorder(endEdge, node.Style.ComputeInlineEndBorder(flexRowDirection, direction));
-    node.Layout.SetBorder(PhysicalEdge.Top, node.Style.ComputeInlineStartBorder(flexColumnDirection, direction));
-    node.Layout.SetBorder(PhysicalEdge.Bottom, node.Style.ComputeInlineEndBorder(flexColumnDirection, direction));
+    node.Layout.SetBorder(startPhysicalEdge, node.Style.ComputeInlineStartBorder(flexRowFlexDirection, direction));
+    node.Layout.SetBorder(endPhysicalEdge, node.Style.ComputeInlineEndBorder(flexRowFlexDirection, direction));
+    node.Layout.SetBorder(PhysicalEdge.Top, node.Style.ComputeInlineStartBorder(flexColumnFlexDirection, direction));
+    node.Layout.SetBorder(PhysicalEdge.Bottom, node.Style.ComputeInlineEndBorder(flexColumnFlexDirection, direction));
 
-    // Set paddings
-    node.Layout.SetPadding(startEdge, node.Style.ComputeInlineStartPadding(flexRowDirection, direction, ownerWidth));
-    node.Layout.SetPadding(endEdge, node.Style.ComputeInlineEndPadding(flexRowDirection, direction, ownerWidth));
-    node.Layout.SetPadding(PhysicalEdge.Top, node.Style.ComputeInlineStartPadding(flexColumnDirection, direction, ownerWidth));
-    node.Layout.SetPadding(PhysicalEdge.Bottom, node.Style.ComputeInlineEndPadding(flexColumnDirection, direction, ownerWidth));
+    node.Layout.SetPadding(startPhysicalEdge, node.Style.ComputeInlineStartPadding(flexRowFlexDirection, direction, ownerWidth));
+    node.Layout.SetPadding(endPhysicalEdge, node.Style.ComputeInlineEndPadding(flexRowFlexDirection, direction, ownerWidth));
+    node.Layout.SetPadding(PhysicalEdge.Top, node.Style.ComputeInlineStartPadding(flexColumnFlexDirection, direction, ownerWidth));
+    node.Layout.SetPadding(PhysicalEdge.Bottom, node.Style.ComputeInlineEndPadding(flexColumnFlexDirection, direction, ownerWidth));
 
-    // Early return: node has measure function
     if (node.HasMeasureFunc)
     {
       MeasureNode.MeasureNodeWithMeasureFunc(
@@ -101,8 +102,8 @@ internal static class CalculateLayoutCore
           heightSizingMode,
           ownerWidth,
           ownerHeight,
-          layoutMarkerData,
-          reason);
+          layoutMarkerLayoutData,
+          layoutPassReason);
 
       LayoutHelpers.CleanupContentsNodesRecursively(node, performLayout);
       return;
@@ -110,7 +111,6 @@ internal static class CalculateLayoutCore
 
     int childCount = node.LayoutChildCount;
 
-    // Early return: no children
     if (childCount == 0)
     {
       MeasureNode.MeasureNodeWithoutChildren(
@@ -127,7 +127,6 @@ internal static class CalculateLayoutCore
       return;
     }
 
-    // Early return: fixed size optimization (measure only)
     if (!performLayout &&
         MeasureNode.MeasureNodeWithFixedSize(
             node,
@@ -143,31 +142,28 @@ internal static class CalculateLayoutCore
       return;
     }
 
-    // At this point we know we're going to perform work.
     node.CloneChildrenIfNeeded();
     node.Layout.SetHadOverflow(false);
     LayoutHelpers.CleanupContentsNodesRecursively(node, performLayout);
 
-    // STEP 1: CALCULATE VALUES FOR REMAINDER OF ALGORITHM
-    FlexDirection mainAxis = node.Style.FlexDirection.ResolveDirection(direction);
-    FlexDirection crossAxis = mainAxis.ResolveCrossDirection(direction);
-    bool isMainAxisRow = mainAxis.IsRow();
+    FlexDirection mainAxisFlexDirection = node.Style.FlexDirection.ResolveDirection(direction);
+    FlexDirection crossAxisFlexDirection = mainAxisFlexDirection.ResolveCrossDirection(direction);
+    bool isMainAxisRow = mainAxisFlexDirection.IsRow();
     bool isNodeFlexWrap = node.Style.FlexWrap != Wrap.NoWrap;
 
     float mainAxisOwnerSize = isMainAxisRow ? ownerWidth : ownerHeight;
     float crossAxisOwnerSize = isMainAxisRow ? ownerHeight : ownerWidth;
 
-    float paddingAndBorderAxisMain = BoundAxis.PaddingAndBorderForAxis(node, mainAxis, direction, ownerWidth);
-    float paddingAndBorderAxisCross = BoundAxis.PaddingAndBorderForAxis(node, crossAxis, direction, ownerWidth);
-    float leadingPaddingAndBorderCross = node.Style.ComputeFlexStartPaddingAndBorder(crossAxis, direction, ownerWidth);
+    float paddingAndBorderAxisMain = BoundAxis.PaddingAndBorderForAxis(node, mainAxisFlexDirection, direction, ownerWidth);
+    float paddingAndBorderAxisCross = BoundAxis.PaddingAndBorderForAxis(node, crossAxisFlexDirection, direction, ownerWidth);
+    float leadingPaddingAndBorderCross = node.Style.ComputeFlexStartPaddingAndBorder(crossAxisFlexDirection, direction, ownerWidth);
 
-    SizingMode sizingModeMainDim = isMainAxisRow ? widthSizingMode : heightSizingMode;
-    SizingMode sizingModeCrossDim = isMainAxisRow ? heightSizingMode : widthSizingMode;
+    SizingMode mainDimSizingMode = isMainAxisRow ? widthSizingMode : heightSizingMode;
+    SizingMode crossDimSizingMode = isMainAxisRow ? heightSizingMode : widthSizingMode;
 
     float paddingAndBorderAxisRow = isMainAxisRow ? paddingAndBorderAxisMain : paddingAndBorderAxisCross;
     float paddingAndBorderAxisColumn = isMainAxisRow ? paddingAndBorderAxisCross : paddingAndBorderAxisMain;
 
-    // STEP 2: DETERMINE AVAILABLE SIZE IN MAIN AND CROSS DIRECTIONS
     float availableInnerWidth = LayoutHelpers.CalculateAvailableInnerDimension(
         node, direction, Dimension.Width,
         availableWidth - marginAxisRow, paddingAndBorderAxisRow,
@@ -181,57 +177,52 @@ internal static class CalculateLayoutCore
     float availableInnerMainDim = isMainAxisRow ? availableInnerWidth : availableInnerHeight;
     float availableInnerCrossDim = isMainAxisRow ? availableInnerHeight : availableInnerWidth;
 
-    // STEP 3: DETERMINE FLEX BASIS FOR EACH ITEM
     float totalMainDim = FlexBasis.ComputeFlexBasisForChildren(
         node, availableInnerWidth, availableInnerHeight,
         widthSizingMode, heightSizingMode,
-        direction, mainAxis, performLayout,
-        layoutMarkerData, depth, (uint)generationCount);
+        direction, mainAxisFlexDirection, performLayout,
+        layoutMarkerLayoutData, depth, (uint)generationCount);
 
     if (childCount > 1)
     {
-      totalMainDim += node.Style.ComputeGapForAxis(mainAxis, availableInnerMainDim) * (childCount - 1);
+      totalMainDim += node.Style.ComputeGapForAxis(mainAxisFlexDirection, availableInnerMainDim) * (childCount - 1);
     }
 
-    bool mainAxisOverflows = sizingModeMainDim != SizingMode.MaxContent && totalMainDim > availableInnerMainDim;
+    bool mainAxisOverflows = mainDimSizingMode != SizingMode.MaxContent && totalMainDim > availableInnerMainDim;
 
-    if (isNodeFlexWrap && mainAxisOverflows && sizingModeMainDim == SizingMode.FitContent)
+    if (isNodeFlexWrap && mainAxisOverflows && mainDimSizingMode == SizingMode.FitContent)
     {
-      sizingModeMainDim = SizingMode.StretchFit;
+      mainDimSizingMode = SizingMode.StretchFit;
     }
 
-    // STEP 4: COLLECT FLEX ITEMS INTO FLEX LINES
-    LayoutableChildren<Node>.Enumerator iterator = node.LayoutChildren.GetEnumerator();
+    LayoutableChildren<Node>.Enumerator enumerator = node.LayoutLayoutableChildren.GetEnumerator();
     int lineCount = 0;
     float totalLineCrossDim = 0;
-    float crossAxisGap = node.Style.ComputeGapForAxis(crossAxis, availableInnerCrossDim);
+    float crossAxisGap = node.Style.ComputeGapForAxis(crossAxisFlexDirection, availableInnerCrossDim);
     float maxLineMainDim = 0;
-    Node? pendingChild = null;
+    Node? pendingChildNode = null;
 
-    // Process all flex lines
     bool hasMoreChildren = true;
     while (hasMoreChildren)
     {
       FlexLine flexLine = FlexLine.CalculateFlexLine(
           node, ownerDirection, ownerWidth, mainAxisOwnerSize,
           availableInnerWidth, availableInnerMainDim,
-          ref iterator, lineCount, pendingChild);
+          ref enumerator, lineCount, pendingChildNode);
 
-      pendingChild = flexLine.PendingChild;
+      pendingChildNode = flexLine.PendingChildNode;
 
-      // If line has no items and no pending child, we're done
-      if (flexLine.ItemsInFlow.Count == 0 && pendingChild is null)
+      if (flexLine.ItemsInFlowReadOnlyCollection.Count == 0 && pendingChildNode is null)
       {
         hasMoreChildren = false;
         continue;
       }
 
-      bool canSkipFlex = !performLayout && sizingModeCrossDim == SizingMode.StretchFit;
+      bool canSkipFlex = !performLayout && crossDimSizingMode == SizingMode.StretchFit;
 
-      // STEP 5: RESOLVING FLEXIBLE LENGTHS ON MAIN AXIS
       bool sizeBasedOnContent = false;
 
-      if (sizingModeMainDim != SizingMode.StretchFit)
+      if (mainDimSizingMode != SizingMode.StretchFit)
       {
         Style style = node.Style;
         float minInnerWidth = style.ResolvedMinDimension(direction, Dimension.Width, ownerWidth, ownerWidth).Unwrap() - paddingAndBorderAxisRow;
@@ -255,7 +246,7 @@ internal static class CalculateLayoutCore
           bool useLegacyStretchBehaviour = node.HasErrata(Errata.StretchFlexBasis);
 
           if (!useLegacyStretchBehaviour &&
-              ((!float.IsNaN(flexLine.Layout.TotalFlexGrowFactors) && flexLine.Layout.TotalFlexGrowFactors == 0) ||
+              ((!float.IsNaN(flexLine.FlexLineRunningLayout.TotalFlexGrowFactors) && flexLine.FlexLineRunningLayout.TotalFlexGrowFactors == 0) ||
                (!float.IsNaN(node.ResolveFlexGrow()) && node.ResolveFlexGrow() == 0)))
           {
             availableInnerMainDim = flexLine.SizeConsumed;
@@ -267,86 +258,82 @@ internal static class CalculateLayoutCore
 
       if (!sizeBasedOnContent && !float.IsNaN(availableInnerMainDim))
       {
-        FlexLineRunningLayout layout = flexLine.Layout;
-        layout.RemainingFreeSpace = availableInnerMainDim - flexLine.SizeConsumed;
-        flexLine.Layout = layout;
+        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+        flexLineRunningLayout.RemainingFreeSpace = availableInnerMainDim - flexLine.SizeConsumed;
+        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
       else if (flexLine.SizeConsumed < 0)
       {
-        FlexLineRunningLayout layout = flexLine.Layout;
-        layout.RemainingFreeSpace = -flexLine.SizeConsumed;
-        flexLine.Layout = layout;
+        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+        flexLineRunningLayout.RemainingFreeSpace = -flexLine.SizeConsumed;
+        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       if (!canSkipFlex)
       {
         FlexDistribution.ResolveFlexibleLength(
-            node, flexLine, mainAxis, crossAxis, direction,
+            node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction,
             ownerWidth, mainAxisOwnerSize, availableInnerMainDim, availableInnerCrossDim,
-            availableInnerWidth, availableInnerHeight, mainAxisOverflows, sizingModeCrossDim,
-            performLayout, layoutMarkerData, depth, (uint)generationCount);
+            availableInnerWidth, availableInnerHeight, mainAxisOverflows, crossDimSizingMode,
+            performLayout, layoutMarkerLayoutData, depth, (uint)generationCount);
       }
 
-      node.Layout.SetHadOverflow(node.Layout.HadOverflow || flexLine.Layout.RemainingFreeSpace < 0);
+      node.Layout.SetHadOverflow(node.Layout.HadOverflow || flexLine.FlexLineRunningLayout.RemainingFreeSpace < 0);
 
-      // STEP 6: MAIN-AXIS JUSTIFICATION & CROSS-AXIS SIZE DETERMINATION
       JustifyContent.JustifyMainAxis(
-          node, flexLine, mainAxis, crossAxis, direction,
-          sizingModeMainDim, sizingModeCrossDim, mainAxisOwnerSize, ownerWidth,
+          node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction,
+          mainDimSizingMode, crossDimSizingMode, mainAxisOwnerSize, ownerWidth,
           availableInnerMainDim, availableInnerCrossDim, availableInnerWidth, performLayout);
 
       float containerCrossAxis = availableInnerCrossDim;
-      if (sizingModeCrossDim is SizingMode.MaxContent or SizingMode.FitContent)
+      if (crossDimSizingMode is SizingMode.MaxContent or SizingMode.FitContent)
       {
-        containerCrossAxis = BoundAxis.BoundAxisValue(node, crossAxis, direction,
-            flexLine.Layout.CrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
+        containerCrossAxis = BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
+            flexLine.FlexLineRunningLayout.CrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
       }
 
-      if (!isNodeFlexWrap && sizingModeCrossDim == SizingMode.StretchFit)
+      if (!isNodeFlexWrap && crossDimSizingMode == SizingMode.StretchFit)
       {
-        FlexLineRunningLayout layout = flexLine.Layout;
-        layout.CrossDim = availableInnerCrossDim;
-        flexLine.Layout = layout;
+        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+        flexLineRunningLayout.CrossDim = availableInnerCrossDim;
+        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       if (!isNodeFlexWrap)
       {
-        FlexLineRunningLayout layout = flexLine.Layout;
-        layout.CrossDim = BoundAxis.BoundAxisValue(node, crossAxis, direction,
-            flexLine.Layout.CrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
-        flexLine.Layout = layout;
+        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+        flexLineRunningLayout.CrossDim = BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
+            flexLine.FlexLineRunningLayout.CrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
+        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
-      // STEP 7: CROSS-AXIS ALIGNMENT
       if (performLayout)
       {
         PerformCrossAxisAlignment(
-            node, flexLine, mainAxis, crossAxis, direction, isMainAxisRow, isNodeFlexWrap,
+            node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction, isMainAxisRow, isNodeFlexWrap,
             availableInnerMainDim, availableInnerCrossDim, availableInnerWidth, availableInnerHeight,
             containerCrossAxis, leadingPaddingAndBorderCross, totalLineCrossDim,
-            layoutMarkerData, depth, generationCount);
+            layoutMarkerLayoutData, depth, generationCount);
       }
 
       float appliedCrossGap = lineCount != 0 ? crossAxisGap : 0.0f;
-      totalLineCrossDim += flexLine.Layout.CrossDim + appliedCrossGap;
-      maxLineMainDim = Comparison.MaxOrDefined(maxLineMainDim, flexLine.Layout.MainDim);
+      totalLineCrossDim += flexLine.FlexLineRunningLayout.CrossDim + appliedCrossGap;
+      maxLineMainDim = Comparison.MaxOrDefined(maxLineMainDim, flexLine.FlexLineRunningLayout.MainDim);
 
       lineCount++;
-      hasMoreChildren = pendingChild is not null;
+      hasMoreChildren = pendingChildNode is not null;
     }
 
-    // STEP 8: MULTI-LINE CONTENT ALIGNMENT
     if (performLayout && (isNodeFlexWrap || Baseline.IsBaselineLayout(node)))
     {
       PerformMultiLineContentAlignment(
-          node, direction, mainAxis, crossAxis, isMainAxisRow,
-          sizingModeCrossDim, availableInnerWidth, availableInnerHeight, availableInnerCrossDim,
+          node, direction, mainAxisFlexDirection, crossAxisFlexDirection, isMainAxisRow,
+          crossDimSizingMode, availableInnerWidth, availableInnerHeight, availableInnerCrossDim,
           paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth,
           leadingPaddingAndBorderCross, crossAxisGap, totalLineCrossDim, lineCount,
-          layoutMarkerData, depth, generationCount);
+          layoutMarkerLayoutData, depth, generationCount);
     }
 
-    // STEP 9: COMPUTING FINAL DIMENSIONS
     node.Layout.SetMeasuredDimension(Dimension.Width,
         BoundAxis.BoundAxisValue(node, FlexDirection.Row, direction,
             availableWidth - marginAxisRow, ownerWidth, ownerWidth));
@@ -355,91 +342,88 @@ internal static class CalculateLayoutCore
         BoundAxis.BoundAxisValue(node, FlexDirection.Column, direction,
             availableHeight - marginAxisColumn, ownerHeight, ownerWidth));
 
-    if (sizingModeMainDim == SizingMode.MaxContent ||
-        (node.Style.Overflow != Overflow.Scroll && sizingModeMainDim == SizingMode.FitContent))
+    if (mainDimSizingMode == SizingMode.MaxContent ||
+        (node.Style.Overflow != Overflow.Scroll && mainDimSizingMode == SizingMode.FitContent))
     {
-      node.Layout.SetMeasuredDimension(mainAxis.GetDimension(),
-          BoundAxis.BoundAxisValue(node, mainAxis, direction, maxLineMainDim, mainAxisOwnerSize, ownerWidth));
+      node.Layout.SetMeasuredDimension(mainAxisFlexDirection.GetDimension(),
+          BoundAxis.BoundAxisValue(node, mainAxisFlexDirection, direction, maxLineMainDim, mainAxisOwnerSize, ownerWidth));
     }
-    else if (sizingModeMainDim == SizingMode.FitContent && node.Style.Overflow == Overflow.Scroll)
+    else if (mainDimSizingMode == SizingMode.FitContent && node.Style.Overflow == Overflow.Scroll)
     {
-      node.Layout.SetMeasuredDimension(mainAxis.GetDimension(),
+      node.Layout.SetMeasuredDimension(mainAxisFlexDirection.GetDimension(),
           Comparison.MaxOrDefined(
               Comparison.MinOrDefined(
                   availableInnerMainDim + paddingAndBorderAxisMain,
-                  BoundAxis.BoundAxisWithinMinAndMax(node, direction, mainAxis,
+                  BoundAxis.BoundAxisWithinMinAndMax(node, direction, mainAxisFlexDirection,
                       new FloatOptional(maxLineMainDim), mainAxisOwnerSize, ownerWidth).Unwrap()),
               paddingAndBorderAxisMain));
     }
 
-    if (sizingModeCrossDim == SizingMode.MaxContent ||
-        (node.Style.Overflow != Overflow.Scroll && sizingModeCrossDim == SizingMode.FitContent))
+    if (crossDimSizingMode == SizingMode.MaxContent ||
+        (node.Style.Overflow != Overflow.Scroll && crossDimSizingMode == SizingMode.FitContent))
     {
-      node.Layout.SetMeasuredDimension(crossAxis.GetDimension(),
-          BoundAxis.BoundAxisValue(node, crossAxis, direction,
+      node.Layout.SetMeasuredDimension(crossAxisFlexDirection.GetDimension(),
+          BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
               totalLineCrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth));
     }
-    else if (sizingModeCrossDim == SizingMode.FitContent && node.Style.Overflow == Overflow.Scroll)
+    else if (crossDimSizingMode == SizingMode.FitContent && node.Style.Overflow == Overflow.Scroll)
     {
-      node.Layout.SetMeasuredDimension(crossAxis.GetDimension(),
+      node.Layout.SetMeasuredDimension(crossAxisFlexDirection.GetDimension(),
           Comparison.MaxOrDefined(
               Comparison.MinOrDefined(
                   availableInnerCrossDim + paddingAndBorderAxisCross,
-                  BoundAxis.BoundAxisWithinMinAndMax(node, direction, crossAxis,
+                  BoundAxis.BoundAxisWithinMinAndMax(node, direction, crossAxisFlexDirection,
                       new FloatOptional(totalLineCrossDim + paddingAndBorderAxisCross),
                       crossAxisOwnerSize, ownerWidth).Unwrap()),
               paddingAndBorderAxisCross));
     }
 
-    // Reverse positions on wrap-reverse
     if (performLayout && node.Style.FlexWrap == Wrap.WrapReverse)
     {
-      foreach (Node child in node.LayoutChildren)
+      foreach (Node childNode in node.LayoutLayoutableChildren)
       {
-        if (child.Style.PositionType != PositionType.Absolute)
+        if (childNode.Style.PositionType != PositionType.Absolute)
         {
-          child.Layout.SetPosition(crossAxis.FlexStartEdge(),
-              node.Layout.GetMeasuredDimension(crossAxis.GetDimension()) -
-              child.Layout.GetPosition(crossAxis.FlexStartEdge()) -
-              child.Layout.GetMeasuredDimension(crossAxis.GetDimension()));
+          childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
+              node.Layout.GetMeasuredDimension(crossAxisFlexDirection.GetDimension()) -
+              childNode.Layout.GetPosition(crossAxisFlexDirection.FlexStartEdge()) -
+              childNode.Layout.GetMeasuredDimension(crossAxisFlexDirection.GetDimension()));
         }
       }
     }
 
     if (performLayout)
     {
-      // STEP 10: SETTING TRAILING POSITIONS FOR CHILDREN
-      bool needsMainTrailingPos = TrailingPosition.NeedsTrailingPosition(mainAxis);
-      bool needsCrossTrailingPos = TrailingPosition.NeedsTrailingPosition(crossAxis);
+      bool needsMainTrailingPos = TrailingPosition.NeedsTrailingPosition(mainAxisFlexDirection);
+      bool needsCrossTrailingPos = TrailingPosition.NeedsTrailingPosition(crossAxisFlexDirection);
 
       if (needsMainTrailingPos || needsCrossTrailingPos)
       {
-        foreach (Node child in node.LayoutChildren)
+        foreach (Node childNode in node.LayoutLayoutableChildren)
         {
-          if (child.Style.Display == Display.None || child.Style.PositionType == PositionType.Absolute)
+          if (childNode.Style.Display == Display.None || childNode.Style.PositionType == PositionType.Absolute)
           {
             continue;
           }
 
           if (needsMainTrailingPos)
           {
-            TrailingPosition.SetChildTrailingPosition(node, child, mainAxis);
+            TrailingPosition.SetChildTrailingPosition(node, childNode, mainAxisFlexDirection);
           }
 
           if (needsCrossTrailingPos)
           {
-            TrailingPosition.SetChildTrailingPosition(node, child, crossAxis);
+            TrailingPosition.SetChildTrailingPosition(node, childNode, crossAxisFlexDirection);
           }
         }
       }
 
-      // STEP 11: SIZING AND POSITIONING ABSOLUTE CHILDREN
       if (node.Style.PositionType != PositionType.Static || node.AlwaysFormsContainingBlock || depth == 1)
       {
         AbsoluteLayout.LayoutAbsoluteDescendants(
             node, node,
-            isMainAxisRow ? sizingModeMainDim : sizingModeCrossDim,
-            direction, layoutMarkerData, depth, generationCount,
+            isMainAxisRow ? mainDimSizingMode : crossDimSizingMode,
+            direction, layoutMarkerLayoutData, depth, generationCount,
             0.0f, 0.0f, availableInnerWidth, availableInnerHeight);
       }
     }
@@ -447,83 +431,81 @@ internal static class CalculateLayoutCore
 
   private static void PerformCrossAxisAlignment(
       Node node, FlexLine flexLine,
-      FlexDirection mainAxis, FlexDirection crossAxis, Direction direction,
+      FlexDirection mainAxisFlexDirection, FlexDirection crossAxisFlexDirection, Direction direction,
       bool isMainAxisRow, bool isNodeFlexWrap,
       float availableInnerMainDim, float availableInnerCrossDim,
       float availableInnerWidth, float availableInnerHeight,
       float containerCrossAxis, float leadingPaddingAndBorderCross, float totalLineCrossDim,
-      LayoutData layoutMarkerData, int depth, int generationCount)
+      LayoutData layoutMarkerLayoutData, int depth, int generationCount)
   {
-    for (int i = 0; i < flexLine.ItemsInFlow.Count; i++)
+    for (int i = 0; i < flexLine.ItemsInFlowReadOnlyCollection.Count; i++)
     {
-      Node child = flexLine.ItemsInFlow[i];
+      Node childNode = flexLine.ItemsInFlowReadOnlyCollection[i];
       float leadingCrossDim = leadingPaddingAndBorderCross;
-      Align alignItem = AlignUtils.ResolveChildAlignment(node, child);
+      Align itemAlign = AlignUtils.ResolveChildAlignment(node, childNode);
 
-      if (alignItem == Align.Stretch &&
-          !child.Style.FlexStartMarginIsAuto(crossAxis, direction) &&
-          !child.Style.FlexEndMarginIsAuto(crossAxis, direction))
+      if (itemAlign == Align.Stretch &&
+          !childNode.Style.FlexStartMarginIsAuto(crossAxisFlexDirection, direction) &&
+          !childNode.Style.FlexEndMarginIsAuto(crossAxisFlexDirection, direction))
       {
-        if (!child.HasDefiniteLength(crossAxis.GetDimension(), availableInnerCrossDim))
+        if (!childNode.HasDefiniteLength(crossAxisFlexDirection.GetDimension(), availableInnerCrossDim))
         {
-          float childMainSize = child.Layout.GetMeasuredDimension(mainAxis.GetDimension());
-          Style childStyle = child.Style;
+          float childMainSize = childNode.Layout.GetMeasuredDimension(mainAxisFlexDirection.GetDimension());
+          Style childStyle = childNode.Style;
           float childCrossSize = childStyle.AspectRatio.IsDefined
-              ? child.Style.ComputeMarginForAxis(crossAxis, availableInnerWidth) +
+              ? childNode.Style.ComputeMarginForAxis(crossAxisFlexDirection, availableInnerWidth) +
                 (isMainAxisRow
                     ? childMainSize / childStyle.AspectRatio.Unwrap()
                     : childMainSize * childStyle.AspectRatio.Unwrap())
-              : flexLine.Layout.CrossDim;
+              : flexLine.FlexLineRunningLayout.CrossDim;
 
-          childMainSize += child.Style.ComputeMarginForAxis(mainAxis, availableInnerWidth);
+          childMainSize += childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth);
 
           SizingMode childMainSizingMode = SizingMode.StretchFit;
           SizingMode childCrossSizingMode = SizingMode.StretchFit;
 
-          LayoutHelpers.ConstrainMaxSizeForMode(child, direction, mainAxis,
+          LayoutHelpers.ConstrainMaxSizeForMode(childNode, direction, mainAxisFlexDirection,
               availableInnerMainDim, availableInnerWidth, ref childMainSizingMode, ref childMainSize);
-          LayoutHelpers.ConstrainMaxSizeForMode(child, direction, crossAxis,
+          LayoutHelpers.ConstrainMaxSizeForMode(childNode, direction, crossAxisFlexDirection,
               availableInnerCrossDim, availableInnerWidth, ref childCrossSizingMode, ref childCrossSize);
 
           float childWidth = isMainAxisRow ? childMainSize : childCrossSize;
           float childHeight = !isMainAxisRow ? childMainSize : childCrossSize;
 
-          Align alignContent = node.Style.AlignContent;
-          bool crossAxisDoesNotGrow = alignContent != Align.Stretch && isNodeFlexWrap;
+          Align contentAlign = node.Style.AlignContent;
+          bool crossAxisDoesNotGrow = contentAlign != Align.Stretch && isNodeFlexWrap;
 
           SizingMode childWidthSizingMode = float.IsNaN(childWidth) || (!isMainAxisRow && crossAxisDoesNotGrow)
               ? SizingMode.MaxContent : SizingMode.StretchFit;
           SizingMode childHeightSizingMode = float.IsNaN(childHeight) || (isMainAxisRow && crossAxisDoesNotGrow)
               ? SizingMode.MaxContent : SizingMode.StretchFit;
 
-          CalculateLayoutInternal(child, childWidth, childHeight, direction,
+          CalculateLayoutInternal(childNode, childWidth, childHeight, direction,
               childWidthSizingMode, childHeightSizingMode,
               availableInnerWidth, availableInnerHeight, true, LayoutPassReason.Stretch,
-              layoutMarkerData, depth, generationCount);
+              layoutMarkerLayoutData, depth, generationCount);
         }
       }
       else
       {
-        float remainingCrossDim = containerCrossAxis - child.DimensionWithMargin(crossAxis, availableInnerWidth);
+        float remainingCrossDim = containerCrossAxis - childNode.DimensionWithMargin(crossAxisFlexDirection, availableInnerWidth);
 
-        if (child.Style.FlexStartMarginIsAuto(crossAxis, direction) &&
-            child.Style.FlexEndMarginIsAuto(crossAxis, direction))
+        if (childNode.Style.FlexStartMarginIsAuto(crossAxisFlexDirection, direction) &&
+            childNode.Style.FlexEndMarginIsAuto(crossAxisFlexDirection, direction))
         {
           leadingCrossDim += Comparison.MaxOrDefined(0.0f, remainingCrossDim / 2);
         }
-        else if (child.Style.FlexEndMarginIsAuto(crossAxis, direction))
+        else if (childNode.Style.FlexEndMarginIsAuto(crossAxisFlexDirection, direction))
         {
-          // No-Op
         }
-        else if (child.Style.FlexStartMarginIsAuto(crossAxis, direction))
+        else if (childNode.Style.FlexStartMarginIsAuto(crossAxisFlexDirection, direction))
         {
           leadingCrossDim += Comparison.MaxOrDefined(0.0f, remainingCrossDim);
         }
-        else if (alignItem == Align.FlexStart)
+        else if (itemAlign == Align.FlexStart)
         {
-          // No-Op
         }
-        else if (alignItem == Align.Center)
+        else if (itemAlign == Align.Center)
         {
           leadingCrossDim += remainingCrossDim / 2;
         }
@@ -533,40 +515,40 @@ internal static class CalculateLayoutCore
         }
       }
 
-      child.Layout.SetPosition(crossAxis.FlexStartEdge(),
-          child.Layout.GetPosition(crossAxis.FlexStartEdge()) + totalLineCrossDim + leadingCrossDim);
+      childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
+          childNode.Layout.GetPosition(crossAxisFlexDirection.FlexStartEdge()) + totalLineCrossDim + leadingCrossDim);
     }
   }
 
   private static void PerformMultiLineContentAlignment(
       Node node, Direction direction,
-      FlexDirection mainAxis, FlexDirection crossAxis, bool isMainAxisRow,
-      SizingMode sizingModeCrossDim,
+      FlexDirection mainAxisFlexDirection, FlexDirection crossAxisFlexDirection, bool isMainAxisRow,
+      SizingMode crossDimSizingMode,
       float availableInnerWidth, float availableInnerHeight, float availableInnerCrossDim,
       float paddingAndBorderAxisCross, float crossAxisOwnerSize, float ownerWidth,
       float leadingPaddingAndBorderCross, float crossAxisGap, float totalLineCrossDim, int lineCount,
-      LayoutData layoutMarkerData, int depth, int generationCount)
+      LayoutData layoutMarkerLayoutData, int depth, int generationCount)
   {
     float leadPerLine = 0;
     float currentLead = leadingPaddingAndBorderCross;
     float extraSpacePerLine = 0;
 
-    float unclampedCrossDim = sizingModeCrossDim == SizingMode.StretchFit
+    float unclampedCrossDim = crossDimSizingMode == SizingMode.StretchFit
         ? availableInnerCrossDim + paddingAndBorderAxisCross
-        : node.HasDefiniteLength(crossAxis.GetDimension(), crossAxisOwnerSize)
-            ? node.GetResolvedDimension(direction, crossAxis.GetDimension(), crossAxisOwnerSize, ownerWidth).Unwrap()
+        : node.HasDefiniteLength(crossAxisFlexDirection.GetDimension(), crossAxisOwnerSize)
+            ? node.GetResolvedDimension(direction, crossAxisFlexDirection.GetDimension(), crossAxisOwnerSize, ownerWidth).Unwrap()
             : totalLineCrossDim + paddingAndBorderAxisCross;
 
-    float innerCrossDim = BoundAxis.BoundAxisValue(node, crossAxis, direction,
+    float innerCrossDim = BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
         unclampedCrossDim, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
 
     float remainingAlignContentDim = innerCrossDim - totalLineCrossDim;
 
-    Align alignContent = remainingAlignContentDim >= 0
+    Align contentAlign = remainingAlignContentDim >= 0
         ? node.Style.AlignContent
         : AlignUtils.FallbackAlignment(node.Style.AlignContent);
 
-    switch (alignContent)
+    switch (contentAlign)
     {
       case Align.FlexEnd:
         currentLead += remainingAlignContentDim;
@@ -599,7 +581,7 @@ internal static class CalculateLayoutCore
         break;
     }
 
-    List<Node> children = [.. node.LayoutChildren];
+    List<Node> children = [.. node.LayoutLayoutableChildren];
     int endIndex = 0;
 
     for (int i = 0; i < lineCount; i++)
@@ -607,39 +589,38 @@ internal static class CalculateLayoutCore
       int startIndex = endIndex;
       int childIndex = startIndex;
 
-      // compute the line's height and find the endIndex
       float lineHeight = 0;
       float maxAscentForCurrentLine = 0;
       float maxDescentForCurrentLine = 0;
 
       for (; childIndex < children.Count; childIndex++)
       {
-        Node child = children[childIndex];
-        if (child.Style.Display == Display.None)
+        Node childNode = children[childIndex];
+        if (childNode.Style.Display == Display.None)
         {
           continue;
         }
 
-        if (child.Style.PositionType != PositionType.Absolute)
+        if (childNode.Style.PositionType != PositionType.Absolute)
         {
-          if (child.LineIndex != i)
+          if (childNode.LineIndex != i)
           {
             break;
           }
 
-          if (child.IsLayoutDimensionDefined(crossAxis))
+          if (childNode.IsLayoutDimensionDefined(crossAxisFlexDirection))
           {
             lineHeight = Comparison.MaxOrDefined(lineHeight,
-                child.Layout.GetMeasuredDimension(crossAxis.GetDimension()) +
-                child.Style.ComputeMarginForAxis(crossAxis, availableInnerWidth));
+                childNode.Layout.GetMeasuredDimension(crossAxisFlexDirection.GetDimension()) +
+                childNode.Style.ComputeMarginForAxis(crossAxisFlexDirection, availableInnerWidth));
           }
 
-          if (AlignUtils.ResolveChildAlignment(node, child) == Align.Baseline)
+          if (AlignUtils.ResolveChildAlignment(node, childNode) == Align.Baseline)
           {
-            float ascent = Baseline.CalculateBaseline(child) +
-                child.Style.ComputeFlexStartMargin(FlexDirection.Column, direction, availableInnerWidth);
-            float descent = child.Layout.GetMeasuredDimension(Dimension.Height) +
-                child.Style.ComputeMarginForAxis(FlexDirection.Column, availableInnerWidth) - ascent;
+            float ascent = Baseline.CalculateBaseline(childNode) +
+                childNode.Style.ComputeFlexStartMargin(FlexDirection.Column, direction, availableInnerWidth);
+            float descent = childNode.Layout.GetMeasuredDimension(Dimension.Height) +
+                childNode.Style.ComputeMarginForAxis(FlexDirection.Column, availableInnerWidth) - ascent;
             maxAscentForCurrentLine = Comparison.MaxOrDefined(maxAscentForCurrentLine, ascent);
             maxDescentForCurrentLine = Comparison.MaxOrDefined(maxDescentForCurrentLine, descent);
             lineHeight = Comparison.MaxOrDefined(lineHeight,
@@ -654,68 +635,66 @@ internal static class CalculateLayoutCore
 
       for (childIndex = startIndex; childIndex < endIndex; childIndex++)
       {
-        Node child = children[childIndex];
-        if (child.Style.Display == Display.None)
+        Node childNode = children[childIndex];
+        if (childNode.Style.Display == Display.None)
         {
           continue;
         }
 
-        if (child.Style.PositionType != PositionType.Absolute)
+        if (childNode.Style.PositionType != PositionType.Absolute)
         {
-          switch (AlignUtils.ResolveChildAlignment(node, child))
+          switch (AlignUtils.ResolveChildAlignment(node, childNode))
           {
             case Align.FlexStart:
-              child.Layout.SetPosition(crossAxis.FlexStartEdge(),
-                  currentLead + child.Style.ComputeFlexStartPosition(crossAxis, direction, availableInnerWidth));
+              childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
+                  currentLead + childNode.Style.ComputeFlexStartPosition(crossAxisFlexDirection, direction, availableInnerWidth));
               break;
 
             case Align.FlexEnd:
-              child.Layout.SetPosition(crossAxis.FlexStartEdge(),
+              childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
                   currentLead + lineHeight -
-                  child.Style.ComputeFlexEndMargin(crossAxis, direction, availableInnerWidth) -
-                  child.Layout.GetMeasuredDimension(crossAxis.GetDimension()));
+                  childNode.Style.ComputeFlexEndMargin(crossAxisFlexDirection, direction, availableInnerWidth) -
+                  childNode.Layout.GetMeasuredDimension(crossAxisFlexDirection.GetDimension()));
               break;
 
             case Align.Center:
-              float childHeight = child.Layout.GetMeasuredDimension(crossAxis.GetDimension());
-              child.Layout.SetPosition(crossAxis.FlexStartEdge(),
+              float childHeight = childNode.Layout.GetMeasuredDimension(crossAxisFlexDirection.GetDimension());
+              childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
                   currentLead + (lineHeight - childHeight) / 2);
               break;
 
             case Align.Stretch:
-              child.Layout.SetPosition(crossAxis.FlexStartEdge(),
-                  currentLead + child.Style.ComputeFlexStartMargin(crossAxis, direction, availableInnerWidth));
+              childNode.Layout.SetPosition(crossAxisFlexDirection.FlexStartEdge(),
+                  currentLead + childNode.Style.ComputeFlexStartMargin(crossAxisFlexDirection, direction, availableInnerWidth));
 
-              // Remeasure child with the line height as it as been only
-              // measured with the owners height yet.
-              if (!child.HasDefiniteLength(crossAxis.GetDimension(), availableInnerCrossDim))
+              if (!childNode.HasDefiniteLength(crossAxisFlexDirection.GetDimension(), availableInnerCrossDim))
               {
                 float stretchChildWidth = isMainAxisRow
-                    ? child.Layout.GetMeasuredDimension(Dimension.Width) +
-                      child.Style.ComputeMarginForAxis(mainAxis, availableInnerWidth)
+                    ? childNode.Layout.GetMeasuredDimension(Dimension.Width) +
+                      childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth)
                     : leadPerLine + lineHeight;
 
                 float stretchChildHeight = !isMainAxisRow
-                    ? child.Layout.GetMeasuredDimension(Dimension.Height) +
-                      child.Style.ComputeMarginForAxis(crossAxis, availableInnerWidth)
+                    ? childNode.Layout.GetMeasuredDimension(Dimension.Height) +
+                      childNode.Style.ComputeMarginForAxis(crossAxisFlexDirection, availableInnerWidth)
                     : leadPerLine + lineHeight;
 
-                if (!(Comparison.InexactEquals(stretchChildWidth, child.Layout.GetMeasuredDimension(Dimension.Width)) &&
-                      Comparison.InexactEquals(stretchChildHeight, child.Layout.GetMeasuredDimension(Dimension.Height))))
+                if (!(Comparison.InexactEquals(stretchChildWidth, childNode.Layout.GetMeasuredDimension(Dimension.Width)) &&
+                      Comparison.InexactEquals(stretchChildHeight, childNode.Layout.GetMeasuredDimension(Dimension.Height))))
                 {
-                  CalculateLayoutInternal(child, stretchChildWidth, stretchChildHeight, direction,
+                  CalculateLayoutInternal(childNode, stretchChildWidth, stretchChildHeight, direction,
                       SizingMode.StretchFit, SizingMode.StretchFit,
                       availableInnerWidth, availableInnerHeight, true, LayoutPassReason.MultilineStretch,
-                      layoutMarkerData, depth, generationCount);
+                      layoutMarkerLayoutData, depth, generationCount);
                 }
               }
 
               break;
 
             case Align.Baseline:
-              child.Layout.SetPosition(PhysicalEdge.Top,
-                  currentLead + maxAscentForCurrentLine - Baseline.CalculateBaseline(child) +
-                  child.Style.ComputeFlexStartPosition(FlexDirection.Column, direction, availableInnerCrossDim));
+              childNode.Layout.SetPosition(PhysicalEdge.Top,
+                  currentLead + maxAscentForCurrentLine - Baseline.CalculateBaseline(childNode) +
+                  childNode.Style.ComputeFlexStartPosition(FlexDirection.Column, direction, availableInnerCrossDim));
               break;
 
             case Align.Auto:
@@ -732,10 +711,6 @@ internal static class CalculateLayoutCore
     }
   }
 
-  /// <summary>
-  /// Wrapper that determines whether the layout request is redundant and can be skipped.
-  /// This delegates to CalculateLayout.CalculateLayoutInternal for proper caching.
-  /// </summary>
   public static bool CalculateLayoutInternal(
       Node node,
       float availableWidth,
@@ -746,18 +721,17 @@ internal static class CalculateLayoutCore
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason reason,
-      LayoutData layoutMarkerData,
+      LayoutPassReason layoutPassReason,
+      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
-    // Delegate to the main CalculateLayout module for proper caching
     return CalculateLayout.CalculateLayoutInternal(
         node, availableWidth, availableHeight, ownerDirection,
         widthSizingMode, heightSizingMode, ownerWidth, ownerHeight,
-        performLayout, reason, layoutMarkerData, depth, generationCount);
+        performLayout, layoutPassReason, layoutMarkerLayoutData, depth, generationCount);
   }
 }

@@ -6,38 +6,26 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports yoga/algorithm/Cache.cpp.
+// - CanUseCachedMeasurement: a cached entry with a negative computed width or height is never reused. Reuse is allowed
+//   when sizes match exactly, when the cached size was MaxContent and the new size still fits, when the new size is
+//   stricter but still valid for the cached measurement, or when the current size is exact (StretchFit) and equals
+//   the cached measured size.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides utilities for determining if cached layout measurements can be reused.
-/// </summary>
 internal static class Cache
 {
-  /// <summary>
-  /// Determines if a cached measurement can be reused based on the current sizing constraints.
-  /// </summary>
-  /// <param name="widthMode">The current width sizing mode.</param>
-  /// <param name="availableWidth">The current available width.</param>
-  /// <param name="heightMode">The current height sizing mode.</param>
-  /// <param name="availableHeight">The current available height.</param>
-  /// <param name="lastWidthMode">The width sizing mode from the cached measurement.</param>
-  /// <param name="lastAvailableWidth">The available width from the cached measurement.</param>
-  /// <param name="lastHeightMode">The height sizing mode from the cached measurement.</param>
-  /// <param name="lastAvailableHeight">The available height from the cached measurement.</param>
-  /// <param name="lastComputedWidth">The computed width from the cached measurement.</param>
-  /// <param name="lastComputedHeight">The computed height from the cached measurement.</param>
-  /// <param name="marginRow">The horizontal margin (start + end).</param>
-  /// <param name="marginColumn">The vertical margin (top + bottom).</param>
-  /// <param name="config">The configuration to use for pixel grid rounding.</param>
-  /// <returns>True if the cached measurement can be reused.</returns>
   public static bool CanUseCachedMeasurement(
-      SizingMode widthMode,
+      SizingMode widthSizingMode,
       float availableWidth,
-      SizingMode heightMode,
+      SizingMode heightSizingMode,
       float availableHeight,
-      SizingMode lastWidthMode,
+      SizingMode lastWidthSizingMode,
       float lastAvailableWidth,
-      SizingMode lastHeightMode,
+      SizingMode lastHeightSizingMode,
       float lastAvailableHeight,
       float lastComputedWidth,
       float lastComputedHeight,
@@ -45,7 +33,6 @@ internal static class Cache
       float marginColumn,
       Config? config)
   {
-    // Return false if either computed dimension is negative
     if ((Comparison.IsDefined(lastComputedHeight) && lastComputedHeight < 0) ||
         (Comparison.IsDefined(lastComputedWidth) && lastComputedWidth < 0))
     {
@@ -68,88 +55,79 @@ internal static class Cache
         ? PixelGrid.RoundValueToPixelGrid(lastAvailableHeight, pointScaleFactor, false, false)
         : lastAvailableHeight;
 
-    bool hasSameWidthSpec = lastWidthMode == widthMode &&
+    bool hasSameWidthSpec = lastWidthSizingMode == widthSizingMode &&
         Comparison.InexactEquals(effectiveLastWidth, effectiveWidth);
-    bool hasSameHeightSpec = lastHeightMode == heightMode &&
+    bool hasSameHeightSpec = lastHeightSizingMode == heightSizingMode &&
         Comparison.InexactEquals(effectiveLastHeight, effectiveHeight);
 
     bool widthIsCompatible =
         hasSameWidthSpec ||
         SizeIsExactAndMatchesOldMeasuredSize(
-            widthMode, availableWidth - marginRow, lastComputedWidth) ||
+            widthSizingMode, availableWidth - marginRow, lastComputedWidth) ||
         OldSizeIsMaxContentAndStillFits(
-            widthMode,
+            widthSizingMode,
             availableWidth - marginRow,
-            lastWidthMode,
+            lastWidthSizingMode,
             lastComputedWidth) ||
         NewSizeIsStricterAndStillValid(
-            widthMode,
+            widthSizingMode,
             availableWidth - marginRow,
-            lastWidthMode,
+            lastWidthSizingMode,
             lastAvailableWidth,
             lastComputedWidth);
 
     bool heightIsCompatible = hasSameHeightSpec ||
         SizeIsExactAndMatchesOldMeasuredSize(
-            heightMode,
+            heightSizingMode,
             availableHeight - marginColumn,
             lastComputedHeight) ||
         OldSizeIsMaxContentAndStillFits(
-            heightMode,
+            heightSizingMode,
             availableHeight - marginColumn,
-            lastHeightMode,
+            lastHeightSizingMode,
             lastComputedHeight) ||
         NewSizeIsStricterAndStillValid(
-            heightMode,
+            heightSizingMode,
             availableHeight - marginColumn,
-            lastHeightMode,
+            lastHeightSizingMode,
             lastAvailableHeight,
             lastComputedHeight);
 
     return widthIsCompatible && heightIsCompatible;
   }
 
-  /// <summary>
-  /// Checks if the current size is exact (StretchFit) and matches the old measured size.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool SizeIsExactAndMatchesOldMeasuredSize(
-      SizingMode sizeMode,
+      SizingMode sizeSizingMode,
       float size,
       float lastComputedSize)
   {
-    return sizeMode == SizingMode.StretchFit &&
+    return sizeSizingMode == SizingMode.StretchFit &&
            Comparison.InexactEquals(size, lastComputedSize);
   }
 
-  /// <summary>
-  /// Checks if the old measurement was MaxContent and the new size still fits.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool OldSizeIsMaxContentAndStillFits(
-      SizingMode sizeMode,
+      SizingMode sizeSizingMode,
       float size,
-      SizingMode lastSizeMode,
+      SizingMode lastSizeSizingMode,
       float lastComputedSize)
   {
-    return sizeMode == SizingMode.FitContent &&
-           lastSizeMode == SizingMode.MaxContent &&
+    return sizeSizingMode == SizingMode.FitContent &&
+           lastSizeSizingMode == SizingMode.MaxContent &&
            (size >= lastComputedSize || Comparison.InexactEquals(size, lastComputedSize));
   }
 
-  /// <summary>
-  /// Checks if the new size is stricter but still valid for the cached measurement.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool NewSizeIsStricterAndStillValid(
-      SizingMode sizeMode,
+      SizingMode sizeSizingMode,
       float size,
-      SizingMode lastSizeMode,
+      SizingMode lastSizeSizingMode,
       float lastSize,
       float lastComputedSize)
   {
-    return lastSizeMode == SizingMode.FitContent &&
-           sizeMode == SizingMode.FitContent &&
+    return lastSizeSizingMode == SizingMode.FitContent &&
+           sizeSizingMode == SizingMode.FitContent &&
            Comparison.IsDefined(lastSize) &&
            Comparison.IsDefined(size) &&
            Comparison.IsDefined(lastComputedSize) &&

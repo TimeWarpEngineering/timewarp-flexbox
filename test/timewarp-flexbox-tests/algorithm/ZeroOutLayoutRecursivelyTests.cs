@@ -8,35 +8,32 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for zeroing out layout of display:none nodes, ported from YGZeroOutLayoutRecursivelyTest.cpp.
-/// </summary>
 public class ZeroOutLayoutRecursivelyTests
 {
   public void zero_out_layout()
   {
-    FlexNode root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
+    FlexNode rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
 
-    FlexNode child = new();
-    root.InsertChild(child, 0);
-    child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    child.Style.SetMargin(Edge.Top, StyleLength.Points(10f));
-    child.Style.SetPadding(Edge.Top, StyleLength.Points(10f));
+    FlexNode childNode = new();
+    rootNode.InsertChild(childNode, 0);
+    childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    childNode.Style.SetMargin(Edge.Top, StyleLength.Points(10f));
+    childNode.Style.SetPadding(Edge.Top, StyleLength.Points(10f));
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-    child.Layout.GetMargin(PhysicalEdge.Top).ShouldBe(10f);
-    child.Layout.GetPadding(PhysicalEdge.Top).ShouldBe(10f);
+    childNode.Layout.GetMargin(PhysicalEdge.Top).ShouldBe(10f);
+    childNode.Layout.GetPadding(PhysicalEdge.Top).ShouldBe(10f);
 
-    child.Style.Display = Display.None;
+    childNode.Style.Display = Display.None;
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-    child.Layout.GetMargin(PhysicalEdge.Top).ShouldBe(0f);
-    child.Layout.GetPadding(PhysicalEdge.Top).ShouldBe(0f);
+    childNode.Layout.GetMargin(PhysicalEdge.Top).ShouldBe(0f);
+    childNode.Layout.GetPadding(PhysicalEdge.Top).ShouldBe(0f);
   }
 }

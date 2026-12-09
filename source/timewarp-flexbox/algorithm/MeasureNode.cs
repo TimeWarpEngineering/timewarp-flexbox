@@ -6,33 +6,21 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - MeasureNodeWithMeasureFunc (measureNodeWithMeasureFunc): the measure function receives inner
+//   dimensions (padding and border subtracted) and never a negative size; the result is bounded by
+//   min and max. Measuring is skipped when both dimensions are already defined.
+// - MeasureNodeWithoutChildren (measureNodeWithoutChildren): StretchFit uses the available size;
+//   MaxContent and FitContent use padding plus border as the minimum. Min and max bounds apply last.
+// - MeasureNodeWithFixedSize (measureNodeWithFixedSize) is a fast path returning true when handled.
+//   A dimension is fixed when the mode is StretchFit, or when it is FitContent with a defined
+//   dimension that is zero or negative. Otherwise regular measurement is needed.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides node measurement functions for the layout algorithm.
-/// These handle special cases: nodes with measure functions, nodes without children,
-/// and nodes with fixed sizes.
-/// </summary>
 internal static class MeasureNode
 {
-  /// <summary>
-  /// Measures a node that has a custom measure function (e.g., text nodes).
-  /// </summary>
-  /// <param name="node">The node to measure.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="availableWidth">The available width.</param>
-  /// <param name="availableHeight">The available height.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="heightSizingMode">The height sizing mode.</param>
-  /// <param name="ownerWidth">The owner's width for percentage calculations.</param>
-  /// <param name="ownerHeight">The owner's height for percentage calculations.</param>
-  /// <param name="layoutMarkerData">Layout statistics tracker.</param>
-  /// <param name="reason">The reason for this layout pass.</param>
-  /// <remarks>
-  /// This corresponds to measureNodeWithMeasureFunc in CalculateLayout.cpp (lines 266-376).
-  /// The measure function is called with inner dimensions (after subtracting padding/border),
-  /// and the result is bounded by min/max constraints.
-  /// </remarks>
   public static void MeasureNodeWithMeasureFunc(
       Node node,
       Direction direction,
@@ -42,11 +30,11 @@ internal static class MeasureNode
       SizingMode heightSizingMode,
       float ownerWidth,
       float ownerHeight,
-      LayoutData layoutMarkerData,
-      LayoutPassReason reason)
+      LayoutData layoutMarkerLayoutData,
+      LayoutPassReason layoutPassReason)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerData);
+    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     YogaAssert.Assert(
         node.HasMeasureFunc,
@@ -62,15 +50,14 @@ internal static class MeasureNode
       availableHeight = float.NaN;
     }
 
-    LayoutResults layout = node.Layout;
+    LayoutResults layoutResults = node.Layout;
     float paddingAndBorderAxisRow =
-        layout.GetPadding(PhysicalEdge.Left) + layout.GetPadding(PhysicalEdge.Right) +
-        layout.GetBorder(PhysicalEdge.Left) + layout.GetBorder(PhysicalEdge.Right);
+        layoutResults.GetPadding(PhysicalEdge.Left) + layoutResults.GetPadding(PhysicalEdge.Right) +
+        layoutResults.GetBorder(PhysicalEdge.Left) + layoutResults.GetBorder(PhysicalEdge.Right);
     float paddingAndBorderAxisColumn =
-        layout.GetPadding(PhysicalEdge.Top) + layout.GetPadding(PhysicalEdge.Bottom) +
-        layout.GetBorder(PhysicalEdge.Top) + layout.GetBorder(PhysicalEdge.Bottom);
+        layoutResults.GetPadding(PhysicalEdge.Top) + layoutResults.GetPadding(PhysicalEdge.Bottom) +
+        layoutResults.GetBorder(PhysicalEdge.Top) + layoutResults.GetBorder(PhysicalEdge.Bottom);
 
-    // We want to make sure we don't call measure with negative size
     float innerWidth = Comparison.IsUndefined(availableWidth)
         ? availableWidth
         : Comparison.MaxOrDefined(0.0f, availableWidth - paddingAndBorderAxisRow);
@@ -80,7 +67,6 @@ internal static class MeasureNode
 
     if (widthSizingMode == SizingMode.StretchFit && heightSizingMode == SizingMode.StretchFit)
     {
-      // Don't bother sizing the text if both dimensions are already defined.
       node.SetLayoutMeasuredDimension(
           BoundAxis.BoundAxisValue(
               node,
@@ -104,15 +90,14 @@ internal static class MeasureNode
     {
       YogaEvent.PublishMeasureCallbackStart(node);
 
-      // Measure the text under the current constraints.
-      YGSize measuredSize = node.Measure(
+      YGSize measuredYGSize = node.Measure(
           innerWidth,
           widthSizingMode.ToMeasureMode(),
           innerHeight,
           heightSizingMode.ToMeasureMode());
 
-      layoutMarkerData.MeasureCallbacks++;
-      layoutMarkerData.IncrementMeasureCallbackReasonCount(reason);
+      layoutMarkerLayoutData.MeasureCallbacks++;
+      layoutMarkerLayoutData.IncrementMeasureCallbackReasonCount(layoutPassReason);
 
       YogaEvent.PublishMeasureCallbackEnd(
           node,
@@ -120,9 +105,9 @@ internal static class MeasureNode
           widthSizingMode.ToMeasureMode(),
           innerHeight,
           heightSizingMode.ToMeasureMode(),
-          measuredSize.Width,
-          measuredSize.Height,
-          reason);
+          measuredYGSize.Width,
+          measuredYGSize.Height,
+          layoutPassReason);
 
       node.SetLayoutMeasuredDimension(
           BoundAxis.BoundAxisValue(
@@ -130,7 +115,7 @@ internal static class MeasureNode
               FlexDirection.Row,
               direction,
               widthSizingMode is SizingMode.MaxContent or SizingMode.FitContent
-                  ? measuredSize.Width + paddingAndBorderAxisRow
+                  ? measuredYGSize.Width + paddingAndBorderAxisRow
                   : availableWidth,
               ownerWidth,
               ownerWidth),
@@ -142,7 +127,7 @@ internal static class MeasureNode
               FlexDirection.Column,
               direction,
               heightSizingMode is SizingMode.MaxContent or SizingMode.FitContent
-                  ? measuredSize.Height + paddingAndBorderAxisColumn
+                  ? measuredYGSize.Height + paddingAndBorderAxisColumn
                   : availableHeight,
               ownerHeight,
               ownerWidth),
@@ -150,24 +135,6 @@ internal static class MeasureNode
     }
   }
 
-  /// <summary>
-  /// Measures a node that has no children (leaf node without measure function).
-  /// Uses padding and border as the minimum size.
-  /// </summary>
-  /// <param name="node">The node to measure.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="availableWidth">The available width.</param>
-  /// <param name="availableHeight">The available height.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="heightSizingMode">The height sizing mode.</param>
-  /// <param name="ownerWidth">The owner's width for percentage calculations.</param>
-  /// <param name="ownerHeight">The owner's height for percentage calculations.</param>
-  /// <remarks>
-  /// This corresponds to measureNodeWithoutChildren in CalculateLayout.cpp (lines 380-419).
-  /// For leaf nodes without a measure function, the size is determined by:
-  /// - StretchFit: use the available dimension
-  /// - MaxContent/FitContent: use padding + border as minimum
-  /// </remarks>
   public static void MeasureNodeWithoutChildren(
       Node node,
       Direction direction,
@@ -180,26 +147,21 @@ internal static class MeasureNode
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    // Calculate padding and border for both axes
     float paddingAndBorderAxisRow = BoundAxis.PaddingAndBorderForAxis(
         node, FlexDirection.Row, direction, ownerWidth);
     float paddingAndBorderAxisColumn = BoundAxis.PaddingAndBorderForAxis(
         node, FlexDirection.Column, direction, ownerWidth);
 
-    // Determine width based on sizing mode
     float width;
     if (widthSizingMode == SizingMode.StretchFit)
     {
-      // In StretchFit mode, use the available width
       width = availableWidth;
     }
     else
     {
-      // In MaxContent or FitContent mode, use padding+border as minimum
       width = paddingAndBorderAxisRow;
     }
 
-    // Apply min/max bounds to width
     float boundedWidth = BoundAxis.BoundAxisValue(
         node,
         FlexDirection.Row,
@@ -208,20 +170,16 @@ internal static class MeasureNode
         ownerWidth,
         ownerWidth);
 
-    // Determine height based on sizing mode
     float height;
     if (heightSizingMode == SizingMode.StretchFit)
     {
-      // In StretchFit mode, use the available height
       height = availableHeight;
     }
     else
     {
-      // In MaxContent or FitContent mode, use padding+border as minimum
       height = paddingAndBorderAxisColumn;
     }
 
-    // Apply min/max bounds to height
     float boundedHeight = BoundAxis.BoundAxisValue(
         node,
         FlexDirection.Column,
@@ -230,30 +188,10 @@ internal static class MeasureNode
         ownerHeight,
         ownerWidth);
 
-    // Set the measured dimensions on the node
     node.SetLayoutMeasuredDimension(boundedWidth, Dimension.Width);
     node.SetLayoutMeasuredDimension(boundedHeight, Dimension.Height);
   }
 
-  /// <summary>
-  /// Fast path optimization when both dimensions are already determined (fixed size).
-  /// Returns true if measurement was handled, false if regular measurement is needed.
-  /// </summary>
-  /// <param name="node">The node to measure.</param>
-  /// <param name="direction">The resolved direction.</param>
-  /// <param name="availableWidth">The available width.</param>
-  /// <param name="availableHeight">The available height.</param>
-  /// <param name="widthSizingMode">The width sizing mode.</param>
-  /// <param name="heightSizingMode">The height sizing mode.</param>
-  /// <param name="ownerWidth">The owner's width for percentage calculations.</param>
-  /// <param name="ownerHeight">The owner's height for percentage calculations.</param>
-  /// <returns>True if both dimensions were fixed and measurement is complete, false otherwise.</returns>
-  /// <remarks>
-  /// This corresponds to measureNodeWithFixedSize in CalculateLayout.cpp (lines 427-469).
-  /// A dimension is considered fixed when:
-  /// 1. The sizing mode is StretchFit (exact size is known), OR
-  /// 2. The dimension is defined, the mode is FitContent, and the dimension is zero or negative
-  /// </remarks>
   public static bool MeasureNodeWithFixedSize(
       Node node,
       Direction direction,
@@ -266,19 +204,14 @@ internal static class MeasureNode
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    // Check if both dimensions are fixed
     bool widthIsFixed = LayoutHelpers.IsFixedSize(availableWidth, widthSizingMode);
     bool heightIsFixed = LayoutHelpers.IsFixedSize(availableHeight, heightSizingMode);
 
     if (!widthIsFixed || !heightIsFixed)
     {
-      // Not both dimensions are fixed, need regular measurement
       return false;
     }
 
-    // Both dimensions are fixed - apply bounds and set measured dimensions
-
-    // For width: use available width, bounded by min/max
     float boundedWidth = BoundAxis.BoundAxisValue(
         node,
         FlexDirection.Row,
@@ -287,7 +220,6 @@ internal static class MeasureNode
         ownerWidth,
         ownerWidth);
 
-    // For height: use available height, bounded by min/max
     float boundedHeight = BoundAxis.BoundAxisValue(
         node,
         FlexDirection.Column,
@@ -296,7 +228,6 @@ internal static class MeasureNode
         ownerHeight,
         ownerWidth);
 
-    // Set the measured dimensions on the node
     node.SetLayoutMeasuredDimension(boundedWidth, Dimension.Width);
     node.SetLayoutMeasuredDimension(boundedHeight, Dimension.Height);
 

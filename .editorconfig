@@ -425,12 +425,6 @@ dotnet_diagnostic.IDE0290.severity = none
 # TW0007 file-level usings (TimeWarp.SourceGenerators)
 dotnet_diagnostic.TW0007.filename = global-usings.cs
 
-# TimeWarp.SourceGenerators 1.0.0-beta.21 turned TWA0023, TWA0053 and TWA0054 on by default
-# (beta.17 left them off). Off here until task 166 fixes the repo and removes these three lines.
-dotnet_diagnostic.TWA0023.severity = none # task 166 removes: type-stem identifiers
-dotnet_diagnostic.TWA0053.severity = none # task 166 removes: comments outside context regions
-dotnet_diagnostic.TWA0054.severity = none # task 166 removes: dated text in regions
-
 [ganda.audit]
 # source-file-line-cap stays on. .timewarp/line-cap-baseline.json is the shrink-only
 # ratchet for Yoga ports and generated fixtures that must stay whole (task 151).
@@ -443,39 +437,37 @@ dotnet_diagnostic.TWA0054.severity = none # task 166 removes: dated text in regi
 # splitting them invents boundaries the port does not have. max_lines is the recorded
 # count, so the build fails if a baselined file grows. Every other file keeps 500.
 [source/timewarp-flexbox/algorithm/AbsoluteLayout.cs]
-dotnet_diagnostic.TWA0038.max_lines = 628
+dotnet_diagnostic.TWA0038.max_lines = 558
 [source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs]
-dotnet_diagnostic.TWA0038.max_lines = 763
+dotnet_diagnostic.TWA0038.max_lines = 737
 [source/timewarp-flexbox/enums/YGEnums.cs]
-dotnet_diagnostic.TWA0038.max_lines = 713
-[source/timewarp-flexbox/event/Event.cs]
-dotnet_diagnostic.TWA0038.max_lines = 531
+dotnet_diagnostic.TWA0038.max_lines = 506
 [source/timewarp-flexbox/node/Node.cs]
-dotnet_diagnostic.TWA0038.max_lines = 1328
+dotnet_diagnostic.TWA0038.max_lines = 954
 [source/timewarp-flexbox/style/Style.cs]
-dotnet_diagnostic.TWA0038.max_lines = 928
+dotnet_diagnostic.TWA0038.max_lines = 838
 [test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 705
+dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 860
+dotnet_diagnostic.TWA0038.max_lines = 857
 [test/timewarp-flexbox-tests/algorithm/CalculateLayoutTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 720
+dotnet_diagnostic.TWA0038.max_lines = 622
 [test/timewarp-flexbox-tests/algorithm/FlexBasisTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 822
+dotnet_diagnostic.TWA0038.max_lines = 791
 [test/timewarp-flexbox-tests/algorithm/FlexDistributionTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 608
+dotnet_diagnostic.TWA0038.max_lines = 554
 [test/timewarp-flexbox-tests/algorithm/JustifyContentTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 613
+dotnet_diagnostic.TWA0038.max_lines = 560
 [test/timewarp-flexbox-tests/algorithm/LayoutHelpersTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 586
+dotnet_diagnostic.TWA0038.max_lines = 509
 [test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 744
+dotnet_diagnostic.TWA0038.max_lines = 656
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 939
+dotnet_diagnostic.TWA0038.max_lines = 936
 [test/timewarp-flexbox-tests/config/ConfigTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 535
+dotnet_diagnostic.TWA0038.max_lines = 528
 [test/timewarp-flexbox-tests/enums/YGEnumsTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 521
+dotnet_diagnostic.TWA0038.max_lines = 518
 [test/timewarp-flexbox-tests/generated/AbsolutePositionTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 1584
 [test/timewarp-flexbox-tests/generated/AlignContentTests.cs]
@@ -509,6 +501,6 @@ dotnet_diagnostic.TWA0038.max_lines = 1055
 [test/timewarp-flexbox-tests/generated/StaticPositionTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 5850
 [test/timewarp-flexbox-tests/node/LayoutResultsTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 611
+dotnet_diagnostic.TWA0038.max_lines = 508
 [test/timewarp-flexbox-tests/node/NodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 833
+dotnet_diagnostic.TWA0038.max_lines = 698

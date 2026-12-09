@@ -8,37 +8,28 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for AlignUtils utilities.
-/// </summary>
 public class AlignUtilsTests
 {
   #region ResolveChildAlignment - AlignSelf Takes Precedence
 
   public void AlignSelfFlexStartShouldOverrideParentAlignItems()
   {
-    // Arrange
-    FlexNode parent = new() { Style = { AlignItems = Align.Center } };
-    FlexNode child = new() { Style = { AlignSelf = Align.FlexStart } };
+    FlexNode parentNode = new() { Style = { AlignItems = Align.Center } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.FlexStart } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void AlignSelfCenterShouldOverrideParentAlignItems()
   {
-    // Arrange
-    FlexNode parent = new() { Style = { AlignItems = Align.FlexEnd } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Center } };
+    FlexNode parentNode = new() { Style = { AlignItems = Align.FlexEnd } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Center } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.Center);
+    align.ShouldBe(Align.Center);
   }
 
   #endregion
@@ -47,28 +38,22 @@ public class AlignUtilsTests
 
   public void AlignSelfAutoShouldUseParentAlignItems()
   {
-    // Arrange
-    FlexNode parent = new() { Style = { AlignItems = Align.Stretch } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { AlignItems = Align.Stretch } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.Stretch);
+    align.ShouldBe(Align.Stretch);
   }
 
   public void AlignSelfAutoWithParentBaselineShouldUseBaseline()
   {
-    // Arrange - Row direction (baseline is valid)
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.Row, AlignItems = Align.Baseline } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.Row, AlignItems = Align.Baseline } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.Baseline);
+    align.ShouldBe(Align.Baseline);
   }
 
   #endregion
@@ -77,41 +62,32 @@ public class AlignUtilsTests
 
   public void BaselineInColumnDirectionShouldFallBackToFlexStart()
   {
-    // Arrange - Column direction with baseline alignment
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.Column, AlignItems = Align.Baseline } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.Column, AlignItems = Align.Baseline } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert - Baseline doesn't make sense in column, falls back to FlexStart
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void AlignSelfBaselineInColumnDirectionShouldFallBackToFlexStart()
   {
-    // Arrange - Column direction with child explicitly using baseline
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.Column, AlignItems = Align.Center } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Baseline } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.Column, AlignItems = Align.Center } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Baseline } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void BaselineInColumnReverseShouldFallBackToFlexStart()
   {
-    // Arrange - ColumnReverse is also a column direction
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.ColumnReverse, AlignItems = Align.Baseline } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.ColumnReverse, AlignItems = Align.Baseline } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   #endregion
@@ -120,28 +96,22 @@ public class AlignUtilsTests
 
   public void BaselineInRowDirectionShouldRemainBaseline()
   {
-    // Arrange
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.Row, AlignItems = Align.Baseline } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.Row, AlignItems = Align.Baseline } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.Baseline);
+    align.ShouldBe(Align.Baseline);
   }
 
   public void BaselineInRowReverseDirectionShouldRemainBaseline()
   {
-    // Arrange
-    FlexNode parent = new() { Style = { FlexDirection = FlexDirection.RowReverse, AlignItems = Align.Baseline } };
-    FlexNode child = new() { Style = { AlignSelf = Align.Auto } };
+    FlexNode parentNode = new() { Style = { FlexDirection = FlexDirection.RowReverse, AlignItems = Align.Baseline } };
+    FlexNode childNode = new() { Style = { AlignSelf = Align.Auto } };
 
-    // Act
-    Align result = AlignUtils.ResolveChildAlignment(parent, child);
+    Align align = AlignUtils.ResolveChildAlignment(parentNode, childNode);
 
-    // Assert
-    result.ShouldBe(Align.Baseline);
+    align.ShouldBe(Align.Baseline);
   }
 
   #endregion
@@ -150,38 +120,30 @@ public class AlignUtilsTests
 
   public void SpaceBetweenAlignShouldFallBackToFlexStart()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.SpaceBetween);
+    Align align = AlignUtils.FallbackAlignment(Align.SpaceBetween);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void StretchAlignShouldFallBackToFlexStart()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.Stretch);
+    Align align = AlignUtils.FallbackAlignment(Align.Stretch);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void SpaceAroundAlignShouldFallBackToFlexStart()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.SpaceAround);
+    Align align = AlignUtils.FallbackAlignment(Align.SpaceAround);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void SpaceEvenlyAlignShouldFallBackToFlexStart()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.SpaceEvenly);
+    Align align = AlignUtils.FallbackAlignment(Align.SpaceEvenly);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   #endregion
@@ -190,38 +152,30 @@ public class AlignUtilsTests
 
   public void FlexStartAlignShouldRemainFlexStart()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.FlexStart);
+    Align align = AlignUtils.FallbackAlignment(Align.FlexStart);
 
-    // Assert
-    result.ShouldBe(Align.FlexStart);
+    align.ShouldBe(Align.FlexStart);
   }
 
   public void FlexEndAlignShouldRemainFlexEnd()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.FlexEnd);
+    Align align = AlignUtils.FallbackAlignment(Align.FlexEnd);
 
-    // Assert
-    result.ShouldBe(Align.FlexEnd);
+    align.ShouldBe(Align.FlexEnd);
   }
 
   public void CenterAlignShouldRemainCenter()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.Center);
+    Align align = AlignUtils.FallbackAlignment(Align.Center);
 
-    // Assert
-    result.ShouldBe(Align.Center);
+    align.ShouldBe(Align.Center);
   }
 
   public void BaselineAlignShouldRemainBaseline()
   {
-    // Act
-    Align result = AlignUtils.FallbackAlignment(Align.Baseline);
+    Align align = AlignUtils.FallbackAlignment(Align.Baseline);
 
-    // Assert
-    result.ShouldBe(Align.Baseline);
+    align.ShouldBe(Align.Baseline);
   }
 
   #endregion
@@ -230,29 +184,23 @@ public class AlignUtilsTests
 
   public void SpaceBetweenJustifyShouldFallBackToFlexStart()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.SpaceBetween);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.SpaceBetween);
 
-    // Assert
-    result.ShouldBe(Justify.FlexStart);
+    justify.ShouldBe(Justify.FlexStart);
   }
 
   public void SpaceAroundJustifyShouldFallBackToFlexStart()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.SpaceAround);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.SpaceAround);
 
-    // Assert
-    result.ShouldBe(Justify.FlexStart);
+    justify.ShouldBe(Justify.FlexStart);
   }
 
   public void SpaceEvenlyJustifyShouldFallBackToFlexStart()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.SpaceEvenly);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.SpaceEvenly);
 
-    // Assert
-    result.ShouldBe(Justify.FlexStart);
+    justify.ShouldBe(Justify.FlexStart);
   }
 
   #endregion
@@ -261,29 +209,23 @@ public class AlignUtilsTests
 
   public void FlexStartJustifyShouldRemainFlexStart()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.FlexStart);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.FlexStart);
 
-    // Assert
-    result.ShouldBe(Justify.FlexStart);
+    justify.ShouldBe(Justify.FlexStart);
   }
 
   public void FlexEndJustifyShouldRemainFlexEnd()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.FlexEnd);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.FlexEnd);
 
-    // Assert
-    result.ShouldBe(Justify.FlexEnd);
+    justify.ShouldBe(Justify.FlexEnd);
   }
 
   public void CenterJustifyShouldRemainCenter()
   {
-    // Act
-    Justify result = AlignUtils.FallbackAlignment(Justify.Center);
+    Justify justify = AlignUtils.FallbackAlignment(Justify.Center);
 
-    // Assert
-    result.ShouldBe(Justify.Center);
+    justify.ShouldBe(Justify.Center);
   }
 
   #endregion

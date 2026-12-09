@@ -5,7 +5,6 @@
 using TimeWarp.Flexbox;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-// Simple test to trace what's happening
 FlexNode root = new();
 root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
 root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));

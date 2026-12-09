@@ -10,6 +10,7 @@
 // ASCII flexbox demo in the terminal, or --html for a browser comparison of the same styles.
 //   ./samples/layout-demo/layout-demo.cs [--html out.html]
 // dev verify-samples passes --html {out} and checks that file.
+// The HTML adds the Yoga defaults CSS lacks (align-content:flex-start, flex-shrink:0).
 #endregion
 
 using System.Globalization;
@@ -43,7 +44,7 @@ List<Scenario> scenarios =
   new("justify-content space-between, align-items center", new BoxSpec
   {
     Width = 420, Height = 140, FlexDirection = FlexDirection.Row,
-    Justify = Justify.SpaceBetween, AlignItems = Align.Center, PaddingAll = 10,
+    Justify = Justify.SpaceBetween, ItemsAlign = Align.Center, PaddingAll = 10,
     Children =
     [
       new BoxSpec { Width = 80, Height = 40 },
@@ -102,14 +103,14 @@ for (int i = 0; i < args.Length - 1; i++)
 List<(Scenario Scenario, LaidOutBox Root)> results = [];
 foreach (Scenario scenario in scenarios)
 {
-  Node root = Build(scenario.Root);
-  CalculateLayout.Calculate(root, float.NaN, float.NaN, scenario.Root.Rtl ? Direction.RTL : Direction.LTR);
-  LaidOutBox laidOut = Capture(root, scenario.Root, 0, 0);
-  results.Add((scenario, laidOut));
+  Node rootNode = Build(scenario.RootBoxSpec);
+  CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, scenario.RootBoxSpec.Rtl ? Direction.RTL : Direction.LTR);
+  LaidOutBox laidOutBox = Capture(rootNode, scenario.RootBoxSpec, 0, 0);
+  results.Add((scenario, laidOutBox));
 
   Console.WriteLine();
   Console.WriteLine($"=== {scenario.Name} ===");
-  Console.WriteLine(AsciiRender.Render(laidOut));
+  Console.WriteLine(AsciiRender.Render(laidOutBox));
 }
 
 if (htmlPath is not null)
@@ -134,24 +135,24 @@ static Node Build(BoxSpec spec)
     style.SetDimension(Dimension.Height, StyleSizeLength.Points(h));
   }
 
-  if (spec.FlexDirection is FlexDirection fd)
+  if (spec.FlexDirection is FlexDirection flexDirection)
   {
-    style.FlexDirection = fd;
+    style.FlexDirection = flexDirection;
   }
 
-  if (spec.Justify is Justify j)
+  if (spec.Justify is Justify justify)
   {
-    style.JustifyContent = j;
+    style.JustifyContent = justify;
   }
 
-  if (spec.AlignItems is Align ai)
+  if (spec.ItemsAlign is Align align)
   {
-    style.AlignItems = ai;
+    style.AlignItems = align;
   }
 
-  if (spec.Wrap is Wrap wr)
+  if (spec.Wrap is Wrap wrap)
   {
-    style.FlexWrap = wr;
+    style.FlexWrap = wrap;
   }
 
   if (spec.Grow is float g)
@@ -210,16 +211,16 @@ static LaidOutBox Capture(Node node, BoxSpec spec, float absX, float absY)
 {
   float x = absX + node.Layout.GetPosition(PhysicalEdge.Left);
   float y = absY + node.Layout.GetPosition(PhysicalEdge.Top);
-  LaidOutBox box = new(x, y, node.Layout.GetDimension(Dimension.Width), node.Layout.GetDimension(Dimension.Height), []);
+  LaidOutBox laidOutBox = new(x, y, node.Layout.GetDimension(Dimension.Width), node.Layout.GetDimension(Dimension.Height), []);
   for (int i = 0; i < node.Children.Count; i++)
   {
-    box.Children.Add(Capture(node.Children[i], spec.Children[i], x, y));
+    laidOutBox.Children.Add(Capture(node.Children[i], spec.Children[i], x, y));
   }
 
-  return box;
+  return laidOutBox;
 }
 
-internal sealed record Scenario(string Name, BoxSpec Root);
+internal sealed record Scenario(string Name, BoxSpec RootBoxSpec);
 
 internal sealed class BoxSpec
 {
@@ -227,7 +228,7 @@ internal sealed class BoxSpec
   public float? Height { get; init; }
   public FlexDirection? FlexDirection { get; init; }
   public Justify? Justify { get; init; }
-  public Align? AlignItems { get; init; }
+  public Align? ItemsAlign { get; init; }
   public Wrap? Wrap { get; init; }
   public float? Grow { get; init; }
   public float? Gap { get; init; }
@@ -243,27 +244,26 @@ internal sealed class BoxSpec
 
   public string ToCss(bool isRoot)
   {
-    StringBuilder css = new();
-    css.Append("display:flex;box-sizing:border-box;");
-    css.Append("flex-direction:").Append((FlexDirection ?? TimeWarp.Flexbox.FlexDirection.Column) switch
+    StringBuilder cssStringBuilder = new();
+    cssStringBuilder.Append("display:flex;box-sizing:border-box;");
+    cssStringBuilder.Append("flex-direction:").Append((FlexDirection ?? TimeWarp.Flexbox.FlexDirection.Column) switch
     {
       TimeWarp.Flexbox.FlexDirection.Row => "row",
       TimeWarp.Flexbox.FlexDirection.RowReverse => "row-reverse",
       TimeWarp.Flexbox.FlexDirection.ColumnReverse => "column-reverse",
       _ => "column",
     }).Append(';');
-    // Yoga defaults that differ from CSS defaults:
-    css.Append("align-content:flex-start;flex-shrink:0;");
+    cssStringBuilder.Append("align-content:flex-start;flex-shrink:0;");
     if (isRoot)
     {
-      css.Append("position:relative;");
+      cssStringBuilder.Append("position:relative;");
     }
 
     void Px(string name, float? v)
     {
       if (v is float f)
       {
-        css.Append(CultureInfo.InvariantCulture, $"{name}:{f}px;");
+        cssStringBuilder.Append(CultureInfo.InvariantCulture, $"{name}:{f}px;");
       }
     }
 
@@ -272,9 +272,9 @@ internal sealed class BoxSpec
     Px("gap", Gap);
     Px("padding", PaddingAll);
     Px("margin", MarginAll);
-    if (Justify is Justify jv)
+    if (Justify is Justify justify)
     {
-      css.Append("justify-content:").Append(jv switch
+      cssStringBuilder.Append("justify-content:").Append(justify switch
       {
         TimeWarp.Flexbox.Justify.Center => "center",
         TimeWarp.Flexbox.Justify.FlexEnd => "flex-end",
@@ -285,9 +285,9 @@ internal sealed class BoxSpec
       }).Append(';');
     }
 
-    if (AlignItems is Align av)
+    if (ItemsAlign is Align align)
     {
-      css.Append("align-items:").Append(av switch
+      cssStringBuilder.Append("align-items:").Append(align switch
       {
         Align.Center => "center",
         Align.FlexEnd => "flex-end",
@@ -299,24 +299,24 @@ internal sealed class BoxSpec
 
     if (Wrap is TimeWarp.Flexbox.Wrap.Wrap)
     {
-      css.Append("flex-wrap:wrap;");
+      cssStringBuilder.Append("flex-wrap:wrap;");
     }
 
     if (Grow is float gr)
     {
-      css.Append(CultureInfo.InvariantCulture, $"flex-grow:{gr};");
+      cssStringBuilder.Append(CultureInfo.InvariantCulture, $"flex-grow:{gr};");
     }
 
     if (Absolute)
     {
-      css.Append("position:absolute;");
+      cssStringBuilder.Append("position:absolute;");
       Px("left", Left);
       Px("top", Top);
       Px("right", Right);
       Px("bottom", Bottom);
     }
 
-    return css.ToString();
+    return cssStringBuilder.ToString();
   }
 }
 
@@ -324,13 +324,13 @@ internal sealed record LaidOutBox(float X, float Y, float Width, float Height, L
 
 internal static class AsciiRender
 {
-  private const float ScaleX = 10f; // px per column
-  private const float ScaleY = 20f; // px per row
+  private const float ScaleX = 10f;
+  private const float ScaleY = 20f;
 
-  public static string Render(LaidOutBox root)
+  public static string Render(LaidOutBox rootLaidOutBox)
   {
-    int cols = (int)MathF.Ceiling(root.Width / ScaleX) + 1;
-    int rows = (int)MathF.Ceiling(root.Height / ScaleY) + 1;
+    int cols = (int)MathF.Ceiling(rootLaidOutBox.Width / ScaleX) + 1;
+    int rows = (int)MathF.Ceiling(rootLaidOutBox.Height / ScaleY) + 1;
     char[][] grid = new char[rows][];
     for (int r = 0; r < rows; r++)
     {
@@ -342,28 +342,28 @@ internal static class AsciiRender
     }
 
     int label = 0;
-    Draw(grid, root, ref label, depth: 0);
+    Draw(grid, rootLaidOutBox, ref label, depth: 0);
 
-    StringBuilder sb = new();
+    StringBuilder stringBuilder = new();
     for (int r = 0; r < rows; r++)
     {
       for (int c = 0; c < cols; c++)
       {
-        sb.Append(grid[r][c]);
+        stringBuilder.Append(grid[r][c]);
       }
 
-      sb.AppendLine();
+      stringBuilder.AppendLine();
     }
 
-    return sb.ToString();
+    return stringBuilder.ToString();
   }
 
-  private static void Draw(char[][] grid, LaidOutBox box, ref int label, int depth)
+  private static void Draw(char[][] grid, LaidOutBox laidOutBox, ref int label, int depth)
   {
-    int x0 = (int)MathF.Round(box.X / ScaleX);
-    int y0 = (int)MathF.Round(box.Y / ScaleY);
-    int x1 = (int)MathF.Round((box.X + box.Width) / ScaleX);
-    int y1 = (int)MathF.Round((box.Y + box.Height) / ScaleY);
+    int x0 = (int)MathF.Round(laidOutBox.X / ScaleX);
+    int y0 = (int)MathF.Round(laidOutBox.Y / ScaleY);
+    int x1 = (int)MathF.Round((laidOutBox.X + laidOutBox.Width) / ScaleX);
+    int y1 = (int)MathF.Round((laidOutBox.Y + laidOutBox.Height) / ScaleY);
     x1 = Math.Max(x1, x0 + 1);
     y1 = Math.Max(y1, y0 + 1);
 
@@ -394,9 +394,9 @@ internal static class AsciiRender
       }
     }
 
-    foreach (LaidOutBox child in box.Children)
+    foreach (LaidOutBox childLaidOutBox in laidOutBox.Children)
     {
-      Draw(grid, child, ref label, depth + 1);
+      Draw(grid, childLaidOutBox, ref label, depth + 1);
     }
   }
 
@@ -418,10 +418,10 @@ internal static class HtmlRender
 
   public static string Render(List<(Scenario Scenario, LaidOutBox Root)> results)
   {
-    StringBuilder html = new();
-    html.AppendLine("<!doctype html><html><head><meta charset=\"utf-8\">");
-    html.AppendLine("<title>TimeWarp.Flexbox vs browser flexbox</title>");
-    html.AppendLine("""
+    StringBuilder htmlStringBuilder = new();
+    htmlStringBuilder.AppendLine("<!doctype html><html><head><meta charset=\"utf-8\">");
+    htmlStringBuilder.AppendLine("<title>TimeWarp.Flexbox vs browser flexbox</title>");
+    htmlStringBuilder.AppendLine("""
       <style>
         body { font-family: system-ui, sans-serif; margin: 2rem; background: #f5f5f4; color: #1c1917; }
         h1 { font-size: 1.3rem; } h2 { font-size: 1rem; margin: 2rem 0 .5rem; } .pair { display: flex; gap: 24px; flex-wrap: wrap; }
@@ -435,66 +435,66 @@ internal static class HtmlRender
       <p class="note">Each scenario is rendered twice from the same styles: the left panel is the browser's own CSS flexbox; the right panel draws absolutely-positioned boxes at the exact coordinates computed by TimeWarp.Flexbox. If the engine is correct, the panels are identical.</p>
       """);
 
-    foreach ((Scenario scenario, LaidOutBox root) in results)
+    foreach ((Scenario scenario, LaidOutBox rootLaidOutBox) in results)
     {
-      html.AppendLine(CultureInfo.InvariantCulture, $"<h2>{scenario.Name}</h2><div class=\"pair\">");
+      htmlStringBuilder.AppendLine(CultureInfo.InvariantCulture, $"<h2>{scenario.Name}</h2><div class=\"pair\">");
 
-      html.AppendLine("<div class=\"panel\"><h3>Browser CSS flexbox</h3><div class=\"cell\">");
-      if (scenario.Root.Rtl)
+      htmlStringBuilder.AppendLine("<div class=\"panel\"><h3>Browser CSS flexbox</h3><div class=\"cell\">");
+      if (scenario.RootBoxSpec.Rtl)
       {
-        html.AppendLine("<div dir=\"rtl\">");
+        htmlStringBuilder.AppendLine("<div dir=\"rtl\">");
       }
 
-      AppendCssBox(html, scenario.Root, isRoot: true, colorIndex: 0, counter: new int[1]);
-      if (scenario.Root.Rtl)
+      AppendCssBox(htmlStringBuilder, scenario.RootBoxSpec, isRoot: true, colorIndex: 0, counter: new int[1]);
+      if (scenario.RootBoxSpec.Rtl)
       {
-        html.AppendLine("</div>");
+        htmlStringBuilder.AppendLine("</div>");
       }
 
-      html.AppendLine("</div></div>");
+      htmlStringBuilder.AppendLine("</div></div>");
 
-      html.AppendLine("<div class=\"panel\"><h3>TimeWarp.Flexbox computed</h3><div class=\"cell\">");
-      html.AppendLine(CultureInfo.InvariantCulture,
-          $"<div class=\"engine-root\" style=\"width:{root.Width}px;height:{root.Height}px\">");
+      htmlStringBuilder.AppendLine("<div class=\"panel\"><h3>TimeWarp.Flexbox computed</h3><div class=\"cell\">");
+      htmlStringBuilder.AppendLine(CultureInfo.InvariantCulture,
+          $"<div class=\"engine-root\" style=\"width:{rootLaidOutBox.Width}px;height:{rootLaidOutBox.Height}px\">");
       int[] engineCounter = [0];
-      foreach (LaidOutBox child in root.Children)
+      foreach (LaidOutBox childLaidOutBox in rootLaidOutBox.Children)
       {
-        AppendEngineBox(html, child, 0, 0, engineCounter);
+        AppendEngineBox(htmlStringBuilder, childLaidOutBox, 0, 0, engineCounter);
       }
 
-      html.AppendLine("</div></div></div>");
-      html.AppendLine("</div>");
+      htmlStringBuilder.AppendLine("</div></div></div>");
+      htmlStringBuilder.AppendLine("</div>");
     }
 
-    html.AppendLine("</body></html>");
-    return html.ToString();
+    htmlStringBuilder.AppendLine("</body></html>");
+    return htmlStringBuilder.ToString();
   }
 
-  private static void AppendCssBox(StringBuilder html, BoxSpec spec, bool isRoot, int colorIndex, int[] counter)
+  private static void AppendCssBox(StringBuilder htmlStringBuilder, BoxSpec boxSpec, bool isRoot, int colorIndex, int[] counter)
   {
     string background = isRoot ? "background:#fafaf9;" : $"background:{Palette[colorIndex % Palette.Length]};";
-    html.AppendLine(CultureInfo.InvariantCulture,
-        $"<div class=\"css-box\" style=\"{spec.ToCss(isRoot)}{background}\">");
-    foreach (BoxSpec child in spec.Children)
+    htmlStringBuilder.AppendLine(CultureInfo.InvariantCulture,
+        $"<div class=\"css-box\" style=\"{boxSpec.ToCss(isRoot)}{background}\">");
+    foreach (BoxSpec childBoxSpec in boxSpec.Children)
     {
       counter[0]++;
-      AppendCssBox(html, child, isRoot: false, colorIndex: counter[0], counter);
+      AppendCssBox(htmlStringBuilder, childBoxSpec, isRoot: false, colorIndex: counter[0], counter);
     }
 
-    html.AppendLine("</div>");
+    htmlStringBuilder.AppendLine("</div>");
   }
 
-  private static void AppendEngineBox(StringBuilder html, LaidOutBox box, float originX, float originY, int[] counter)
+  private static void AppendEngineBox(StringBuilder htmlStringBuilder, LaidOutBox laidOutBox, float originX, float originY, int[] counter)
   {
     counter[0]++;
     string color = Palette[counter[0] % Palette.Length];
-    html.AppendLine(CultureInfo.InvariantCulture,
-        $"<div class=\"engine-box\" style=\"left:{box.X - originX}px;top:{box.Y - originY}px;width:{box.Width}px;height:{box.Height}px;background:{color}\">");
-    foreach (LaidOutBox child in box.Children)
+    htmlStringBuilder.AppendLine(CultureInfo.InvariantCulture,
+        $"<div class=\"engine-box\" style=\"left:{laidOutBox.X - originX}px;top:{laidOutBox.Y - originY}px;width:{laidOutBox.Width}px;height:{laidOutBox.Height}px;background:{color}\">");
+    foreach (LaidOutBox childLaidOutBox in laidOutBox.Children)
     {
-      AppendEngineBox(html, child, box.X, box.Y, counter);
+      AppendEngineBox(htmlStringBuilder, childLaidOutBox, laidOutBox.X, laidOutBox.Y, counter);
     }
 
-    html.AppendLine("</div>");
+    htmlStringBuilder.AppendLine("</div>");
   }
 }

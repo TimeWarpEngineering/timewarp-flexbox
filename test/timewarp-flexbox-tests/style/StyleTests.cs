@@ -6,27 +6,26 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// Ports StyleTest.cpp. Computed padding, border and gap are floored at 0, but computed margin is not.
+// Content-box resolves a size as style value plus padding and border; border-box uses the style value as is.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.StyleNs;
 
 using Style = TimeWarp.Flexbox.Style;
 
-/// <summary>
-/// Tests for the Style class.
-/// Ported from C++ StyleTest.cpp.
-/// </summary>
 public class StyleTests
 {
-  // C++ test: TEST(Style, computed_padding_is_floored)
   public void computed_padding_is_floored()
   {
     Style style = new();
     style.SetPadding(Edge.All, StyleLength.Points(-1.0f));
     float paddingStart = style.ComputeInlineStartPadding(
-        FlexDirection.Row, Direction.LTR, 0.0f /*widthSize*/);
+        FlexDirection.Row, Direction.LTR, 0.0f);
     paddingStart.ShouldBe(0.0f);
   }
 
-  // C++ test: TEST(Style, computed_border_is_floored)
   public void computed_border_is_floored()
   {
     Style style = new();
@@ -35,7 +34,6 @@ public class StyleTests
     borderStart.ShouldBe(0.0f);
   }
 
-  // C++ test: TEST(Style, computed_gap_is_floored)
   public void computed_gap_is_floored()
   {
     Style style = new();
@@ -44,13 +42,12 @@ public class StyleTests
     gapBetweenColumns.ShouldBe(0.0f);
   }
 
-  // C++ test: TEST(Style, computed_margin_is_not_floored)
   public void computed_margin_is_not_floored()
   {
     Style style = new();
     style.SetMargin(Edge.All, StyleLength.Points(-1.0f));
     float marginStart = style.ComputeInlineStartMargin(
-        FlexDirection.Row, Direction.LTR, 0.0f /*widthSize*/);
+        FlexDirection.Row, Direction.LTR, 0.0f);
     marginStart.ShouldBe(-1.0f);
   }
 
@@ -60,7 +57,6 @@ public class StyleTests
   {
     Style style = new();
 
-    // Enum defaults
     style.Direction.ShouldBe(Direction.Inherit);
     style.FlexDirection.ShouldBe(FlexDirection.Column);
     style.JustifyContent.ShouldBe(Justify.FlexStart);
@@ -73,13 +69,11 @@ public class StyleTests
     style.Display.ShouldBe(Display.Flex);
     style.BoxSizing.ShouldBe(BoxSizing.BorderBox);
 
-    // Flex defaults
     style.Flex.IsUndefined.ShouldBeTrue();
     style.FlexGrow.IsUndefined.ShouldBeTrue();
     style.FlexShrink.IsUndefined.ShouldBeTrue();
     style.FlexBasis.IsAuto.ShouldBeTrue();
 
-    // Dimension defaults
     style.GetDimension(Dimension.Width).IsAuto.ShouldBeTrue();
     style.GetDimension(Dimension.Height).IsAuto.ShouldBeTrue();
     style.GetMinDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
@@ -87,7 +81,6 @@ public class StyleTests
     style.GetMaxDimension(Dimension.Width).IsUndefined.ShouldBeTrue();
     style.GetMaxDimension(Dimension.Height).IsUndefined.ShouldBeTrue();
 
-    // AspectRatio default
     style.AspectRatio.IsUndefined.ShouldBeTrue();
   }
 
@@ -141,7 +134,6 @@ public class StyleTests
 
     style.SetMargin(Edge.All, StyleLength.Points(15.0f));
 
-    // When All is set and specific edges are not, the All value is used
     float marginLeft = style.ComputeInlineStartMargin(FlexDirection.Row, Direction.LTR, 0.0f);
     marginLeft.ShouldBe(15.0f);
   }
@@ -211,42 +203,42 @@ public class StyleTests
 
   public void style_equality_identical_styles()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    (style1 == style2).ShouldBeTrue();
-    style1.Equals(style2).ShouldBeTrue();
+    (firstStyle == secondStyle).ShouldBeTrue();
+    firstStyle.Equals(secondStyle).ShouldBeTrue();
   }
 
   public void style_equality_different_enum_values()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.FlexDirection = FlexDirection.Row;
+    secondStyle.FlexDirection = FlexDirection.Row;
 
-    (style1 == style2).ShouldBeFalse();
-    (style1 != style2).ShouldBeTrue();
+    (firstStyle == secondStyle).ShouldBeFalse();
+    (firstStyle != secondStyle).ShouldBeTrue();
   }
 
   public void style_equality_different_flex_values()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.FlexGrow = new FloatOptional(1.0f);
+    secondStyle.FlexGrow = new FloatOptional(1.0f);
 
-    (style1 == style2).ShouldBeFalse();
+    (firstStyle == secondStyle).ShouldBeFalse();
   }
 
   public void style_equality_different_dimensions()
   {
-    Style style1 = new();
-    Style style2 = new();
+    Style firstStyle = new();
+    Style secondStyle = new();
 
-    style2.SetDimension(Dimension.Width, StyleSizeLength.Points(100.0f));
+    secondStyle.SetDimension(Dimension.Width, StyleSizeLength.Points(100.0f));
 
-    (style1 == style2).ShouldBeFalse();
+    (firstStyle == secondStyle).ShouldBeFalse();
   }
 
   public void style_compute_margin_for_axis()
@@ -280,9 +272,8 @@ public class StyleTests
     style.SetPadding(Edge.Left, StyleLength.Points(10.0f));
     style.SetPadding(Edge.Right, StyleLength.Points(10.0f));
 
-    // With border-box, the resolved value is the style value (padding is included in the 100)
-    FloatOptional resolved = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
-    resolved.Unwrap().ShouldBe(100.0f);
+    FloatOptional resolvedFloatOptional = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
+    resolvedFloatOptional.Unwrap().ShouldBe(100.0f);
   }
 
   public void style_resolved_min_dimension_with_content_box()
@@ -296,9 +287,8 @@ public class StyleTests
     style.SetBorder(Edge.Left, StyleLength.Points(5.0f));
     style.SetBorder(Edge.Right, StyleLength.Points(5.0f));
 
-    // With content-box, padding and border are added to the style value
-    FloatOptional resolved = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
-    resolved.Unwrap().ShouldBe(130.0f); // 100 + 10 + 10 + 5 + 5
+    FloatOptional resolvedFloatOptional = style.ResolvedMinDimension(Direction.LTR, Dimension.Width, 100.0f, 0.0f);
+    resolvedFloatOptional.Unwrap().ShouldBe(130.0f);
   }
 
   #endregion

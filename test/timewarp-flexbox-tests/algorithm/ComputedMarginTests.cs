@@ -4,17 +4,16 @@
 // Hand-ported from yoga/tests/YGComputedMarginTest.cpp
 #endregion
 
+#region Design
+// Equivalent of C++ YGNodeLayoutGetMargin: Start/End resolve to physical edges by the computed layout direction.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for computed layout margins, ported from YGComputedMarginTest.cpp.
-/// </summary>
 public class ComputedMarginTests
 {
-  // Equivalent of C++ YGNodeLayoutGetMargin, which resolves Start/End to
-  // physical edges based on the computed layout direction.
   private static float LayoutGetMargin(FlexNode node, Edge edge)
   {
     bool isRtl = node.Layout.Direction == Direction.RTL;
@@ -32,20 +31,20 @@ public class ComputedMarginTests
 
   public void computed_layout_margin()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetMargin(Edge.Start, StyleLength.Percent(10f));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetMargin(Edge.Start, StyleLength.Percent(10f));
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-    root.Layout.GetMargin(PhysicalEdge.Left).ShouldBe(10f);
-    root.Layout.GetMargin(PhysicalEdge.Right).ShouldBe(0f);
+    rootNode.Layout.GetMargin(PhysicalEdge.Left).ShouldBe(10f);
+    rootNode.Layout.GetMargin(PhysicalEdge.Right).ShouldBe(0f);
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.RTL);
 
-    root.Layout.GetMargin(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetMargin(PhysicalEdge.Right).ShouldBe(10f);
+    rootNode.Layout.GetMargin(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetMargin(PhysicalEdge.Right).ShouldBe(10f);
   }
 
   public void margin_side_overrides_horizontal_and_vertical()
@@ -56,19 +55,19 @@ public class ComputedMarginTests
     {
       foreach (Edge edge in edges)
       {
-        Edge horizontalOrVertical = edge is Edge.Top or Edge.Bottom
+        Edge horizontalOrVerticalEdge = edge is Edge.Top or Edge.Bottom
             ? Edge.Vertical
             : Edge.Horizontal;
 
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetMargin(horizontalOrVertical, StyleLength.Points(10f));
-        root.Style.SetMargin(edge, StyleLength.Points(edgeValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetMargin(horizontalOrVerticalEdge, StyleLength.Points(10f));
+        rootNode.Style.SetMargin(edge, StyleLength.Points(edgeValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        LayoutGetMargin(root, edge).ShouldBe(edgeValue);
+        LayoutGetMargin(rootNode, edge).ShouldBe(edgeValue);
       }
     }
   }
@@ -81,15 +80,15 @@ public class ComputedMarginTests
     {
       foreach (Edge edge in edges)
       {
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-        root.Style.SetMargin(edge, StyleLength.Points(edgeValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+        rootNode.Style.SetMargin(edge, StyleLength.Points(edgeValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        LayoutGetMargin(root, edge).ShouldBe(edgeValue);
+        LayoutGetMargin(rootNode, edge).ShouldBe(edgeValue);
       }
     }
   }
@@ -100,27 +99,27 @@ public class ComputedMarginTests
 
     for (float directionValue = 0; directionValue < 2; ++directionValue)
     {
-      foreach (Edge direction in directions)
+      foreach (Edge edge in directions)
       {
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetMargin(Edge.All, StyleLength.Points(10f));
-        root.Style.SetMargin(direction, StyleLength.Points(directionValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetMargin(Edge.All, StyleLength.Points(10f));
+        rootNode.Style.SetMargin(edge, StyleLength.Points(directionValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        if (direction == Edge.Vertical)
+        if (edge == Edge.Vertical)
         {
-          LayoutGetMargin(root, Edge.Top).ShouldBe(directionValue);
-          LayoutGetMargin(root, Edge.Bottom).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.Top).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.Bottom).ShouldBe(directionValue);
         }
         else
         {
-          LayoutGetMargin(root, Edge.Start).ShouldBe(directionValue);
-          LayoutGetMargin(root, Edge.End).ShouldBe(directionValue);
-          LayoutGetMargin(root, Edge.Left).ShouldBe(directionValue);
-          LayoutGetMargin(root, Edge.Right).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.Start).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.End).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.Left).ShouldBe(directionValue);
+          LayoutGetMargin(rootNode, Edge.Right).ShouldBe(directionValue);
         }
       }
     }

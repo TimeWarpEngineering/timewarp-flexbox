@@ -19,19 +19,19 @@ internal static class IntrinsicSizeMeasure
   public static YGSize Measure(
       FlexNode node,
       float width,
-      MeasureMode widthMode,
+      MeasureMode widthMeasureMode,
       float height,
-      MeasureMode heightMode)
+      MeasureMode heightMeasureMode)
   {
     string innerText = (string)node.Context!;
     float measuredWidth;
     float measuredHeight;
 
-    if (widthMode == MeasureMode.Exactly)
+    if (widthMeasureMode == MeasureMode.Exactly)
     {
       measuredWidth = width;
     }
-    else if (widthMode == MeasureMode.AtMost)
+    else if (widthMeasureMode == MeasureMode.AtMost)
     {
       measuredWidth = Math.Min(innerText.Length * WidthPerChar, width);
     }
@@ -40,11 +40,11 @@ internal static class IntrinsicSizeMeasure
       measuredWidth = innerText.Length * WidthPerChar;
     }
 
-    if (heightMode == MeasureMode.Exactly)
+    if (heightMeasureMode == MeasureMode.Exactly)
     {
       measuredHeight = height;
     }
-    else if (heightMode == MeasureMode.AtMost)
+    else if (heightMeasureMode == MeasureMode.AtMost)
     {
       measuredHeight = Math.Min(
           CalculateHeight(

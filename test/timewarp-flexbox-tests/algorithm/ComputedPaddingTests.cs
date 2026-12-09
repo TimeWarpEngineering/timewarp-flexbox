@@ -4,17 +4,16 @@
 // Hand-ported from yoga/tests/YGComputedPaddingTest.cpp
 #endregion
 
+#region Design
+// Equivalent of C++ YGNodeLayoutGetPadding: Start/End resolve to physical edges by the computed layout direction.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for computed layout padding, ported from YGComputedPaddingTest.cpp.
-/// </summary>
 public class ComputedPaddingTests
 {
-  // Equivalent of C++ YGNodeLayoutGetPadding, which resolves Start/End to
-  // physical edges based on the computed layout direction.
   private static float LayoutGetPadding(FlexNode node, Edge edge)
   {
     bool isRtl = node.Layout.Direction == Direction.RTL;
@@ -32,20 +31,20 @@ public class ComputedPaddingTests
 
   public void computed_layout_padding()
   {
-    FlexNode root = new();
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-    root.Style.SetPadding(Edge.Start, StyleLength.Percent(10f));
+    FlexNode rootNode = new();
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+    rootNode.Style.SetPadding(Edge.Start, StyleLength.Percent(10f));
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-    root.Layout.GetPadding(PhysicalEdge.Left).ShouldBe(10f);
-    root.Layout.GetPadding(PhysicalEdge.Right).ShouldBe(0f);
+    rootNode.Layout.GetPadding(PhysicalEdge.Left).ShouldBe(10f);
+    rootNode.Layout.GetPadding(PhysicalEdge.Right).ShouldBe(0f);
 
-    CalculateLayout.Calculate(root, 100, 100, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, 100, 100, Direction.RTL);
 
-    root.Layout.GetPadding(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPadding(PhysicalEdge.Right).ShouldBe(10f);
+    rootNode.Layout.GetPadding(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPadding(PhysicalEdge.Right).ShouldBe(10f);
   }
 
   public void padding_side_overrides_horizontal_and_vertical()
@@ -56,19 +55,19 @@ public class ComputedPaddingTests
     {
       foreach (Edge edge in edges)
       {
-        Edge horizontalOrVertical = edge is Edge.Top or Edge.Bottom
+        Edge horizontalOrVerticalEdge = edge is Edge.Top or Edge.Bottom
             ? Edge.Vertical
             : Edge.Horizontal;
 
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetPadding(horizontalOrVertical, StyleLength.Points(10f));
-        root.Style.SetPadding(edge, StyleLength.Points(edgeValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetPadding(horizontalOrVerticalEdge, StyleLength.Points(10f));
+        rootNode.Style.SetPadding(edge, StyleLength.Points(edgeValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        LayoutGetPadding(root, edge).ShouldBe(edgeValue);
+        LayoutGetPadding(rootNode, edge).ShouldBe(edgeValue);
       }
     }
   }
@@ -81,15 +80,15 @@ public class ComputedPaddingTests
     {
       foreach (Edge edge in edges)
       {
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetPadding(Edge.All, StyleLength.Points(10f));
-        root.Style.SetPadding(edge, StyleLength.Points(edgeValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetPadding(Edge.All, StyleLength.Points(10f));
+        rootNode.Style.SetPadding(edge, StyleLength.Points(edgeValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        LayoutGetPadding(root, edge).ShouldBe(edgeValue);
+        LayoutGetPadding(rootNode, edge).ShouldBe(edgeValue);
       }
     }
   }
@@ -100,27 +99,27 @@ public class ComputedPaddingTests
 
     for (float directionValue = 0; directionValue < 2; ++directionValue)
     {
-      foreach (Edge direction in directions)
+      foreach (Edge edge in directions)
       {
-        FlexNode root = new();
-        root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
-        root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
-        root.Style.SetPadding(Edge.All, StyleLength.Points(10f));
-        root.Style.SetPadding(direction, StyleLength.Points(directionValue));
+        FlexNode rootNode = new();
+        rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
+        rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100f));
+        rootNode.Style.SetPadding(Edge.All, StyleLength.Points(10f));
+        rootNode.Style.SetPadding(edge, StyleLength.Points(directionValue));
 
-        CalculateLayout.Calculate(root, 100, 100, Direction.LTR);
+        CalculateLayout.Calculate(rootNode, 100, 100, Direction.LTR);
 
-        if (direction == Edge.Vertical)
+        if (edge == Edge.Vertical)
         {
-          LayoutGetPadding(root, Edge.Top).ShouldBe(directionValue);
-          LayoutGetPadding(root, Edge.Bottom).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.Top).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.Bottom).ShouldBe(directionValue);
         }
         else
         {
-          LayoutGetPadding(root, Edge.Start).ShouldBe(directionValue);
-          LayoutGetPadding(root, Edge.End).ShouldBe(directionValue);
-          LayoutGetPadding(root, Edge.Left).ShouldBe(directionValue);
-          LayoutGetPadding(root, Edge.Right).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.Start).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.End).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.Left).ShouldBe(directionValue);
+          LayoutGetPadding(rootNode, Edge.Right).ShouldBe(directionValue);
         }
       }
     }

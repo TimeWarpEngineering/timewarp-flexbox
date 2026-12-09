@@ -8,54 +8,45 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for TrailingPosition utilities.
-/// </summary>
 public class TrailingPositionTests
 {
   #region GetPositionOfOppositeEdge - Row Axis
 
   public void GetPositionOfOppositeEdgeShouldCalculateCorrectlyForRowAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 200f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 50f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 50f);
 
-    float startPosition = 20f; // Child is at left=20
+    float startPosition = 20f;
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         startPosition,
         FlexDirection.Row,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - parent width (200) - child width (50) - start position (20) = 130
     oppositePosition.ShouldBe(130f);
   }
 
   public void GetPositionOfOppositeEdgeShouldCalculateCorrectlyForRowReverseAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 300f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 300f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 100f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 100f);
 
     float startPosition = 50f;
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         startPosition,
         FlexDirection.RowReverse,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - 300 - 100 - 50 = 150
     oppositePosition.ShouldBe(150f);
   }
 
@@ -65,45 +56,39 @@ public class TrailingPositionTests
 
   public void GetPositionOfOppositeEdgeShouldCalculateCorrectlyForColumnAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 400f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 400f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Height, 80f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Height, 80f);
 
     float startPosition = 30f;
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         startPosition,
         FlexDirection.Column,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - 400 - 80 - 30 = 290
     oppositePosition.ShouldBe(290f);
   }
 
   public void GetPositionOfOppositeEdgeShouldCalculateCorrectlyForColumnReverseAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 500f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 500f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Height, 150f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Height, 150f);
 
     float startPosition = 100f;
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         startPosition,
         FlexDirection.ColumnReverse,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - 500 - 150 - 100 = 250
     oppositePosition.ShouldBe(250f);
   }
 
@@ -113,41 +98,35 @@ public class TrailingPositionTests
 
   public void GetPositionOfOppositeEdgeWithZeroStartPositionShouldWork()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 100f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 100f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 40f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 40f);
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         0f,
         FlexDirection.Row,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - 100 - 40 - 0 = 60
     oppositePosition.ShouldBe(60f);
   }
 
   public void GetPositionOfOppositeEdgeWithChildFillingShouldReturnZero()
   {
-    // Arrange - Child fills entire parent
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 100f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 100f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 100f);
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 100f);
 
-    // Act
     float oppositePosition = TrailingPosition.GetPositionOfOppositeEdge(
         0f,
         FlexDirection.Row,
-        parent,
-        child);
+        parentNode,
+        childNode);
 
-    // Assert - 100 - 100 - 0 = 0
     oppositePosition.ShouldBe(0f);
   }
 
@@ -157,36 +136,30 @@ public class TrailingPositionTests
 
   public void SetChildTrailingPositionShouldSetRightEdgeForRowAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 200f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 50f);
-    child.SetLayoutPosition(20f, PhysicalEdge.Left); // Left position
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 50f);
+    childNode.SetLayoutPosition(20f, PhysicalEdge.Left);
 
-    // Act
-    TrailingPosition.SetChildTrailingPosition(parent, child, FlexDirection.Row);
+    TrailingPosition.SetChildTrailingPosition(parentNode, childNode, FlexDirection.Row);
 
-    // Assert - Right should be: 200 - 50 - 20 = 130
-    child.Layout.GetPosition(PhysicalEdge.Right).ShouldBe(130f);
+    childNode.Layout.GetPosition(PhysicalEdge.Right).ShouldBe(130f);
   }
 
   public void SetChildTrailingPositionShouldSetLeftEdgeForRowReverseAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Width, 200f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Width, 200f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Width, 50f);
-    child.SetLayoutPosition(30f, PhysicalEdge.Right); // Right position
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Width, 50f);
+    childNode.SetLayoutPosition(30f, PhysicalEdge.Right);
 
-    // Act
-    TrailingPosition.SetChildTrailingPosition(parent, child, FlexDirection.RowReverse);
+    TrailingPosition.SetChildTrailingPosition(parentNode, childNode, FlexDirection.RowReverse);
 
-    // Assert - Left should be: 200 - 50 - 30 = 120
-    child.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(120f);
+    childNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(120f);
   }
 
   #endregion
@@ -195,36 +168,30 @@ public class TrailingPositionTests
 
   public void SetChildTrailingPositionShouldSetBottomEdgeForColumnAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 300f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 300f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Height, 60f);
-    child.SetLayoutPosition(40f, PhysicalEdge.Top); // Top position
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Height, 60f);
+    childNode.SetLayoutPosition(40f, PhysicalEdge.Top);
 
-    // Act
-    TrailingPosition.SetChildTrailingPosition(parent, child, FlexDirection.Column);
+    TrailingPosition.SetChildTrailingPosition(parentNode, childNode, FlexDirection.Column);
 
-    // Assert - Bottom should be: 300 - 60 - 40 = 200
-    child.Layout.GetPosition(PhysicalEdge.Bottom).ShouldBe(200f);
+    childNode.Layout.GetPosition(PhysicalEdge.Bottom).ShouldBe(200f);
   }
 
   public void SetChildTrailingPositionShouldSetTopEdgeForColumnReverseAxis()
   {
-    // Arrange
-    FlexNode parent = new();
-    parent.Layout.SetMeasuredDimension(Dimension.Height, 300f);
+    FlexNode parentNode = new();
+    parentNode.Layout.SetMeasuredDimension(Dimension.Height, 300f);
 
-    FlexNode child = new();
-    child.Layout.SetMeasuredDimension(Dimension.Height, 60f);
-    child.SetLayoutPosition(50f, PhysicalEdge.Bottom); // Bottom position
+    FlexNode childNode = new();
+    childNode.Layout.SetMeasuredDimension(Dimension.Height, 60f);
+    childNode.SetLayoutPosition(50f, PhysicalEdge.Bottom);
 
-    // Act
-    TrailingPosition.SetChildTrailingPosition(parent, child, FlexDirection.ColumnReverse);
+    TrailingPosition.SetChildTrailingPosition(parentNode, childNode, FlexDirection.ColumnReverse);
 
-    // Assert - Top should be: 300 - 60 - 50 = 190
-    child.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(190f);
+    childNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(190f);
   }
 
   #endregion
@@ -233,19 +200,15 @@ public class TrailingPositionTests
 
   public void NeedsTrailingPositionShouldReturnTrueForRowReverse()
   {
-    // Act
     bool result = TrailingPosition.NeedsTrailingPosition(FlexDirection.RowReverse);
 
-    // Assert
     result.ShouldBeTrue();
   }
 
   public void NeedsTrailingPositionShouldReturnTrueForColumnReverse()
   {
-    // Act
     bool result = TrailingPosition.NeedsTrailingPosition(FlexDirection.ColumnReverse);
 
-    // Assert
     result.ShouldBeTrue();
   }
 
@@ -255,19 +218,15 @@ public class TrailingPositionTests
 
   public void NeedsTrailingPositionShouldReturnFalseForRow()
   {
-    // Act
     bool result = TrailingPosition.NeedsTrailingPosition(FlexDirection.Row);
 
-    // Assert
     result.ShouldBeFalse();
   }
 
   public void NeedsTrailingPositionShouldReturnFalseForColumn()
   {
-    // Act
     bool result = TrailingPosition.NeedsTrailingPosition(FlexDirection.Column);
 
-    // Assert
     result.ShouldBeFalse();
   }
 

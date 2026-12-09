@@ -9,9 +9,6 @@
 
 namespace TimeWarp.Flexbox.Tests.Config;
 
-/// <summary>
-/// Tests for Config class functionality.
-/// </summary>
 public class ConfigTests
 {
   #region Default Values Tests
@@ -165,7 +162,6 @@ public class ConfigTests
   {
     TimeWarp.Flexbox.Config config = new();
     config.SetErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize);
-    // HasErrata checks if ANY of the specified flags are set
     config.HasErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
   }
 
@@ -256,8 +252,8 @@ public class ConfigTests
   {
     TimeWarp.Flexbox.Config config = new();
     config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
-    ExperimentalFeatureSet experiments = config.EnabledExperiments;
-    experiments.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
+    ExperimentalFeatureSet experimentalFeatureSet = config.EnabledExperiments;
+    experimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
   }
 
   #endregion
@@ -304,7 +300,6 @@ public class ConfigTests
     object originalNode = new();
     object? result = config.CloneNode(originalNode, null, 0);
 
-    // When callback returns null, and no default clone exists, result is null
     result.ShouldBeNull();
   }
 
@@ -338,7 +333,6 @@ public class ConfigTests
     object originalNode = new();
     object? result = config.CloneNode(originalNode, null, 0);
 
-    // Without a callback and without Node implementation, returns null
     result.ShouldBeNull();
   }
 
@@ -348,55 +342,55 @@ public class ConfigTests
 
   public void ConfigUpdateInvalidatesLayoutShouldReturnFalseForIdenticalConfigs()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeFalse();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeFalse();
   }
 
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenErrataChanges()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
-    config2.SetErrata(Errata.StretchFlexBasis);
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
+    secondConfig.SetErrata(Errata.StretchFlexBasis);
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeTrue();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
 
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenExperimentalFeaturesChange()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
-    config2.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
+    secondConfig.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeTrue();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
 
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenPointScaleFactorChanges()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
-    config2.PointScaleFactor = 2.0f;
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
+    secondConfig.PointScaleFactor = 2.0f;
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeTrue();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
 
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenUseWebDefaultsChanges()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
-    config2.UseWebDefaults = true;
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
+    secondConfig.UseWebDefaults = true;
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeTrue();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
 
   public void ConfigUpdateInvalidatesLayoutShouldIgnoreContextChanges()
   {
-    TimeWarp.Flexbox.Config config1 = new();
-    TimeWarp.Flexbox.Config config2 = new();
-    config2.Context = new object();
+    TimeWarp.Flexbox.Config firstConfig = new();
+    TimeWarp.Flexbox.Config secondConfig = new();
+    secondConfig.Context = new object();
 
-    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(config1, config2).ShouldBeFalse();
+    TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeFalse();
   }
 
   #endregion
@@ -410,9 +404,9 @@ public class ConfigTests
 
   public void DefaultConfigShouldBeSingleton()
   {
-    TimeWarp.Flexbox.Config config1 = TimeWarp.Flexbox.Config.Default;
-    TimeWarp.Flexbox.Config config2 = TimeWarp.Flexbox.Config.Default;
-    config1.ShouldBeSameAs(config2);
+    TimeWarp.Flexbox.Config firstConfig = TimeWarp.Flexbox.Config.Default;
+    TimeWarp.Flexbox.Config secondConfig = TimeWarp.Flexbox.Config.Default;
+    firstConfig.ShouldBeSameAs(secondConfig);
   }
 
   #endregion
@@ -423,20 +417,20 @@ public class ConfigTests
   {
     TimeWarp.Flexbox.Config config = new();
     bool loggerCalled = false;
-    LogLevel receivedLevel = LogLevel.Debug;
+    LogLevel receivedLogLevel = LogLevel.Debug;
     string receivedMessage = "";
 
     config.SetLogger((_, level, message) =>
     {
       loggerCalled = true;
-      receivedLevel = level;
+      receivedLogLevel = level;
       receivedMessage = message;
     });
 
     config.Log(null, LogLevel.Info, "test message");
 
     loggerCalled.ShouldBeTrue();
-    receivedLevel.ShouldBe(LogLevel.Info);
+    receivedLogLevel.ShouldBe(LogLevel.Info);
     receivedMessage.ShouldBe("test message");
   }
 
@@ -477,58 +471,57 @@ public class ConfigTests
 
   public void ExperimentalFeatureSetShouldBeEmptyByDefault()
   {
-    ExperimentalFeatureSet set = new();
-    set.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
+    ExperimentalFeatureSet experimentalFeatureSet = new();
+    experimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
   }
 
   public void ExperimentalFeatureSetSetShouldEnableFeature()
   {
-    ExperimentalFeatureSet set = new();
-    ExperimentalFeatureSet newSet = set.Set(ExperimentalFeature.WebFlexBasis, true);
-    newSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
+    ExperimentalFeatureSet experimentalFeatureSet = new();
+    ExperimentalFeatureSet newExperimentalFeatureSet = experimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
+    newExperimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
   }
 
   public void ExperimentalFeatureSetSetShouldDisableFeature()
   {
-    ExperimentalFeatureSet set = new();
-    ExperimentalFeatureSet enabledSet = set.Set(ExperimentalFeature.WebFlexBasis, true);
-    ExperimentalFeatureSet disabledSet = enabledSet.Set(ExperimentalFeature.WebFlexBasis, false);
-    disabledSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
+    ExperimentalFeatureSet experimentalFeatureSet = new();
+    ExperimentalFeatureSet enabledExperimentalFeatureSet = experimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
+    ExperimentalFeatureSet disabledExperimentalFeatureSet = enabledExperimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, false);
+    disabledExperimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
   }
 
   public void ExperimentalFeatureSetShouldBeImmutable()
   {
-    ExperimentalFeatureSet set = new();
-    ExperimentalFeatureSet newSet = set.Set(ExperimentalFeature.WebFlexBasis, true);
+    ExperimentalFeatureSet experimentalFeatureSet = new();
+    ExperimentalFeatureSet newExperimentalFeatureSet = experimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
 
-    // Original set should be unchanged
-    set.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
-    newSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
+    experimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
+    newExperimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
   }
 
   public void ExperimentalFeatureSetEqualityShouldWorkCorrectly()
   {
-    ExperimentalFeatureSet set1 = new();
-    ExperimentalFeatureSet set2 = new();
+    ExperimentalFeatureSet firstExperimentalFeatureSet = new();
+    ExperimentalFeatureSet secondExperimentalFeatureSet = new();
 
-    (set1 == set2).ShouldBeTrue();
-    (set1 != set2).ShouldBeFalse();
+    (firstExperimentalFeatureSet == secondExperimentalFeatureSet).ShouldBeTrue();
+    (firstExperimentalFeatureSet != secondExperimentalFeatureSet).ShouldBeFalse();
 
-    ExperimentalFeatureSet set3 = set1.Set(ExperimentalFeature.WebFlexBasis, true);
-    (set1 == set3).ShouldBeFalse();
-    (set1 != set3).ShouldBeTrue();
+    ExperimentalFeatureSet thirdExperimentalFeatureSet = firstExperimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
+    (firstExperimentalFeatureSet == thirdExperimentalFeatureSet).ShouldBeFalse();
+    (firstExperimentalFeatureSet != thirdExperimentalFeatureSet).ShouldBeTrue();
   }
 
   public void ExperimentalFeatureSetGetHashCodeShouldBeConsistent()
   {
-    ExperimentalFeatureSet set1 = new();
-    ExperimentalFeatureSet set2 = new();
+    ExperimentalFeatureSet firstExperimentalFeatureSet = new();
+    ExperimentalFeatureSet secondExperimentalFeatureSet = new();
 
-    set1.GetHashCode().ShouldBe(set2.GetHashCode());
+    firstExperimentalFeatureSet.GetHashCode().ShouldBe(secondExperimentalFeatureSet.GetHashCode());
 
-    ExperimentalFeatureSet set3 = set1.Set(ExperimentalFeature.WebFlexBasis, true);
-    ExperimentalFeatureSet set4 = set2.Set(ExperimentalFeature.WebFlexBasis, true);
-    set3.GetHashCode().ShouldBe(set4.GetHashCode());
+    ExperimentalFeatureSet thirdExperimentalFeatureSet = firstExperimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
+    ExperimentalFeatureSet fourthExperimentalFeatureSet = secondExperimentalFeatureSet.Set(ExperimentalFeature.WebFlexBasis, true);
+    thirdExperimentalFeatureSet.GetHashCode().ShouldBe(fourthExperimentalFeatureSet.GetHashCode());
   }
 
   #endregion

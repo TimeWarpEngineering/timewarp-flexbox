@@ -6,74 +6,45 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// SizingMode corresponds to the CSS auto box sizes; min-content is missing because Yoga has no
+// automatic minimum sizes. See https://www.w3.org/TR/css-sizing-3/#auto-box-sizes and
+// https://www.w3.org/TR/css-flexbox-1/#min-size-auto.
+// - StretchFit: the size a box takes if its outer size fills the available space; undefined when that
+//   space is indefinite. Maps to MeasureMode.Exactly.
+// - MaxContent: the ideal size given infinite space, usually the smallest size that fits the contents.
+//   Maps to MeasureMode.Undefined.
+// - FitContent: when available space is definite, clamp(min-content, stretch-fit, max-content);
+//   otherwise max-content. Maps to MeasureMode.AtMost.
+// - ToMeasureMode and ToSizingMode throw ArgumentOutOfRangeException for undefined enum values.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Corresponds to a CSS auto box sizes. Missing "min-content", as Yoga does not
-/// currently support automatic minimum sizes.
-/// </summary>
-/// <remarks>
-/// References:
-/// https://www.w3.org/TR/css-sizing-3/#auto-box-sizes
-/// https://www.w3.org/TR/css-flexbox-1/#min-size-auto
-/// </remarks>
 internal enum SizingMode
 {
-  /// <summary>
-  /// The size a box would take if its outer size filled the available space in
-  /// the given axis; in other words, the stretch fit into the available space,
-  /// if that is definite. Undefined if the available space is indefinite.
-  /// </summary>
   StretchFit,
 
-  /// <summary>
-  /// A box's "ideal" size in a given axis when given infinite available space.
-  /// Usually this is the smallest size the box could take in that axis while
-  /// still fitting around its contents, i.e. minimizing unfilled space while
-  /// avoiding overflow.
-  /// </summary>
   MaxContent,
 
-  /// <summary>
-  /// If the available space in a given axis is definite, equal to
-  /// clamp(min-content size, stretch-fit size, max-content size) (i.e.
-  /// max(min-content size, min(max-content size, stretch-fit size))). When
-  /// sizing under a min-content constraint, equal to the min-content size.
-  /// Otherwise, equal to the max-content size in that axis.
-  /// </summary>
   FitContent
 }
 
-/// <summary>
-/// Extension methods for SizingMode conversions.
-/// </summary>
 internal static class SizingModeExtensions
 {
-  /// <summary>
-  /// Converts a SizingMode to the corresponding MeasureMode.
-  /// </summary>
-  /// <param name="mode">The sizing mode to convert.</param>
-  /// <returns>The equivalent MeasureMode.</returns>
-  /// <exception cref="ArgumentOutOfRangeException">Thrown for invalid SizingMode values.</exception>
-  public static MeasureMode ToMeasureMode(this SizingMode mode) => mode switch
+  public static MeasureMode ToMeasureMode(this SizingMode sizingMode) => sizingMode switch
   {
     SizingMode.StretchFit => MeasureMode.Exactly,
     SizingMode.MaxContent => MeasureMode.Undefined,
     SizingMode.FitContent => MeasureMode.AtMost,
-    _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Invalid SizingMode")
+    _ => throw new ArgumentOutOfRangeException(nameof(sizingMode), sizingMode, "Invalid SizingMode")
   };
 
-  /// <summary>
-  /// Converts a MeasureMode to the corresponding SizingMode.
-  /// </summary>
-  /// <param name="mode">The measure mode to convert.</param>
-  /// <returns>The equivalent SizingMode.</returns>
-  /// <exception cref="ArgumentOutOfRangeException">Thrown for invalid MeasureMode values.</exception>
-  public static SizingMode ToSizingMode(this MeasureMode mode) => mode switch
+  public static SizingMode ToSizingMode(this MeasureMode measureMode) => measureMode switch
   {
     MeasureMode.Exactly => SizingMode.StretchFit,
     MeasureMode.Undefined => SizingMode.MaxContent,
     MeasureMode.AtMost => SizingMode.FitContent,
-    _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Invalid MeasureMode")
+    _ => throw new ArgumentOutOfRangeException(nameof(measureMode), measureMode, "Invalid MeasureMode")
   };
 }

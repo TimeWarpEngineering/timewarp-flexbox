@@ -18,6 +18,14 @@
 // workflow's coverage upload and AOT smoke steps skip too. Packed and
 // non-default build roots are declared in .timewarp/dev.jsonc under
 // pullRequestBuild.buildPaths. Task 160.
+// GITHUB_OUTPUT is the GitHub Actions step output file; it is absent on a local run.
+// bin/dev is a local self-install artifact and is not committed, so in CI (or before
+// self-install) a step falls back to running the CLI as a runfile.
+// The timewarp-software rebuild signal makes a release show up without waiting for the
+// site's nightly cron. Cross-repo repository_dispatch needs write access to
+// timewarp-software: locally gh's stored auth suffices; in GitHub Actions the default
+// GITHUB_TOKEN cannot reach other repos, so workflow.yml mints a short-lived installation
+// token from the org's Rebuild Dispatcher GitHub App and passes it as GH_TOKEN.
 #endregion
 
 namespace DevCli.Commands;
@@ -33,7 +41,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
     private const string PackageId = "TimeWarp.Flexbox";
 
     private readonly ITerminal Terminal;
-    private CancellationToken Ct;
+    private CancellationToken CancellationToken;
     private string RepoRoot = null!;
     private string DevBin = null!;
 
@@ -44,7 +52,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
     public async ValueTask<Unit> Handle(WorkflowCommand command, CancellationToken ct)
     {
-      Ct = ct;
+      CancellationToken = ct;
 
       string? eventName = Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME");
       bool isRelease = eventName == "release" || !string.IsNullOrEmpty(command.ApiKey);
@@ -56,9 +64,9 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
       if (!isRelease)
       {
-        PullRequestBuildDecision decision = await PullRequestBuildClassifier.DecideAsync(RepoRoot, ct);
-        Terminal.WriteLine(decision.Message);
-        if (!decision.RequiresBuild)
+        PullRequestBuildDecision pullRequestBuildDecision = await PullRequestBuildClassifier.DecideAsync(RepoRoot, ct);
+        Terminal.WriteLine(pullRequestBuildDecision.Message);
+        if (!pullRequestBuildDecision.RequiresBuild)
         {
           await WriteSkipOutputAsync();
           return Unit.Value;
@@ -137,18 +145,15 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
     private async Task WriteSkipOutputAsync()
     {
-      // GitHub Actions step output; absent on a local run.
       string? outputPath = Environment.GetEnvironmentVariable("GITHUB_OUTPUT");
       if (!string.IsNullOrEmpty(outputPath))
       {
-        await File.AppendAllTextAsync(outputPath, "requires_build=false\n", Ct);
+        await File.AppendAllTextAsync(outputPath, "requires_build=false\n", CancellationToken);
       }
     }
 
     private async Task<bool> RunStepAsync(string subcommand, string failureMessage)
     {
-      // bin/dev is a local self-install artifact and is not committed; in CI
-      // (or before self-install) fall back to running the CLI as a runfile.
       string[] runner = File.Exists(DevBin)
         ? [DevBin, subcommand]
         : ["dotnet", Path.Combine(RepoRoot, "tools", "dev-cli", "dev.cs"), subcommand];
@@ -157,7 +162,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         .WithArguments(runner[1..])
         .WithWorkingDirectory(RepoRoot)
         .WithNoValidation()
-        .RunAsync(Ct);
+        .RunAsync(CancellationToken);
 
       if (exitCode != 0)
       {
@@ -180,7 +185,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         .WithOutput(artifactsDir)
         .WithWorkingDirectory(RepoRoot)
         .WithNoValidation()
-        .RunAsync(Ct);
+        .RunAsync(CancellationToken);
 
       if (exitCode != 0)
       {
@@ -211,7 +216,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
           .WithApiKey(apiKey)
           .WithSkipDuplicate()
           .WithNoValidation()
-          .RunAsync(Ct);
+          .RunAsync(CancellationToken);
 
         if (exitCode != 0)
         {
@@ -227,14 +232,6 @@ internal sealed class WorkflowCommand : ICommand<Unit>
 
     private async Task NotifySoftwareSiteAsync()
     {
-      // Signal timewarp-software to rebuild the site so the new release shows up
-      // immediately instead of waiting for its nightly cron backstop. Best effort:
-      // a failure here must never fail a release that already pushed to NuGet.
-      // Cross-repo repository_dispatch needs a credential with write access to
-      // timewarp-software — locally gh's stored auth suffices; in GitHub Actions
-      // the default GITHUB_TOKEN cannot reach other repos, so workflow.yml mints a
-      // short-lived installation token from the org's Rebuild Dispatcher GitHub App
-      // and passes it as GH_TOKEN.
       Terminal.WriteLine("\nNotifying timewarp-software to rebuild the site...");
       string version = await ReadVersionAsync();
 
@@ -244,7 +241,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         .WithRawField("client_payload[version]", version)
         .WithWorkingDirectory(RepoRoot)
         .WithNoValidation()
-        .RunAsync(Ct);
+        .RunAsync(CancellationToken);
 
       if (exitCode == 0)
       {
@@ -261,7 +258,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       string propsPath = Path.Combine(RepoRoot, "source", "Directory.Build.props");
       if (File.Exists(propsPath))
       {
-        string content = await File.ReadAllTextAsync(propsPath, Ct);
+        string content = await File.ReadAllTextAsync(propsPath, CancellationToken);
         int start = content.IndexOf("<Version>", StringComparison.Ordinal);
         if (start >= 0)
         {

@@ -6,18 +6,17 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - CalculateBaseline: a custom baseline function wins. Otherwise the baseline comes from the first
+//   child on the first line that aligns to baseline or is the reference baseline, falling back to the
+//   first non-absolute child, and finally to the measured height. Absolute children are skipped.
+// - IsBaselineLayout: always false for column containers, because baseline alignment is a row concept.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides baseline calculation utilities for the layout algorithm.
-/// </summary>
 internal static class Baseline
 {
-  /// <summary>
-  /// Calculates the baseline represented as an offset from the top edge of the node.
-  /// </summary>
-  /// <param name="node">The node to calculate the baseline for.</param>
-  /// <returns>The baseline offset from the top of the node.</returns>
   public static float CalculateBaseline(Node node)
   {
     ArgumentNullException.ThrowIfNull(node);
@@ -40,46 +39,41 @@ internal static class Baseline
       return baseline;
     }
 
-    Node? baselineChild = null;
-    foreach (Node child in node.LayoutChildren)
+    Node? baselineChildNode = null;
+    foreach (Node childNode in node.LayoutLayoutableChildren)
     {
-      if (child.LineIndex > 0)
+      if (childNode.LineIndex > 0)
       {
         break;
       }
 
-      if (child.Style.PositionType == PositionType.Absolute)
+      if (childNode.Style.PositionType == PositionType.Absolute)
       {
         continue;
       }
 
-      if (AlignUtils.ResolveChildAlignment(node, child) == Align.Baseline ||
-          child.IsReferenceBaseline)
+      if (AlignUtils.ResolveChildAlignment(node, childNode) == Align.Baseline ||
+          childNode.IsReferenceBaseline)
       {
-        baselineChild = child;
+        baselineChildNode = childNode;
         break;
       }
 
-      if (baselineChild is null)
+      if (baselineChildNode is null)
       {
-        baselineChild = child;
+        baselineChildNode = childNode;
       }
     }
 
-    if (baselineChild is null)
+    if (baselineChildNode is null)
     {
       return node.Layout.GetMeasuredDimension(Dimension.Height);
     }
 
-    float childBaseline = CalculateBaseline(baselineChild);
-    return childBaseline + baselineChild.Layout.GetPosition(PhysicalEdge.Top);
+    float childBaseline = CalculateBaseline(baselineChildNode);
+    return childBaseline + baselineChildNode.Layout.GetPosition(PhysicalEdge.Top);
   }
 
-  /// <summary>
-  /// Determines whether any of the children of this node participate in baseline alignment.
-  /// </summary>
-  /// <param name="node">The node to check.</param>
-  /// <returns>True if any children participate in baseline alignment.</returns>
   public static bool IsBaselineLayout(Node node)
   {
     ArgumentNullException.ThrowIfNull(node);
@@ -94,10 +88,10 @@ internal static class Baseline
       return true;
     }
 
-    foreach (Node child in node.LayoutChildren)
+    foreach (Node childNode in node.LayoutLayoutableChildren)
     {
-      if (child.Style.PositionType != PositionType.Absolute &&
-          child.Style.AlignSelf == Align.Baseline)
+      if (childNode.Style.PositionType != PositionType.Absolute &&
+          childNode.Style.AlignSelf == Align.Baseline)
       {
         return true;
       }

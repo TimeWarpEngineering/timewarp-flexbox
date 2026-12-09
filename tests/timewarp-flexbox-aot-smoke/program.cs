@@ -2,20 +2,16 @@
 // Native AOT smoke test: exercises the engine end-to-end in a PublishAot-compiled binary and asserts computed layout values.
 #endregion
 
+#region Design
+// Wrap scenario: 250 wide fits 120 + 10 + 120 = 250 on line one, so the third child wraps.
+#endregion
+
 namespace TimeWarp.Flexbox.AotSmoke;
 
-/// <summary>
-/// Native AOT smoke test: exercises the engine end-to-end in a
-/// PublishAot-compiled binary and asserts computed layout values.
-/// Exit code 0 = all checks pass.
-/// </summary>
 internal static class Program
 {
   private static int Failures;
 
-  /// <summary>
-  /// Runs the smoke scenarios and returns a process exit code.
-  /// </summary>
   internal static int Main()
   {
     GrowScenario();
@@ -36,114 +32,113 @@ internal static class Program
 
   private static void GrowScenario()
   {
-    Node root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200));
+    Node rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(300));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200));
 
-    Node left = new();
-    left.Style.FlexGrow = 1;
-    root.InsertChild(left, 0);
+    Node leftNode = new();
+    leftNode.Style.FlexGrow = 1;
+    rootNode.InsertChild(leftNode, 0);
 
-    Node right = new();
-    right.Style.FlexGrow = 2;
-    root.InsertChild(right, 1);
+    Node rightNode = new();
+    rightNode.Style.FlexGrow = 2;
+    rootNode.InsertChild(rightNode, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    Check("grow left width", 100, left.Layout.GetDimension(Dimension.Width));
-    Check("grow right x", 100, right.Layout.GetPosition(PhysicalEdge.Left));
-    Check("grow right width", 200, right.Layout.GetDimension(Dimension.Width));
+    Check("grow left width", 100, leftNode.Layout.GetDimension(Dimension.Width));
+    Check("grow right x", 100, rightNode.Layout.GetPosition(PhysicalEdge.Left));
+    Check("grow right width", 200, rightNode.Layout.GetDimension(Dimension.Width));
   }
 
   private static void RowPositionsScenario()
   {
-    Node root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    Node rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
 
     for (int i = 0; i < 2; i++)
     {
-      Node child = new();
-      child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(30));
-      child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(30));
-      root.InsertChild(child, i);
+      Node childNode = new();
+      childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(30));
+      childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(30));
+      rootNode.InsertChild(childNode, i);
     }
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    Check("row c1 x", 0, root.Children[0].Layout.GetPosition(PhysicalEdge.Left));
-    Check("row c2 x", 30, root.Children[1].Layout.GetPosition(PhysicalEdge.Left));
+    Check("row c1 x", 0, rootNode.Children[0].Layout.GetPosition(PhysicalEdge.Left));
+    Check("row c2 x", 30, rootNode.Children[1].Layout.GetPosition(PhysicalEdge.Left));
   }
 
   private static void RtlScenario()
   {
-    Node root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.AlignItems = Align.FlexStart;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
+    Node rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.AlignItems = Align.FlexStart;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(200));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(100));
 
     for (int i = 0; i < 2; i++)
     {
-      Node child = new();
-      child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(30));
-      child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(30));
-      root.InsertChild(child, i);
+      Node childNode = new();
+      childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(30));
+      childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(30));
+      rootNode.InsertChild(childNode, i);
     }
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.RTL);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
-    Check("rtl c1 x", 170, root.Children[0].Layout.GetPosition(PhysicalEdge.Left));
-    Check("rtl c2 x", 140, root.Children[1].Layout.GetPosition(PhysicalEdge.Left));
+    Check("rtl c1 x", 170, rootNode.Children[0].Layout.GetPosition(PhysicalEdge.Left));
+    Check("rtl c2 x", 140, rootNode.Children[1].Layout.GetPosition(PhysicalEdge.Left));
   }
 
   private static void AbsoluteScenario()
   {
-    Node root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(420));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(160));
+    Node rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(420));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(160));
 
-    Node overlay = new();
-    overlay.Style.PositionType = PositionType.Absolute;
-    overlay.Style.SetPosition(Edge.Right, StyleLength.Points(20));
-    overlay.Style.SetPosition(Edge.Bottom, StyleLength.Points(16));
-    overlay.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(120));
-    overlay.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(48));
-    root.InsertChild(overlay, 0);
+    Node overlayNode = new();
+    overlayNode.Style.PositionType = PositionType.Absolute;
+    overlayNode.Style.SetPosition(Edge.Right, StyleLength.Points(20));
+    overlayNode.Style.SetPosition(Edge.Bottom, StyleLength.Points(16));
+    overlayNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(120));
+    overlayNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(48));
+    rootNode.InsertChild(overlayNode, 0);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    Check("absolute x", 280, overlay.Layout.GetPosition(PhysicalEdge.Left));
-    Check("absolute y", 96, overlay.Layout.GetPosition(PhysicalEdge.Top));
+    Check("absolute x", 280, overlayNode.Layout.GetPosition(PhysicalEdge.Left));
+    Check("absolute y", 96, overlayNode.Layout.GetPosition(PhysicalEdge.Top));
   }
 
   private static void WrapScenario()
   {
-    Node root = new();
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.FlexWrap = Wrap.Wrap;
-    root.Style.SetGap(Gutter.All, StyleLength.Points(10));
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(250));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200));
+    Node rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.FlexWrap = Wrap.Wrap;
+    rootNode.Style.SetGap(Gutter.All, StyleLength.Points(10));
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(250));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200));
 
     for (int i = 0; i < 3; i++)
     {
-      Node child = new();
-      child.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(120));
-      child.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(60));
-      root.InsertChild(child, i);
+      Node childNode = new();
+      childNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(120));
+      childNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(60));
+      rootNode.InsertChild(childNode, i);
     }
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    // 250 wide fits 120 + 10 + 120 = 250 on line one; third child wraps.
-    Check("wrap c2 x", 130, root.Children[1].Layout.GetPosition(PhysicalEdge.Left));
-    Check("wrap c3 x", 0, root.Children[2].Layout.GetPosition(PhysicalEdge.Left));
-    Check("wrap c3 y", 70, root.Children[2].Layout.GetPosition(PhysicalEdge.Top));
+    Check("wrap c2 x", 130, rootNode.Children[1].Layout.GetPosition(PhysicalEdge.Left));
+    Check("wrap c3 x", 0, rootNode.Children[2].Layout.GetPosition(PhysicalEdge.Left));
+    Check("wrap c3 y", 70, rootNode.Children[2].Layout.GetPosition(PhysicalEdge.Top));
   }
 
   private static void Check(string name, float expected, float actual)

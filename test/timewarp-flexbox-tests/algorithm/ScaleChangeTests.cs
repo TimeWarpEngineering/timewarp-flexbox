@@ -4,114 +4,111 @@
 // Hand-ported from yoga/tests/YGScaleChangeTest.cpp
 #endregion
 
+#region Design
+// Changing the point scale factor bumps the config version, so a differing config re-lays out while a functionally identical one reuses the cache.
+#endregion
+
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexConfig = TimeWarp.Flexbox.Config;
 using FlexNode = TimeWarp.Flexbox.Node;
 
-/// <summary>
-/// Tests for layout invalidation on config changes, ported from YGScaleChangeTest.cpp.
-/// </summary>
 public class ScaleChangeTests
 {
   public void scale_change_invalidates_layout()
   {
     FlexConfig config = new();
 
-    FlexNode root = new(config);
+    FlexNode rootNode = new(config);
     config.PointScaleFactor = 1.0f;
 
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.FlexGrow = 1f;
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.FlexGrow = 1f;
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new(config);
-    root_child1.Style.FlexGrow = 1f;
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new(config);
+    rootChild1Node.Style.FlexGrow = 1f;
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
 
     config.PointScaleFactor = 1.5f;
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    // Left should change due to pixel alignment of new scale factor
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25.333334f);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25.333334f);
   }
 
   public void errata_config_change_relayout()
   {
     FlexConfig config = new();
     config.SetErrata(Errata.StretchFlexBasis);
-    FlexNode root = new(config);
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(500f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
+    FlexNode rootNode = new(config);
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(500f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
 
-    FlexNode root_child0 = new(config);
-    root_child0.Style.AlignItems = Align.FlexStart;
-    root.InsertChild(root_child0, 0);
+    FlexNode rootChild0Node = new(config);
+    rootChild0Node.Style.AlignItems = Align.FlexStart;
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child0_child0 = new(config);
-    root_child0_child0.Style.FlexGrow = 1f;
-    root_child0_child0.Style.FlexShrink = 1f;
-    root_child0.InsertChild(root_child0_child0, 0);
+    FlexNode rootChild0Child0Node = new(config);
+    rootChild0Child0Node.Style.FlexGrow = 1f;
+    rootChild0Child0Node.Style.FlexShrink = 1f;
+    rootChild0Node.InsertChild(rootChild0Child0Node, 0);
 
-    FlexNode root_child0_child0_child0 = new(config);
-    root_child0_child0_child0.Style.FlexGrow = 1f;
-    root_child0_child0_child0.Style.FlexShrink = 1f;
-    root_child0_child0.InsertChild(root_child0_child0_child0, 0);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    FlexNode rootChild0Child0Child0Node = new(config);
+    rootChild0Child0Child0Node.Style.FlexGrow = 1f;
+    rootChild0Child0Child0Node.Style.FlexShrink = 1f;
+    rootChild0Child0Node.InsertChild(rootChild0Child0Child0Node, 0);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
     config.SetErrata(Errata.None);
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    root.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
-    root.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootNode.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
+    rootNode.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
-    // This should be modified by the lack of the errata
-    root_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(500f);
+    rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    // This should be modified by the lack of the errata
-    root_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    rootChild0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
 
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child0_child0_child0.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
-    // This should be modified by the lack of the errata
-    root_child0_child0_child0.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
+    rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(0f);
   }
 
   public void setting_compatible_config_maintains_layout_cache()
@@ -120,49 +117,45 @@ public class ScaleChangeTests
 
     FlexConfig config = new();
 
-    FlexNode root = new(config);
+    FlexNode rootNode = new(config);
     config.PointScaleFactor = 1.0f;
 
-    root.Style.FlexDirection = FlexDirection.Row;
-    root.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
-    root.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(50f));
 
-    FlexNode root_child0 = new(config);
+    FlexNode rootChild0Node = new(config);
     measureCallCount.ShouldBe(0);
 
-    root_child0.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
     {
       measureCallCount++;
       return new YGSize(25.0f, 25.0f);
     });
-    root.InsertChild(root_child0, 0);
+    rootNode.InsertChild(rootChild0Node, 0);
 
-    FlexNode root_child1 = new(config);
-    root_child1.Style.FlexGrow = 1f;
-    root.InsertChild(root_child1, 1);
+    FlexNode rootChild1Node = new(config);
+    rootChild1Node.Style.FlexGrow = 1f;
+    rootNode.InsertChild(rootChild1Node, 1);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
     measureCallCount.ShouldBe(1);
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
 
-    FlexConfig config2 = new();
-    // Calling the PointScaleFactor setter multiple times ensures that config2
-    // gets a different config version than config1
-    config2.PointScaleFactor = 1.0f;
-    config2.PointScaleFactor = 1.5f;
-    config2.PointScaleFactor = 1.0f;
+    FlexConfig secondConfig = new();
+    secondConfig.PointScaleFactor = 1.0f;
+    secondConfig.PointScaleFactor = 1.5f;
+    secondConfig.PointScaleFactor = 1.0f;
 
-    root.SetConfig(config2);
-    root_child0.SetConfig(config2);
-    root_child1.SetConfig(config2);
+    rootNode.SetConfig(secondConfig);
+    rootChild0Node.SetConfig(secondConfig);
+    rootChild1Node.SetConfig(secondConfig);
 
-    CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
+    CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
-    // Measure should not be called again, as layout should have been cached since
-    // config is functionally the same as before
     measureCallCount.ShouldBe(1);
-    root_child0.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
-    root_child1.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
+    rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
+    rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
   }
 }

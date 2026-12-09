@@ -6,92 +6,81 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - Values pack inline as integers when they fit in 11 bits of magnitude (MaxInlineAbsValue = 2047); otherwise they go to the buffer.
+// - Setting an already-indexed handle replaces its slot in the buffer instead of allocating a new one.
+// - Keyword values are stored directly in the handle.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// StyleValuePool allows compact storage for a sparse collection of assigned
-/// lengths and numbers. Values are referred to using StyleValueHandle. In most
-/// cases StyleValueHandle can embed the value directly, but if not, the value is
-/// stored within a buffer provided by the pool. The pool contains a fixed number
-/// of inline slots before falling back to heap allocating additional slots.
-/// </summary>
 internal sealed class StyleValuePool
 {
-  private readonly SmallValueBuffer<BufferSize4> Buffer = new();
+  private readonly SmallValueBuffer<BufferSize4> SmallValueBuffer = new();
 
-  // Constants for inline integer packing
-  private const ushort MaxInlineAbsValue = (1 << 11) - 1; // 2047
+  private const ushort MaxInlineAbsValue = (1 << 11) - 1;
 
   #region Store Methods
 
-  /// <summary>
-  /// Stores a StyleLength value into the given handle.
-  /// </summary>
-  public void Store(ref StyleValueHandle handle, StyleLength length)
+  public void Store(ref StyleValueHandle styleValueHandle, StyleLength styleLength)
   {
-    if (length.IsUndefined)
+    if (styleLength.IsUndefined)
     {
-      handle.SetType(StyleValueHandle.HandleType.Undefined);
+      styleValueHandle.SetType(StyleValueHandle.HandleType.Undefined);
     }
-    else if (length.IsAuto)
+    else if (styleLength.IsAuto)
     {
-      handle.SetType(StyleValueHandle.HandleType.Auto);
+      styleValueHandle.SetType(StyleValueHandle.HandleType.Auto);
     }
     else
     {
-      StyleValueHandle.HandleType type = length.IsPoints
+      StyleValueHandle.HandleType handleType = styleLength.IsPoints
         ? StyleValueHandle.HandleType.Point
         : StyleValueHandle.HandleType.Percent;
-      StoreValue(ref handle, length.Value.Unwrap(), type);
+      StoreValue(ref styleValueHandle, styleLength.Value.Unwrap(), handleType);
     }
   }
 
-  /// <summary>
-  /// Stores a StyleSizeLength value into the given handle.
-  /// </summary>
-  public void Store(ref StyleValueHandle handle, StyleSizeLength sizeValue)
+  public void Store(ref StyleValueHandle styleValueHandle, StyleSizeLength sizeValueStyleSizeLength)
   {
-    if (sizeValue.IsUndefined)
+    if (sizeValueStyleSizeLength.IsUndefined)
     {
-      handle.SetType(StyleValueHandle.HandleType.Undefined);
+      styleValueHandle.SetType(StyleValueHandle.HandleType.Undefined);
     }
-    else if (sizeValue.IsAuto)
+    else if (sizeValueStyleSizeLength.IsAuto)
     {
-      handle.SetType(StyleValueHandle.HandleType.Auto);
+      styleValueHandle.SetType(StyleValueHandle.HandleType.Auto);
     }
-    else if (sizeValue.IsMaxContent)
+    else if (sizeValueStyleSizeLength.IsMaxContent)
     {
-      StoreKeyword(ref handle, StyleValueHandle.HandleKeyword.MaxContent);
+      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.MaxContent);
     }
-    else if (sizeValue.IsStretch)
+    else if (sizeValueStyleSizeLength.IsStretch)
     {
-      StoreKeyword(ref handle, StyleValueHandle.HandleKeyword.Stretch);
+      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.Stretch);
     }
-    else if (sizeValue.IsFitContent)
+    else if (sizeValueStyleSizeLength.IsFitContent)
     {
-      StoreKeyword(ref handle, StyleValueHandle.HandleKeyword.FitContent);
+      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.FitContent);
     }
     else
     {
-      StyleValueHandle.HandleType type = sizeValue.IsPoints
+      StyleValueHandle.HandleType handleType = sizeValueStyleSizeLength.IsPoints
         ? StyleValueHandle.HandleType.Point
         : StyleValueHandle.HandleType.Percent;
-      StoreValue(ref handle, sizeValue.Value.Unwrap(), type);
+      StoreValue(ref styleValueHandle, sizeValueStyleSizeLength.Value.Unwrap(), handleType);
     }
   }
 
-  /// <summary>
-  /// Stores a FloatOptional number value into the given handle.
-  /// </summary>
-  public void Store(ref StyleValueHandle handle, FloatOptional number)
+  public void Store(ref StyleValueHandle styleValueHandle, FloatOptional floatOptional)
   {
-    if (number.IsUndefined)
+    if (floatOptional.IsUndefined)
     {
-      handle.SetType(StyleValueHandle.HandleType.Undefined);
+      styleValueHandle.SetType(StyleValueHandle.HandleType.Undefined);
     }
     else
     {
-      StoreValue(ref handle, number.Unwrap(), StyleValueHandle.HandleType.Number);
+      StoreValue(ref styleValueHandle, floatOptional.Unwrap(), StyleValueHandle.HandleType.Number);
     }
   }
 
@@ -99,94 +88,85 @@ internal sealed class StyleValuePool
 
   #region Get Methods
 
-  /// <summary>
-  /// Gets a StyleLength value from the handle.
-  /// </summary>
-  public StyleLength GetLength(StyleValueHandle handle)
+  public StyleLength GetLength(StyleValueHandle styleValueHandle)
   {
-    if (handle.IsUndefined)
+    if (styleValueHandle.IsUndefined)
     {
       return StyleLength.Undefined;
     }
-    else if (handle.IsAuto)
+    else if (styleValueHandle.IsAuto)
     {
       return StyleLength.Auto;
     }
     else
     {
       Debug.Assert(
-        handle.Type is StyleValueHandle.HandleType.Point or StyleValueHandle.HandleType.Percent,
+        styleValueHandle.StoredHandleType is StyleValueHandle.HandleType.Point or StyleValueHandle.HandleType.Percent,
         "Invalid handle type for GetLength");
 
-      float value = handle.IsValueIndexed
-        ? BitCastToFloat(Buffer.Get32(handle.Value))
-        : UnpackInlineInteger(handle.Value);
+      float value = styleValueHandle.IsValueIndexed
+        ? BitCastToFloat(SmallValueBuffer.Get32(styleValueHandle.Value))
+        : UnpackInlineInteger(styleValueHandle.Value);
 
-      return handle.Type == StyleValueHandle.HandleType.Point
+      return styleValueHandle.StoredHandleType == StyleValueHandle.HandleType.Point
         ? StyleLength.Points(value)
         : StyleLength.Percent(value);
     }
   }
 
-  /// <summary>
-  /// Gets a StyleSizeLength value from the handle.
-  /// </summary>
-  public StyleSizeLength GetSize(StyleValueHandle handle)
+  public StyleSizeLength GetSize(StyleValueHandle styleValueHandle)
   {
-    if (handle.IsUndefined)
+    if (styleValueHandle.IsUndefined)
     {
       return StyleSizeLength.Undefined;
     }
-    else if (handle.IsAuto)
+    else if (styleValueHandle.IsAuto)
     {
       return StyleSizeLength.Auto;
     }
-    else if (handle.IsKeyword(StyleValueHandle.HandleKeyword.MaxContent))
+    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.MaxContent))
     {
       return StyleSizeLength.MaxContent;
     }
-    else if (handle.IsKeyword(StyleValueHandle.HandleKeyword.FitContent))
+    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.FitContent))
     {
       return StyleSizeLength.FitContent;
     }
-    else if (handle.IsKeyword(StyleValueHandle.HandleKeyword.Stretch))
+    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.Stretch))
     {
       return StyleSizeLength.Stretch;
     }
     else
     {
       Debug.Assert(
-        handle.Type is StyleValueHandle.HandleType.Point or StyleValueHandle.HandleType.Percent,
+        styleValueHandle.StoredHandleType is StyleValueHandle.HandleType.Point or StyleValueHandle.HandleType.Percent,
         "Invalid handle type for GetSize");
 
-      float value = handle.IsValueIndexed
-        ? BitCastToFloat(Buffer.Get32(handle.Value))
-        : UnpackInlineInteger(handle.Value);
+      float value = styleValueHandle.IsValueIndexed
+        ? BitCastToFloat(SmallValueBuffer.Get32(styleValueHandle.Value))
+        : UnpackInlineInteger(styleValueHandle.Value);
 
-      return handle.Type == StyleValueHandle.HandleType.Point
+      return styleValueHandle.StoredHandleType == StyleValueHandle.HandleType.Point
         ? StyleSizeLength.Points(value)
         : StyleSizeLength.Percent(value);
     }
   }
 
-  /// <summary>
-  /// Gets a FloatOptional number from the handle.
-  /// </summary>
-  public FloatOptional GetNumber(StyleValueHandle handle)
+  public FloatOptional GetNumber(StyleValueHandle styleValueHandle)
   {
-    if (handle.IsUndefined)
+    if (styleValueHandle.IsUndefined)
     {
       return FloatOptional.Undefined;
     }
     else
     {
       Debug.Assert(
-        handle.Type == StyleValueHandle.HandleType.Number,
+        styleValueHandle.StoredHandleType == StyleValueHandle.HandleType.Number,
         "Invalid handle type for GetNumber");
 
-      float value = handle.IsValueIndexed
-        ? BitCastToFloat(Buffer.Get32(handle.Value))
-        : UnpackInlineInteger(handle.Value);
+      float value = styleValueHandle.IsValueIndexed
+        ? BitCastToFloat(SmallValueBuffer.Get32(styleValueHandle.Value))
+        : UnpackInlineInteger(styleValueHandle.Value);
 
       return new FloatOptional(value);
     }
@@ -196,50 +176,42 @@ internal sealed class StyleValuePool
 
   #region Private Implementation
 
-  private void StoreValue(ref StyleValueHandle handle, float value, StyleValueHandle.HandleType type)
+  private void StoreValue(ref StyleValueHandle styleValueHandle, float value, StyleValueHandle.HandleType handleType)
   {
-    handle.SetType(type);
+    styleValueHandle.SetType(handleType);
 
-    if (handle.IsValueIndexed)
+    if (styleValueHandle.IsValueIndexed)
     {
-      // Already indexed - replace in buffer
-      ushort newIndex = Buffer.Replace(handle.Value, BitCastToUInt(value));
-      handle.SetValue(newIndex);
+      ushort newIndex = SmallValueBuffer.Replace(styleValueHandle.Value, BitCastToUInt(value));
+      styleValueHandle.SetValue(newIndex);
     }
     else if (IsIntegerPackable(value))
     {
-      // Can pack inline
-      handle.SetValue(PackInlineInteger(value));
+      styleValueHandle.SetValue(PackInlineInteger(value));
     }
     else
     {
-      // Need to store in buffer
-      ushort newIndex = Buffer.Push(BitCastToUInt(value));
-      handle.SetValue(newIndex);
-      handle.SetValueIsIndexed();
+      ushort newIndex = SmallValueBuffer.Push(BitCastToUInt(value));
+      styleValueHandle.SetValue(newIndex);
+      styleValueHandle.SetValueIsIndexed();
     }
   }
 
-  private void StoreKeyword(ref StyleValueHandle handle, StyleValueHandle.HandleKeyword keyword)
+  private void StoreKeyword(ref StyleValueHandle styleValueHandle, StyleValueHandle.HandleKeyword handleKeyword)
   {
-    handle.SetType(StyleValueHandle.HandleType.Keyword);
+    styleValueHandle.SetType(StyleValueHandle.HandleType.Keyword);
 
-    if (handle.IsValueIndexed)
+    if (styleValueHandle.IsValueIndexed)
     {
-      // Already indexed - replace in buffer
-      ushort newIndex = Buffer.Replace(handle.Value, (uint)keyword);
-      handle.SetValue(newIndex);
+      ushort newIndex = SmallValueBuffer.Replace(styleValueHandle.Value, (uint)handleKeyword);
+      styleValueHandle.SetValue(newIndex);
     }
     else
     {
-      // Store keyword value directly
-      handle.SetValue((ushort)keyword);
+      styleValueHandle.SetValue((ushort)handleKeyword);
     }
   }
 
-  /// <summary>
-  /// Checks if a float value can be packed as an inline integer.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static bool IsIntegerPackable(float f)
   {
@@ -247,9 +219,6 @@ internal sealed class StyleValuePool
     return i == f && i >= -MaxInlineAbsValue && i <= MaxInlineAbsValue;
   }
 
-  /// <summary>
-  /// Packs a float integer value into a 12-bit inline representation.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static ushort PackInlineInteger(float value)
   {
@@ -258,9 +227,6 @@ internal sealed class StyleValuePool
     return (ushort)((isNegative << 11) | magnitude);
   }
 
-  /// <summary>
-  /// Unpacks a 12-bit inline integer representation to a float.
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static float UnpackInlineInteger(ushort value)
   {
@@ -271,18 +237,12 @@ internal sealed class StyleValuePool
     return magnitude * (isNegative ? -1 : 1);
   }
 
-  /// <summary>
-  /// Bit-casts a float to uint (equivalent to C++ std::bit_cast).
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static uint BitCastToUInt(float value)
   {
     return BitConverter.SingleToUInt32Bits(value);
   }
 
-  /// <summary>
-  /// Bit-casts a uint to float (equivalent to C++ std::bit_cast).
-  /// </summary>
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   private static float BitCastToFloat(uint value)
   {

@@ -6,21 +6,19 @@
 // Licensed under the MIT license.
 #endregion
 
+#region Design
+// - RoundValueToPixelGrid: fractional is chosen so floor(scaledValue) = scaledValue - fractional. C# % keeps the sign of
+//   the dividend, so for negative values 1 is added to the remainder (-2.2 % 1 = -0.2, so fractional = 0.8, and
+//   -2.2 - 0.8 = -3 = floor(-2.2)). Already-rounded values return unchanged, then forced ceil or floor applies,
+//   then round to nearest.
+// - RoundLayoutResultsToPixelGrid: a node with a custom measure function is never rounded down, which would truncate
+//   text; fractional sizes round up. A scaled value counts as whole when it is close to either its floor or its ceil.
+#endregion
+
 namespace TimeWarp.Flexbox;
 
-/// <summary>
-/// Provides utilities for rounding layout values to the pixel grid.
-/// </summary>
 internal static class PixelGrid
 {
-  /// <summary>
-  /// Rounds a point value to the nearest physical pixel based on DPI (pointScaleFactor).
-  /// </summary>
-  /// <param name="value">The value to round.</param>
-  /// <param name="pointScaleFactor">The scale factor (pixels per point).</param>
-  /// <param name="forceCeil">Force rounding up.</param>
-  /// <param name="forceFloor">Force rounding down.</param>
-  /// <returns>The rounded value, or NaN if inputs are invalid.</returns>
   public static float RoundValueToPixelGrid(
       double value,
       double pointScaleFactor,
@@ -29,31 +27,15 @@ internal static class PixelGrid
   {
     double scaledValue = value * pointScaleFactor;
 
-    // We want to calculate `fractional` such that `floor(scaledValue) = scaledValue - fractional`.
     double fractional = scaledValue % 1.0;
 
     if (fractional < 0)
     {
-      // This branch is for handling negative numbers for `value`.
-      //
-      // Regarding `floor` and `ceil`. Note that for a number x, `floor(x) <= x <= ceil(x)`
-      // even for negative numbers. Here are a couple of examples:
-      //   - x =  2.2: floor( 2.2) =  2, ceil( 2.2) =  3
-      //   - x = -2.2: floor(-2.2) = -3, ceil(-2.2) = -2
-      //
-      // Regarding modulo for negative numbers, in C# the % operator returns a negative number
-      // for negative operands. For example, -2.2 % 1.0 = -0.2. However, we want `fractional`
-      // to be the number such that subtracting it from `value` will give us `floor(value)`.
-      // In the case of negative numbers, adding 1 to the modulo result gives us this:
-      //   - fractional = -2.2 % 1.0 = -0.2
-      //   - Add 1 to the fraction: fractional2 = fractional + 1 = -0.2 + 1 = 0.8
-      //   - Finding the `floor`: -2.2 - fractional2 = -2.2 - 0.8 = -3
       ++fractional;
     }
 
     if (Comparison.InexactEquals(fractional, 0.0))
     {
-      // First we check if the value is already rounded
       scaledValue -= fractional;
     }
     else if (Comparison.InexactEquals(fractional, 1.0))
@@ -62,7 +44,6 @@ internal static class PixelGrid
     }
     else if (forceCeil)
     {
-      // Next we check if we need to use forced rounding
       scaledValue = scaledValue - fractional + 1.0;
     }
     else if (forceFloor)
@@ -71,7 +52,6 @@ internal static class PixelGrid
     }
     else
     {
-      // Finally we just round the value
       scaledValue = scaledValue - fractional +
           (!double.IsNaN(fractional) &&
            (fractional > 0.5 || Comparison.InexactEquals(fractional, 0.5))
@@ -84,17 +64,6 @@ internal static class PixelGrid
         : (float)(scaledValue / pointScaleFactor);
   }
 
-  /// <summary>
-  /// Rounds all layout results in the node tree to the pixel grid.
-  /// </summary>
-  /// <param name="node">The root node to process.</param>
-  /// <param name="absoluteLeft">The absolute left position of the node.</param>
-  /// <param name="absoluteTop">The absolute top position of the node.</param>
-  /// <remarks>
-  /// This method recursively processes all children, rounding positions and dimensions
-  /// to align with the physical pixel grid. Text nodes receive special treatment to
-  /// avoid unwanted truncation - fractional widths/heights are rounded up (ceil).
-  /// </remarks>
   public static void RoundLayoutResultsToPixelGrid(
       Node node,
       double absoluteLeft,
@@ -118,8 +87,6 @@ internal static class PixelGrid
 
     if (pointScaleFactor != 0.0)
     {
-      // If a node has a custom measure function we never want to round down its
-      // size as this could lead to unwanted text truncation.
       bool textRounding = node.NodeType == NodeType.Text;
 
       node.SetLayoutPosition(
@@ -130,9 +97,6 @@ internal static class PixelGrid
           RoundValueToPixelGrid(nodeTop, pointScaleFactor, false, textRounding),
           PhysicalEdge.Top);
 
-      // We multiply dimension by scale factor and if the result is close to the
-      // whole number, we don't have any fraction. To verify if the result is close
-      // to whole number we want to check both floor and ceil numbers.
       double scaledNodeWidth = nodeWidth * pointScaleFactor;
       bool hasFractionalWidth = !Comparison.InexactEquals(Math.Round(scaledNodeWidth), scaledNodeWidth);
 
@@ -166,9 +130,9 @@ internal static class PixelGrid
               textRounding));
     }
 
-    foreach (Node child in node.Children)
+    foreach (Node childNode in node.Children)
     {
-      RoundLayoutResultsToPixelGrid(child, absoluteNodeLeft, absoluteNodeTop);
+      RoundLayoutResultsToPixelGrid(childNode, absoluteNodeLeft, absoluteNodeTop);
     }
   }
 }
