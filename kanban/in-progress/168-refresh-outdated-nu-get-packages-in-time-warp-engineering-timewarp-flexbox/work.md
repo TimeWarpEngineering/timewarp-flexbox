@@ -12,6 +12,10 @@
 
 ## Results
 
+### Review round 2
+
+The general review closed M1 after two rounds at effort 1. Disposition is clean with one fixed bug, zero suggestions or nits, and no open findings or exceptions. The recorded filtered run passed 37 tests with exit 0. The invalid option returned 2, confirming the runner preserves Fixie failures. See `review/review-framework.md`, `review/round-2/merged.md` and `review/disposition.md`.
+
 ### Review round 1
 
 General review (effort 1) requests a fix pass for M1. One bug is open, with no suggestions, nits, fixed findings or exceptions. The changed Fixie invocation needs a recorded filtered run. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
@@ -54,6 +58,8 @@ Expect: the filtered runner smoke test runs 37 tests and exits 0, and a failing 
 
 ## Session
 
+- Round 2 general reviewer, Codex, session 01a29409-83b6-7eb2-9ea0-f1a4edfac049, effort 1, turn budget 80 (uncapped harness).
+
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session a18f77d9-dfcc-4262-bdee-7bfa1f1a95eb, max-turns 500, Done — 2026-12-20T15:14:45Z
 - Round 1 general reviewer, Codex, session 01a29405-5b17-7ca1-89f8-d24107ef9bd3, effort 1, turn budget 80 (uncapped harness).
 - Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T15:16:07Z
@@ -62,3 +68,4 @@ Expect: the filtered runner smoke test runs 37 tests and exits 0, and a failing 
 ## Review
 
 - Round 1: Blocked — open M1
+- Round 2: Done
