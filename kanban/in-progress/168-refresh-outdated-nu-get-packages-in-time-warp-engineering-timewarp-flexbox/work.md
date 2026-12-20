@@ -12,6 +12,12 @@
 
 ## Results
 
+### Review round 1
+
+General review (effort 1) requests a fix pass for M1. One bug is open, with no suggestions, nits, fixed findings or exceptions. The changed Fixie invocation needs a recorded filtered run. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
+### Implementation
+
 This change bumps the dev-only TimeWarp.Nuru and TimeWarp.Nuru.DevCli pins in `Directory.Packages.props` from 4.0.0-beta.21 to 4.0.0-beta.26. Nuru beta.26 needs TimeWarp.Terminal >= 2.0.0-beta.8 and TimeWarp.Amuru >= 3.0.0-beta.15. Without those, the dev-cli restore fails with NU1605 (package downgrade). So the dev-only Terminal pin moves from 2.0.0-beta.7 to 2.0.0-beta.8, and the Amuru and Amuru.Tools pins move from 3.0.0-beta.12 to 3.0.0-beta.15. Amuru beta.15 adds an AMURU0001 error to `runfiles/test.cs` (`Shell.Builder("dotnet")`). `ganda repo fix AMURU0001 --dry-run` found no shipped code fix, so it was fixed by hand: the script now changes into the test project directory and calls `DotNet.Tool().Run("fixie")`. `ganda repo audit --fix` bumped `<Version>` in `source/Directory.Build.props` from 2.0.0-beta.4 to 2.0.0-beta.5 because v2.0.0-beta.4 is already tagged (see Spec corrections). No new diagnostics appeared in the solution build or the dev-cli compile.
 
 ### How to validate
@@ -38,3 +44,9 @@ Expect: `./bin/dev --capabilities` and `./bin/dev build` work after `self-instal
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session a18f77d9-dfcc-4262-bdee-7bfa1f1a95eb, max-turns 500, Done — 2026-12-20T15:14:45Z
+- Round 1 general reviewer, Codex, session 01a29405-5b17-7ca1-89f8-d24107ef9bd3, effort 1, turn budget 80 (uncapped harness).
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T15:16:07Z
+
+## Review
+
+- Round 1: Blocked — open M1
