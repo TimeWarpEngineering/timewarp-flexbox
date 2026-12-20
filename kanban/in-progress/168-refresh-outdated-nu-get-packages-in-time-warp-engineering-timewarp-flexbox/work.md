@@ -57,6 +57,7 @@ Expect: the filtered runner smoke test runs 37 tests and exits 0, and a failing 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session a18f77d9-dfcc-4262-bdee-7bfa1f1a95eb, max-turns 500, Done — 2026-12-20T15:14:45Z
 - Round 1 general reviewer, Codex, session 01a29405-5b17-7ca1-89f8-d24107ef9bd3, effort 1, turn budget 80 (uncapped harness).
 - Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T15:16:07Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session ba1668b0-140f-4e52-b885-5622ff0c71f6, max-turns 500, Done — 2026-12-20T15:19:17Z
 
 ## Review
 
