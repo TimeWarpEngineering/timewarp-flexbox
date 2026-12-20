@@ -15,6 +15,8 @@
 
 #region Design
 // ScriptContext switches to the repo root and restores the directory on dispose.
+// DotNet.Tool().Run has no working-directory option, so the script changes into the
+// test project directory before running fixie; ScriptContext restores it.
 #endregion
 
 using TimeWarp.Amuru;
@@ -28,12 +30,10 @@ WriteLine($"Working from: {Directory.GetCurrentDirectory()}");
 WriteLine("\nRestoring dotnet tools...");
 await DotNet.Tool().Restore().RunAsync();
 
-List<string> fixieArgs = ["fixie", .. args];
-
 WriteLine("\nRunning TimeWarp.Flexbox tests...");
-await Shell.Builder("dotnet")
-  .WithArguments([.. fixieArgs])
-  .WithWorkingDirectory("./test/timewarp-flexbox-tests")
+Directory.SetCurrentDirectory("./test/timewarp-flexbox-tests");
+await DotNet.Tool().Run("fixie")
+  .WithArguments([.. args])
   .RunAsync();
 
 WriteLine("\nAll tests passed!");
