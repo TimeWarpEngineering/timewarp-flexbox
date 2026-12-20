@@ -34,3 +34,7 @@ Expect: `./bin/dev --capabilities` and `./bin/dev build` work after `self-instal
 - Original: the bumped pins are listed as being in `tools/dev-cli/Directory.Build.props`.
   Change: that file only references the packages. The versions live in `Directory.Packages.props`, which is the file edited, as the last line of the spec says.
 - Added to the pin list: TimeWarp.Terminal 2.0.0-beta.7 -> 2.0.0-beta.8 and TimeWarp.Amuru and TimeWarp.Amuru.Tools 3.0.0-beta.12 -> 3.0.0-beta.15. These are dev-only pins (dev-cli and `runfiles/`). Nuru 4.0.0-beta.26 needs at least these versions (NU1605).
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session a18f77d9-dfcc-4262-bdee-7bfa1f1a95eb, max-turns 500, Done — 2026-12-20T15:14:45Z
