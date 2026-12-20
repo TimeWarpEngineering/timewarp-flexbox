@@ -16,6 +16,10 @@
 
 General review (effort 1) requests a fix pass for M1. One bug is open, with no suggestions, nits, fixed findings or exceptions. The changed Fixie invocation needs a recorded filtered run. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
 
+### Fix pass 1 (review round 1 M1)
+
+M1 asked for a filtered run of the rewritten Fixie invocation. The filtered run found tools and passed arguments through correctly (37 YGValueTests passed). A second run with a bad option showed a problem the old `Shell.Builder` call also had: Fixie exited 2, but the script printed "All tests passed!" and exited 0. `runfiles/test.cs` now passes Fixie's exit code through as the script's exit code. It sets the test project directory with `DotNet.Tool().WithWorkingDirectory(...)` (available in Amuru 3.0.0-beta.15) instead of `Directory.SetCurrentDirectory`, and the Design comment that said this option was missing is fixed. The filtered smoke command stays in the script's Purpose region for future runner changes.
+
 ### Implementation
 
 This change bumps the dev-only TimeWarp.Nuru and TimeWarp.Nuru.DevCli pins in `Directory.Packages.props` from 4.0.0-beta.21 to 4.0.0-beta.26. Nuru beta.26 needs TimeWarp.Terminal >= 2.0.0-beta.8 and TimeWarp.Amuru >= 3.0.0-beta.15. Without those, the dev-cli restore fails with NU1605 (package downgrade). So the dev-only Terminal pin moves from 2.0.0-beta.7 to 2.0.0-beta.8, and the Amuru and Amuru.Tools pins move from 3.0.0-beta.12 to 3.0.0-beta.15. Amuru beta.15 adds an AMURU0001 error to `runfiles/test.cs` (`Shell.Builder("dotnet")`). `ganda repo fix AMURU0001 --dry-run` found no shipped code fix, so it was fixed by hand: the script now changes into the test project directory and calls `DotNet.Tool().Run("fixie")`. `ganda repo audit --fix` bumped `<Version>` in `source/Directory.Build.props` from 2.0.0-beta.4 to 2.0.0-beta.5 because v2.0.0-beta.4 is already tagged (see Spec corrections). No new diagnostics appeared in the solution build or the dev-cli compile.
@@ -31,7 +35,14 @@ Smoke:
 - Test files: none were added or edited, and no production code under `source/` changed (only pins, a dev runfile, and the version number). No test gate applies. CI runs the full suite.
 - `ganda repo audit --fix` → pass: 46 passed, 0 failed, 0 warnings. Its fix (the `<Version>` bump) is committed with this change.
 
-Expect: `./bin/dev --capabilities` and `./bin/dev build` work after `self-install`, and `Directory.Packages.props` pins Nuru and Nuru.DevCli 4.0.0-beta.26, Terminal 2.0.0-beta.8, and Amuru and Amuru.Tools 3.0.0-beta.15.
+Fix pass 1 (M1) gates, on the fixed tree:
+- `./bin/dev build` → exit 0, 0 Warning(s), 0 Error(s).
+- `./runfiles/test.cs --tests 'TimeWarp.Flexbox.Tests.YGValueTests.*'` → exit 0, "37 passed", "All tests passed!" (retained runner smoke test; restores fixie.console 4.2.0, builds the test project, runs only YGValueTests).
+- `./runfiles/test.cs --no-such-option` → exit 2, "Tests failed (fixie exit code 2)." Before this fix the same command exited 0 and printed "All tests passed!".
+- `runfiles/test.cs` is a dev runfile and has no test file of its own. The two runs above are its test.
+- `ganda repo audit --fix` → pass: 46 passed, 0 failed, 0 warnings; no changes.
+
+Expect: the filtered runner smoke test runs 37 tests and exits 0, and a failing Fixie run makes `runfiles/test.cs` exit non-zero. `./bin/dev --capabilities` and `./bin/dev build` work after `self-install`, and `Directory.Packages.props` pins Nuru and Nuru.DevCli 4.0.0-beta.26, Terminal 2.0.0-beta.8, and Amuru and Amuru.Tools 3.0.0-beta.15.
 
 ## Spec corrections
 

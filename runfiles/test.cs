@@ -11,12 +11,13 @@
 // Usage: ./runfiles/test.cs [filter]
 // Example: ./runfiles/test.cs
 // Example: ./runfiles/test.cs --tests FlexValueTests.*
+// Runner smoke test (37 tests, exit 0): ./runfiles/test.cs --tests 'TimeWarp.Flexbox.Tests.YGValueTests.*'
 #endregion
 
 #region Design
 // ScriptContext switches to the repo root and restores the directory on dispose.
-// DotNet.Tool().Run has no working-directory option, so the script changes into the
-// test project directory before running fixie; ScriptContext restores it.
+// Fixie runs from the test project directory. Its exit code is the script's exit code,
+// so a failing or misinvoked run fails the script instead of printing success.
 #endregion
 
 using TimeWarp.Amuru;
@@ -31,9 +32,17 @@ WriteLine("\nRestoring dotnet tools...");
 await DotNet.Tool().Restore().RunAsync();
 
 WriteLine("\nRunning TimeWarp.Flexbox tests...");
-Directory.SetCurrentDirectory("./test/timewarp-flexbox-tests");
-await DotNet.Tool().Run("fixie")
+int exitCode = await DotNet.Tool()
+  .WithWorkingDirectory("./test/timewarp-flexbox-tests")
+  .Run("fixie")
   .WithArguments([.. args])
   .RunAsync();
 
+if (exitCode != 0)
+{
+  WriteLine($"\nTests failed (fixie exit code {exitCode}).");
+  return exitCode;
+}
+
 WriteLine("\nAll tests passed!");
+return 0;
