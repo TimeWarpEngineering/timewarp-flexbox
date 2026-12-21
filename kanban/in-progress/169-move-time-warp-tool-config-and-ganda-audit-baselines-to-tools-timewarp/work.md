@@ -73,3 +73,7 @@ Checks:
 - Q10 host: see the walk's audit and the pull request checks
 - Q11 after merge: Flow 273. Push skips the moved paths in both namespaces (Q8), so a merge commit that changes only them starts no push run
 ```
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 17e83d38-886d-45a6-97a6-51737bf35447, max-turns 500, Done — 2026-12-21T08:57:42Z
