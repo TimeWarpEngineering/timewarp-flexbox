@@ -56,3 +56,11 @@ Gates run:
 ## Blocked reason (implementer)
 
 The dev CLI cannot compile on TimeWarp.SourceGenerators 1.0.0-beta.23 until TimeWarp.Nuru.DevCli ships content files that pass TWA0023 (as timewarp-nuru task 609 did for beta.21), or a person approves timewarp-builder's `ExemptPackageContentFromAnalyzers` target for `tools/dev-cli/Directory.Build.props` in `task.md`.
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session ccd6425e-8ac0-401f-81f7-58649a911c5a, max-turns 500, Blocked — 2026-12-21T18:11:01Z
+
+## Blocked
+
+2026-12-21: TimeWarp.Nuru.DevCli 4.0.0-beta.26 ships content files that fail TWA0023 under TimeWarp.SourceGenerators 1.0.0-beta.23 (26 errors), so tools/dev-cli no longer compiles. To unblock: a timewarp-nuru task like task 609 (bump SourceGenerators to beta.23, rename those sites, release a DevCli beta), then bump DevCli here. Alternatively, a person approves copying timewarp-builder's ExemptPackageContentFromAnalyzers target into tools/dev-cli/Directory.Build.props in task.md.
