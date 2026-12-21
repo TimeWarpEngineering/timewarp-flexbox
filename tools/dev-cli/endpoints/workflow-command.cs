@@ -16,7 +16,7 @@
 // workflow.yml has no paths filter on pull_request, so every pull request
 // reports CI. On a skip, requires_build=false goes to GITHUB_OUTPUT so the
 // workflow's coverage upload and AOT smoke steps skip too. Packed and
-// non-default build roots are declared in .timewarp/dev.jsonc under
+// non-default build roots are declared in .tools/timewarp/dev-cli/dev.jsonc under
 // pullRequestBuild.buildPaths. Task 160.
 // GITHUB_OUTPUT is the GitHub Actions step output file; it is absent on a local run.
 // bin/dev is a local self-install artifact and is not committed, so in CI (or before
