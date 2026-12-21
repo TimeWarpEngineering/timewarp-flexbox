@@ -48,7 +48,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -73,7 +73,7 @@ public class MeasureTests
 
     FlexNode rootChild0Child0Node = new();
     rootChild0Child0Node.Style.PositionType = PositionType.Absolute;
-    rootChild0Child0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Child0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -95,7 +95,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -125,7 +125,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -152,7 +152,7 @@ public class MeasureTests
     rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) => new YGSize(10, 10));
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10));
     rootChild0Node.Style.SetMargin(Edge.Left, StyleLength.Auto);
     rootNode.InsertChild(rootChild0Node, 0);
 
@@ -174,7 +174,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -204,7 +204,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -269,7 +269,7 @@ public class MeasureTests
     FlexNode rootChild0Node = new();
     rootChild0Node.Style.FlexDirection = FlexDirection.Column;
     rootChild0Node.Style.SetPadding(Edge.All, StyleLength.Points(100f));
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(10, 10);
@@ -545,7 +545,7 @@ public class MeasureTests
   public void cannot_add_child_to_node_with_measure_func()
   {
     FlexNode rootNode = new();
-    rootNode.SetMeasureFunc((node, width, widthMode, height, heightMode) => new YGSize(10, 10));
+    rootNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10));
 
     FlexNode rootChild0Node = new();
     Should.Throw<Exception>(() => rootNode.InsertChild(rootChild0Node, 0));
@@ -557,7 +557,7 @@ public class MeasureTests
     FlexNode rootChild0Node = new();
     rootNode.InsertChild(rootChild0Node, 0);
     Should.Throw<Exception>(() =>
-        rootNode.SetMeasureFunc((node, width, widthMode, height, heightMode) => new YGSize(10, 10)));
+        rootNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10)));
   }
 
   public void can_nullify_measure_func_on_any_node()
@@ -845,7 +845,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(0.5f * width, 0.5f * height);
@@ -879,7 +879,7 @@ public class MeasureTests
     int measureCount = 0;
 
     FlexNode rootChild0Node = new();
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCount++;
       return new YGSize(0.5f * width, 0.5f * height);

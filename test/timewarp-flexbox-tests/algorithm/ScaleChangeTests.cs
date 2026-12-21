@@ -127,7 +127,7 @@ public class ScaleChangeTests
     FlexNode rootChild0Node = new(config);
     measureCallCount.ShouldBe(0);
 
-    rootChild0Node.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    rootChild0Node.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       measureCallCount++;
       return new YGSize(25.0f, 25.0f);

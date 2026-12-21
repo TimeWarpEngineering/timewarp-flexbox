@@ -156,7 +156,7 @@ public class DirtyMarkingTests
     rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
     FlexConfig newConfig = new();
-    newConfig.SetLogger((context, level, message) => { });
+    newConfig.SetLogger((context, logLevel, message) => { });
     rootChild0Node.SetConfig(newConfig);
 
     rootNode.IsDirty.ShouldBeFalse();

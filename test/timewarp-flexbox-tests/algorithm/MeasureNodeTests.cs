@@ -149,12 +149,12 @@ public class MeasureNodeTests
     float receivedWidth = 0;
     float receivedHeight = 0;
 
-    node.SetMeasureFunc((_, width, widthMode, height, heightMode) =>
+    node.SetMeasureFunc((_, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       receivedWidth = width;
-      receivedWidthMeasureMode = widthMode;
+      receivedWidthMeasureMode = widthMeasureMode;
       receivedHeight = height;
-      receivedHeightMeasureMode = heightMode;
+      receivedHeightMeasureMode = heightMeasureMode;
       return new YGSize(50f, 30f);
     });
 
@@ -184,10 +184,10 @@ public class MeasureNodeTests
     MeasureMode receivedWidthMeasureMode = MeasureMode.Undefined;
     MeasureMode receivedHeightMeasureMode = MeasureMode.Undefined;
 
-    node.SetMeasureFunc((_, _, widthMode, _, heightMode) =>
+    node.SetMeasureFunc((_, _, widthMeasureMode, _, heightMeasureMode) =>
     {
-      receivedWidthMeasureMode = widthMode;
-      receivedHeightMeasureMode = heightMode;
+      receivedWidthMeasureMode = widthMeasureMode;
+      receivedHeightMeasureMode = heightMeasureMode;
       return new YGSize(50f, 30f);
     });
 

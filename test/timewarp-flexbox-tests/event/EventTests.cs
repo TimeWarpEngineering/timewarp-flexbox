@@ -449,11 +449,11 @@ public sealed class EventTests : IDisposable
 
     MockNode[] nodes = [.. Enumerable.Range(0, 10).Select(_ => new MockNode())];
 
-    Parallel.ForEach(nodes, node =>
+    Parallel.ForEach(nodes, mockNode =>
     {
-      YogaEvent.PublishNodeAllocation(node, null);
-      YogaEvent.PublishNodeLayout(node, LayoutType.Layout);
-      YogaEvent.PublishNodeDeallocation(node, null);
+      YogaEvent.PublishNodeAllocation(mockNode, null);
+      YogaEvent.PublishNodeLayout(mockNode, LayoutType.Layout);
+      YogaEvent.PublishNodeDeallocation(mockNode, null);
     });
 
     eventCount.ShouldBe(30);

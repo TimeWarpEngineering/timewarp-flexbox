@@ -420,10 +420,10 @@ public class ConfigTests
     LogLevel receivedLogLevel = LogLevel.Debug;
     string receivedMessage = "";
 
-    config.SetLogger((_, level, message) =>
+    config.SetLogger((_, logLevel, message) =>
     {
       loggerCalled = true;
-      receivedLogLevel = level;
+      receivedLogLevel = logLevel;
       receivedMessage = message;
     });
 

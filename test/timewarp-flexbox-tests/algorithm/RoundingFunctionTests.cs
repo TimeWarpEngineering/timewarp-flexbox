@@ -87,7 +87,7 @@ public class RoundingFunctionTests
     rootNode.InsertChild(zerothNode, 0);
 
     FlexNode firstNode = new(config);
-    firstNode.SetMeasureFunc((node, width, widthMode, height, heightMode) => new YGSize(10, 10));
+    firstNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10));
     zerothNode.InsertChild(firstNode, 0);
 
     for (int i = 0; i < 5; i++)

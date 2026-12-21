@@ -33,8 +33,8 @@ public class NodeCallbackTests
   {
     FlexNode node = new();
 
-    node.SetMeasureFunc((_, w, wm, h, hm) =>
-        new YGSize(w * (int)wm, h / (int)hm));
+    node.SetMeasureFunc((_, w, widthMeasureMode, h, heightMeasureMode) =>
+        new YGSize(w * (int)widthMeasureMode, h / (int)heightMeasureMode));
 
     node.Measure(23f, MeasureMode.Exactly, 24f, MeasureMode.AtMost)
         .ShouldBe(new YGSize(23f, 12f));

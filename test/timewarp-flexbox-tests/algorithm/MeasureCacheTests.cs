@@ -12,28 +12,28 @@ public class MeasureCacheTests
 {
   private static MeasureFunc MeasureMax(Counter counter)
   {
-    return (node, width, widthMode, height, heightMode) =>
+    return (node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       counter.Count++;
 
       return new YGSize(
-              widthMode == MeasureMode.Undefined ? 10 : width,
-              heightMode == MeasureMode.Undefined ? 10 : height);
+              widthMeasureMode == MeasureMode.Undefined ? 10 : width,
+              heightMeasureMode == MeasureMode.Undefined ? 10 : height);
     };
   }
 
   private static MeasureFunc MeasureMin(Counter counter)
   {
-    return (node, width, widthMode, height, heightMode) =>
+    return (node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       counter.Count++;
       return new YGSize(
-              widthMode == MeasureMode.Undefined ||
-                      (widthMode == MeasureMode.AtMost && width > 10)
+              widthMeasureMode == MeasureMode.Undefined ||
+                      (widthMeasureMode == MeasureMode.AtMost && width > 10)
                   ? 10
                   : width,
-              heightMode == MeasureMode.Undefined ||
-                      (heightMode == MeasureMode.AtMost && height > 10)
+              heightMeasureMode == MeasureMode.Undefined ||
+                      (heightMeasureMode == MeasureMode.AtMost && height > 10)
                   ? 10
                   : height);
     };
@@ -41,7 +41,7 @@ public class MeasureCacheTests
 
   private static MeasureFunc Measure84x49(Counter counter)
   {
-    return (node, width, widthMode, height, heightMode) =>
+    return (node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       counter.Count++;
 
