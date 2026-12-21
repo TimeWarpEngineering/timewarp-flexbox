@@ -54,7 +54,7 @@ internal static class SampleDiscovery
         ArgumentTemplate: ReadArgumentTemplate(sourceDirectory!)));
     }
 
-    samples.Sort((left, right) => string.CompareOrdinal(left.EntryPath, right.EntryPath));
+    samples.Sort((leftSampleEntry, rightSampleEntry) => string.CompareOrdinal(leftSampleEntry.EntryPath, rightSampleEntry.EntryPath));
     return samples;
   }
 
@@ -203,7 +203,7 @@ internal static class SampleDiscovery
   {
     XDocument xDocument = XDocument.Load(projectPath);
     string? multiple = xDocument.Descendants("TargetFrameworks")
-      .Select(element => element.Value.Trim())
+      .Select(xElement => xElement.Value.Trim())
       .LastOrDefault(value => value.Length > 0);
     if (!string.IsNullOrEmpty(multiple))
     {
@@ -211,7 +211,7 @@ internal static class SampleDiscovery
     }
 
     string? single = xDocument.Descendants("TargetFramework")
-      .Select(element => element.Value.Trim())
+      .Select(xElement => xElement.Value.Trim())
       .LastOrDefault(value => value.Length > 0);
     return string.IsNullOrEmpty(single) ? [] : [single];
   }
@@ -232,9 +232,9 @@ internal static class SampleDiscovery
   {
     return XDocument.Load(projectPath)
       .Descendants("OutputType")
-      .Any(element =>
-        string.Equals(element.Value.Trim(), "Exe", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(element.Value.Trim(), "WinExe", StringComparison.OrdinalIgnoreCase));
+      .Any(xElement =>
+        string.Equals(xElement.Value.Trim(), "Exe", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(xElement.Value.Trim(), "WinExe", StringComparison.OrdinalIgnoreCase));
   }
 }
 

@@ -363,9 +363,9 @@ internal static partial class Converter
   }
 
   private static string RenameNodes(string line) =>
-    NodeNameRegex().Replace(line, m =>
+    NodeNameRegex().Replace(line, match =>
     {
-      string[] parts = m.Value.Split('_');
+      string[] parts = match.Value.Split('_');
       return parts[0] + string.Concat(parts.Skip(1).Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "Node";
     });
 
