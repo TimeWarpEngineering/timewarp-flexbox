@@ -13,6 +13,10 @@
 - Done when, on the merged default branch, `.timewarp/dev.jsonc`, `.timewarp/ganda.jsonc`, `.timewarp/suppression-baseline.json`, `.timewarp/line-cap-baseline.json`, `.timewarp/source-comments-baseline.json` and `.timewarp/region-annotations-baseline.json` are missing.
 - Recheck first: test those conditions again before changing anything.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - Recheck (2026-12-21, HEAD 02d9811, origin/HEAD a256eaa): `.timewarp/dev.jsonc`, `.timewarp/line-cap-baseline.json` and `.timewarp/suppression-baseline.json` are tracked, so the task is not already current. `.timewarp/ganda.jsonc`, `source-comments-baseline.json` and `region-annotations-baseline.json` are absent. `.tools/` does not exist.
@@ -74,6 +78,17 @@ Checks:
 - Q11 after merge: Flow 273. Push skips the moved paths in both namespaces (Q8), so a merge commit that changes only them starts no push run
 ```
 
+### Review disposition
+
+Round 1, general, effort 1 — accepted-exceptions. Zero bugs, zero suggestions, one nit (M1, wontfix), zero open or fixed. The three moves preserve bytes and modes. The remaining product edits only update comments.
+
+M1 is accepted because Q1 and Q2 already establish the moves. The host added a commit, so the smoke command's relative revision now selects the results commit. Use `git show -M --stat --patch d98c0b3` to see the renames and changed comments directly.
+
+See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
 ## Session
 
+- General review, round 1, effort 1, Codex session 01a297d2-78e0-7b32-9a69-60b09649b686, uncapped. The references helper checked active path references.
+
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 17e83d38-886d-45a6-97a6-51737bf35447, max-turns 500, Done — 2026-12-21T08:57:42Z
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-21T08:58:57Z
