@@ -1,0 +1,8 @@
+{
+  "round": 1,
+  "reviewer": {
+    "profile": "reviewer-codex",
+    "model": "gpt-6.3-astra"
+  },
+  "result": {"summary":"Reviewed task 169 against the pinned migration specification and implementation record. All three file moves preserve bytes and modes, and the remaining product edits update comments only. Recorded build, audit, classification and baseline checks cover the migration. One validation-command nit was accepted and its corrected command recorded in work.md. No open findings. Review disposition is accepted-exceptions.","oracleResult":"Done","detail":"","headCommit":"93e29004c8258f5060aebf215befa464e003674c","findings":[{"id":"M1","severity":"nit","status":"wontfix","location":"kanban/in-progress/169-move-time-warp-tool-config-and-ganda-audit-baselines-to-tools-timewarp/work.md:30","axis":"general","text":"The targeted command `git show -M --summary HEAD~1` confirmed that the host's subsequent commit makes HEAD~1 select the results commit. Use `git show -M --stat --patch d98c0b3` to inspect the migration. Accepted because Q1 and Q2 already establish the moves, and the corrected command is recorded in the review disposition."}],"axes":[{"axis":"general","prose":"The implementer's restatement matches the original task. Verified three 100% renames with unchanged modes, the DevCli dependency pin, permitted comment updates, workflow filters, and the absence of stale active references. Reviewed the recorded migration probes, successful build and audit, and deferred host and post-merge checks. No product defects or missing applicable validation were found. The full gates were not rerun."}],"evidence":[]}
+}
