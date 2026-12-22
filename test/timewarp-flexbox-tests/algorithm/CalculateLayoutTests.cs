@@ -184,13 +184,13 @@ public class CalculateLayoutTests
     FlexNode childNode = new();
     int measureCount = 0;
     childNode.Context = measureCount;
-    childNode.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    childNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       int count = (int)(node.Context ?? 0);
       node.Context = count + 1;
       return new YGSize(
-              widthMode == MeasureMode.Undefined ? 10 : width,
-              heightMode == MeasureMode.Undefined ? 10 : height);
+              widthMeasureMode == MeasureMode.Undefined ? 10 : width,
+              heightMeasureMode == MeasureMode.Undefined ? 10 : height);
     });
     childNode.Style.FlexGrow = new FloatOptional(1f);
     rootNode.InsertChild(childNode, 0);
@@ -206,16 +206,16 @@ public class CalculateLayoutTests
     FlexNode childNode = new();
     int measureCount = 0;
     childNode.Context = measureCount;
-    childNode.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    childNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       int count = (int)(node.Context ?? 0);
       node.Context = count + 1;
-      float w = widthMode == MeasureMode.Undefined ||
-                    (widthMode == MeasureMode.AtMost && width > 10)
+      float w = widthMeasureMode == MeasureMode.Undefined ||
+                    (widthMeasureMode == MeasureMode.AtMost && width > 10)
               ? 10
               : width;
-      float h = heightMode == MeasureMode.Undefined ||
-                    (heightMode == MeasureMode.AtMost && height > 10)
+      float h = heightMeasureMode == MeasureMode.Undefined ||
+                    (heightMeasureMode == MeasureMode.AtMost && height > 10)
               ? 10
               : height;
       return new YGSize(w, h);
@@ -235,16 +235,16 @@ public class CalculateLayoutTests
     FlexNode childNode = new();
     int measureCount = 0;
     childNode.Context = measureCount;
-    childNode.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    childNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       int count = (int)(node.Context ?? 0);
       node.Context = count + 1;
-      float w = widthMode == MeasureMode.Undefined ||
-                    (widthMode == MeasureMode.AtMost && width > 10)
+      float w = widthMeasureMode == MeasureMode.Undefined ||
+                    (widthMeasureMode == MeasureMode.AtMost && width > 10)
               ? 10
               : width;
-      float h = heightMode == MeasureMode.Undefined ||
-                    (heightMode == MeasureMode.AtMost && height > 10)
+      float h = heightMeasureMode == MeasureMode.Undefined ||
+                    (heightMeasureMode == MeasureMode.AtMost && height > 10)
               ? 10
               : height;
       return new YGSize(w, h);
@@ -264,16 +264,16 @@ public class CalculateLayoutTests
     FlexNode childNode = new();
     int measureCount = 0;
     childNode.Context = measureCount;
-    childNode.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    childNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       int count = (int)(node.Context ?? 0);
       node.Context = count + 1;
-      float w = widthMode == MeasureMode.Undefined ||
-                    (widthMode == MeasureMode.AtMost && width > 10)
+      float w = widthMeasureMode == MeasureMode.Undefined ||
+                    (widthMeasureMode == MeasureMode.AtMost && width > 10)
               ? 10
               : width;
-      float h = heightMode == MeasureMode.Undefined ||
-                    (heightMode == MeasureMode.AtMost && height > 10)
+      float h = heightMeasureMode == MeasureMode.Undefined ||
+                    (heightMeasureMode == MeasureMode.AtMost && height > 10)
               ? 10
               : height;
       return new YGSize(w, h);
@@ -294,16 +294,16 @@ public class CalculateLayoutTests
     FlexNode childNode = new();
     int measureCount = 0;
     childNode.Context = measureCount;
-    childNode.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
+    childNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
       int count = (int)(node.Context ?? 0);
       node.Context = count + 1;
-      float w = widthMode == MeasureMode.Undefined ||
-                    (widthMode == MeasureMode.AtMost && width > 10)
+      float w = widthMeasureMode == MeasureMode.Undefined ||
+                    (widthMeasureMode == MeasureMode.AtMost && width > 10)
               ? 10
               : width;
-      float h = heightMode == MeasureMode.Undefined ||
-                    (heightMode == MeasureMode.AtMost && height > 10)
+      float h = heightMeasureMode == MeasureMode.Undefined ||
+                    (heightMeasureMode == MeasureMode.AtMost && height > 10)
               ? 10
               : height;
       return new YGSize(w, h);

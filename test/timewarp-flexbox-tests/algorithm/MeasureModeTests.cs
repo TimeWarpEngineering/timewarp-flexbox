@@ -22,13 +22,13 @@ public class MeasureModeTests
 
   private static MeasureFunc Measure(List<MeasureConstraint> constraintList)
   {
-    return (node, width, widthMode, height, heightMode) =>
+    return (node, width, widthMeasureMode, height, heightMeasureMode) =>
     {
-      constraintList.Add(new MeasureConstraint(width, widthMode, height, heightMode));
+      constraintList.Add(new MeasureConstraint(width, widthMeasureMode, height, heightMeasureMode));
 
       return new YGSize(
-              widthMode == MeasureMode.Undefined ? 10 : width,
-              heightMode == MeasureMode.Undefined ? 10 : width);
+              widthMeasureMode == MeasureMode.Undefined ? 10 : width,
+              heightMeasureMode == MeasureMode.Undefined ? 10 : width);
     };
   }
 

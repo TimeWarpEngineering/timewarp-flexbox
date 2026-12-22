@@ -121,100 +121,100 @@ if (htmlPath is not null)
 
 return 0;
 
-static Node Build(BoxSpec spec)
+static Node Build(BoxSpec boxSpec)
 {
   Node node = new();
   Style style = node.Style;
-  if (spec.Width is float w)
+  if (boxSpec.Width is float w)
   {
     style.SetDimension(Dimension.Width, StyleSizeLength.Points(w));
   }
 
-  if (spec.Height is float h)
+  if (boxSpec.Height is float h)
   {
     style.SetDimension(Dimension.Height, StyleSizeLength.Points(h));
   }
 
-  if (spec.FlexDirection is FlexDirection flexDirection)
+  if (boxSpec.FlexDirection is FlexDirection flexDirection)
   {
     style.FlexDirection = flexDirection;
   }
 
-  if (spec.Justify is Justify justify)
+  if (boxSpec.Justify is Justify justify)
   {
     style.JustifyContent = justify;
   }
 
-  if (spec.ItemsAlign is Align align)
+  if (boxSpec.ItemsAlign is Align align)
   {
     style.AlignItems = align;
   }
 
-  if (spec.Wrap is Wrap wrap)
+  if (boxSpec.Wrap is Wrap wrap)
   {
     style.FlexWrap = wrap;
   }
 
-  if (spec.Grow is float g)
+  if (boxSpec.Grow is float g)
   {
     style.FlexGrow = g;
   }
 
-  if (spec.Gap is float gap)
+  if (boxSpec.Gap is float gap)
   {
     style.SetGap(Gutter.All, StyleLength.Points(gap));
   }
 
-  if (spec.PaddingAll is float p)
+  if (boxSpec.PaddingAll is float p)
   {
     style.SetPadding(Edge.All, StyleLength.Points(p));
   }
 
-  if (spec.MarginAll is float m)
+  if (boxSpec.MarginAll is float m)
   {
     style.SetMargin(Edge.All, StyleLength.Points(m));
   }
 
-  if (spec.Absolute)
+  if (boxSpec.Absolute)
   {
     style.PositionType = PositionType.Absolute;
-    if (spec.Left is float l)
+    if (boxSpec.Left is float l)
     {
       style.SetPosition(Edge.Left, StyleLength.Points(l));
     }
 
-    if (spec.Top is float t)
+    if (boxSpec.Top is float t)
     {
       style.SetPosition(Edge.Top, StyleLength.Points(t));
     }
 
-    if (spec.Right is float r)
+    if (boxSpec.Right is float r)
     {
       style.SetPosition(Edge.Right, StyleLength.Points(r));
     }
 
-    if (spec.Bottom is float b)
+    if (boxSpec.Bottom is float b)
     {
       style.SetPosition(Edge.Bottom, StyleLength.Points(b));
     }
   }
 
-  for (int i = 0; i < spec.Children.Count; i++)
+  for (int i = 0; i < boxSpec.Children.Count; i++)
   {
-    node.InsertChild(Build(spec.Children[i]), i);
+    node.InsertChild(Build(boxSpec.Children[i]), i);
   }
 
   return node;
 }
 
-static LaidOutBox Capture(Node node, BoxSpec spec, float absX, float absY)
+static LaidOutBox Capture(Node node, BoxSpec boxSpec, float absX, float absY)
 {
   float x = absX + node.Layout.GetPosition(PhysicalEdge.Left);
   float y = absY + node.Layout.GetPosition(PhysicalEdge.Top);
   LaidOutBox laidOutBox = new(x, y, node.Layout.GetDimension(Dimension.Width), node.Layout.GetDimension(Dimension.Height), []);
   for (int i = 0; i < node.Children.Count; i++)
   {
-    laidOutBox.Children.Add(Capture(node.Children[i], spec.Children[i], x, y));
+    laidOutBox.Children.Add(Capture(node.Children[i], boxSpec.Children[i], x, y));
   }
 
   return laidOutBox;

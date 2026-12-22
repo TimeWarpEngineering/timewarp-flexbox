@@ -99,38 +99,38 @@ internal sealed class FlexLine
     bool isNodeFlexWrap = node.Style.FlexWrap != Wrap.NoWrap;
     float gap = node.Style.ComputeGapForAxis(mainAxisFlexDirection, availableInnerMainDim);
 
-    bool ProcessChild(Node child)
+    bool ProcessChild(Node childNode)
     {
-      if (child.Style.Display == Display.None ||
-          child.Style.PositionType == PositionType.Absolute)
+      if (childNode.Style.Display == Display.None ||
+          childNode.Style.PositionType == PositionType.Absolute)
       {
         return true;
       }
 
       if (firstElementInLineNode is null)
       {
-        firstElementInLineNode = child;
+        firstElementInLineNode = childNode;
       }
 
-      if (child.Style.FlexStartMarginIsAuto(mainAxisFlexDirection, ownerDirection))
+      if (childNode.Style.FlexStartMarginIsAuto(mainAxisFlexDirection, ownerDirection))
       {
         numberOfAutoMargins++;
       }
 
-      if (child.Style.FlexEndMarginIsAuto(mainAxisFlexDirection, ownerDirection))
+      if (childNode.Style.FlexEndMarginIsAuto(mainAxisFlexDirection, ownerDirection))
       {
         numberOfAutoMargins++;
       }
 
-      child.LineIndex = lineCount;
-      float childMarginMainAxis = child.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth);
-      float childLeadingGapMainAxis = child == firstElementInLineNode ? 0.0f : gap;
+      childNode.LineIndex = lineCount;
+      float childMarginMainAxis = childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth);
+      float childLeadingGapMainAxis = childNode == firstElementInLineNode ? 0.0f : gap;
       float flexBasisWithMinAndMaxConstraints =
           BoundAxis.BoundAxisWithinMinAndMax(
-              child,
+              childNode,
               direction,
               mainAxisFlexDirection,
-              child.Layout.ComputedFlexBasis,
+              childNode.Layout.ComputedFlexBasis,
               mainAxisOwnerSize,
               ownerWidth).Unwrap();
 
@@ -139,7 +139,7 @@ internal sealed class FlexLine
               availableInnerMainDim &&
           isNodeFlexWrap && itemsInFlow.Count > 0)
       {
-        childThatCausedBreakNode = child;
+        childThatCausedBreakNode = childNode;
         return false;
       }
 
@@ -148,15 +148,15 @@ internal sealed class FlexLine
       sizeConsumed += flexBasisWithMinAndMaxConstraints + childMarginMainAxis +
           childLeadingGapMainAxis;
 
-      if (child.IsNodeFlexible())
+      if (childNode.IsNodeFlexible())
       {
-        totalFlexGrowFactors += child.ResolveFlexGrow();
+        totalFlexGrowFactors += childNode.ResolveFlexGrow();
 
-        totalFlexShrinkScaledFactors += -child.ResolveFlexShrink() *
-            child.Layout.ComputedFlexBasis.Unwrap();
+        totalFlexShrinkScaledFactors += -childNode.ResolveFlexShrink() *
+            childNode.Layout.ComputedFlexBasis.Unwrap();
       }
 
-      itemsInFlow.Add(child);
+      itemsInFlow.Add(childNode);
       return true;
     }
 

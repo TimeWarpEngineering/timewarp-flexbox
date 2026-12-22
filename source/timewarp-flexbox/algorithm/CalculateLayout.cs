@@ -36,11 +36,11 @@ public static class CalculateLayout
     ArgumentNullException.ThrowIfNull(node);
 
     FlexBasis.CalculateLayoutInternalFunc ??= (node, availableWidth, availableHeight, ownerDirection,
-        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, reason,
-        layoutMarkerData, depth, generationCount) =>
+        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, layoutPassReason,
+        layoutMarkerLayoutData, depth, generationCount) =>
         CalculateLayoutInternal(node, availableWidth, availableHeight, ownerDirection,
-            widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, reason,
-            layoutMarkerData, depth, (int)generationCount);
+            widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, layoutPassReason,
+            layoutMarkerLayoutData, depth, (int)generationCount);
     AbsoluteLayout.CalculateLayoutInternal ??= CalculateLayoutInternal;
 
     YogaEvent.PublishLayoutPassStart(node);
