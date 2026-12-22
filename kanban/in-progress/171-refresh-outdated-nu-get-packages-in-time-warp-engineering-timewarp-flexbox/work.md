@@ -14,6 +14,10 @@
 - Resume note 2026-12-22: update the TimeWarp.Nuru.DevCli pin to 4.0.0-beta.28, validate the dev CLI and resolve TWA0023.
 - Resume note 2026-12-22: keep every `ganda repo audit --fix` change, including released-version bumps; record spec corrections. Do not release this dev-only pin task.
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - First pass, bumped in `Directory.Packages.props`: TimeWarp.Terminal 2.0.0-beta.8 -> 2.0.0-beta.9, TimeWarp.Build.Tasks 2.0.1-beta.3 -> 2.0.1-beta.4, TimeWarp.SourceGenerators 1.0.0-beta.22 -> 1.0.0-beta.23.
@@ -51,6 +55,12 @@ Gates run on the resumed tree:
 - Test files edited: `test/timewarp-flexbox-tests/**` (CalculateLayoutTests, MeasureCacheTests, MeasureModeTests, MeasureNodeTests, MeasureTests, RoundingFunctionTests, ScaleChangeTests, ConfigTests, EventTests, DirtyMarkingTests, NodeCallbackTests) — not run in this walk. They are classes in the `timewarp-flexbox-tests` project, not standalone runfiles, and `./bin/dev test` takes no file argument; they compile in `./bin/dev build`. CI runs them.
 - `ganda repo audit --fix` — passed: 46 passed, 0 failed, 0 warnings; no files changed on this pass. The first pass had already committed its `<Version>` bump to 2.0.0-beta.6.
 
+### Review disposition
+
+Round 1 (general, effort 2) was clean. No bugs, suggestions or nits were raised. Open, fixed and wontfix counts are all zero. The TWA0023 edits preserve callback arguments and test assertions. The recorded build covers compilation of the test project. Test execution remains with CI.
+
+Host records are in `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
 ## Spec corrections
 
 - Original: "Do not change <Version> in source/Directory.Build.props: the wave merges this task and does not release this repo."
@@ -63,6 +73,8 @@ Gates run on the resumed tree:
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session ccd6425e-8ac0-401f-81f7-58649a911c5a, max-turns 500, Blocked — 2026-12-21T18:11:01Z
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 54dac0be-d3ee-4e86-a5d1-dc996510d564, max-turns 500, Done — 2026-12-22T05:26:48Z
+- Review oracle, round 1 — Codex, general, effort 2, session 01a29c37-d386-7811-b961-89b532e9dc64, uncapped. The search helper checked test renames.
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 120), artifacts verdict.json — 2026-12-22T05:27:55Z
 
 ## Blocked
 
