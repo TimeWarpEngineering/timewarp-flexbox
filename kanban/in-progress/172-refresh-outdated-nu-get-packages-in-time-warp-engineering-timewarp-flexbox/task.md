@@ -17,3 +17,11 @@ Edit Directory.Packages.props in this repo only.
 
 - Minted by ganda task wave run 20261223T000515Z-1aec6b
 - Wave plan: dev-only, no release
+
+## Resume note
+
+2026-12-23
+
+```text
+Resume task 172 using current master, which now includes task 173's sdk-roslyn ceiling for Microsoft.CodeAnalysis.CSharp.CodeStyle. Keep the compatible Roslynator 5.1.0 updates; restore CodeStyle explicitly to SDK-compatible 5.12.0 and confirm the ceiling defers 5.13.0. Resolve any diagnostics, preserve ganda repo audit --fix changes, run the normal build/tests/audit and CI. No version-only package or source bump; no release or broader wave.
+```
