@@ -426,6 +426,7 @@ dotnet_diagnostic.IDE0290.severity = none
 dotnet_diagnostic.TW0007.filename = global-usings.cs
 
 [ganda.audit]
+# CodeStyle analyzers that require a newer Roslyn than the selected SDK provides trigger CS9057 (task 173).
 package-pin-currency.ceiling = Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-roslyn
 # source-file-line-cap stays on. .tools/timewarp/ganda/audit/line-cap-baseline.json is the shrink-only
 # ratchet for Yoga ports and generated fixtures that must stay whole (task 151).

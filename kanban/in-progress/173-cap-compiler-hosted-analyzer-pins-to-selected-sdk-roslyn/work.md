@@ -28,12 +28,12 @@ Limit Microsoft.CodeAnalysis.CSharp.CodeStyle updates to the selected SDK's Rosl
 
 ### How to validate
 
-- Smoke with `./bin/dev build` on SDK 11.0.101. Expect no CS9057. Passed with zero warnings and zero errors. No production or test files changed and no repository tests cover the Ganda setting.
+- Smoke with `./bin/dev build` on SDK 11.0.101. Expect no CS9057. Initial and M1 builds passed with zero warnings and zero errors. No production or test files changed and no repository tests cover the Ganda setting.
 - Run `ganda nuget outdated --dry-run --no-cache`. Confirmed CodeStyle 5.12.0 selected and 5.13.0 deferred. BannedApiAnalyzers and NetAnalyzers were current.
 - In a temporary home with an isolated clone containing the changed .editorconfig, add that checkout to a one-repo flex173 reposet. Run `ganda task wave --reposet flex173 --dry-run --verbose`. Confirmed the same deferral, three dev-only Roslynator updates from 5.0.1 to 5.1.0, zero library updates and zero releases.
-- Run `ganda repo audit --fix`. Passed all 45 checks with zero warnings or failures.
+- Run `ganda repo audit --fix`. Initial and M1 audits passed all 45 checks with zero warnings or failures.
 
 ### Review
 
 - Round 1 (effort 1, roster general, reviewer claude-opus-5-6, 2026-12-23): one open suggestion, M1. The new ceiling in `.editorconfig` has no comment with its reason and task id. No bugs or nits. No misread of the task.
-- Disposition: pending the M1 fix pass. Findings are in `review/round-1/merged.md`.
+- Disposition: M1 addressed by documenting the SDK compatibility limit and CS9057 above the ceiling (task 173). Findings are in `review/round-1/merged.md`.
