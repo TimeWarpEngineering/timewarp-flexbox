@@ -18,7 +18,7 @@ Configure an SDK-aware upper limit for compiler-hosted Roslyn analyzer pins in t
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 SDK 11.0.101 reports csc 5.12.0-1.26569.104. Task 172's CS9057 named CodeStyle 5.13 assemblies requiring Roslyn 5.13.0.0. The exact package ID limits the ceiling to those analyzers. BannedApiAnalyzers 5.6.0 is current and was absent from the diagnostics. NetAnalyzers tracks the SDK's 11.x line at 11.0.101. Roslynator uses its own version line.
@@ -37,4 +37,6 @@ Limit Microsoft.CodeAnalysis.CSharp.CodeStyle updates to the selected SDK's Rosl
 ### Review
 
 - Round 1 (effort 1, roster general, reviewer claude-opus-5-6, 2026-12-23): one open suggestion, M1. The new ceiling in `.editorconfig` has no comment with its reason and task id. No bugs or nits. No misread of the task.
-- Disposition: M1 addressed by documenting the SDK compatibility limit and CS9057 above the ceiling (task 173). Findings are in `review/round-1/merged.md`.
+- Round 2 (effort 1, roster general, reviewer claude-opus-5-6, 2026-12-23): M1 fixed. The comment above the ceiling gives the CS9057 reason and task 173. No new findings.
+- Final counts: 0 open, 1 fixed (suggestion), 0 wontfix.
+- Disposition: clean. Findings are in `review/round-1/merged.md` and `review/round-2/merged.md`.
