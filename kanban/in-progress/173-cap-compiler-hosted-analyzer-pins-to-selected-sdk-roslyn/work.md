@@ -1,0 +1,28 @@
+## Session
+
+- Implementation: Codex, 2026-12-23
+
+## Goal (implementer restatement)
+
+Configure an SDK-aware upper limit for compiler-hosted Roslyn analyzer pins in timewarp-flexbox.
+
+- Confirm the selected SDK/Roslyn and package IDs; explain why the exact ceiling matches CodeStyle but excludes BannedApiAnalyzers, NetAnalyzers, and Roslynator.
+- Add the exact SDK-aware ceilings without changing any other `.editorconfig` setting.
+- Verify audit, package update eligibility/deferred versions, and a one-repo wave dry-run against the changed configuration; use an isolated checkout if Ganda resolves a task worktree back to origin-home.
+- Build and run applicable tests under SDK 11.0.101; record that CS9057 is absent and preserve audit --fix changes.
+- Commit and publish this task only; leave package pins, task 172, releases, and broader waves untouched.
+
+## Notes
+
+SDK 11.0.101 reports csc 5.12.0-1.26569.104. Task 172's CS9057 named CodeStyle 5.13 assemblies requiring Roslyn 5.13.0.0. The exact package ID limits the ceiling to those analyzers. BannedApiAnalyzers 5.6.0 is current and was absent from the diagnostics. NetAnalyzers tracks the SDK's 11.x line at 11.0.101. Roslynator uses its own version line.
+
+## Results
+
+Limit Microsoft.CodeAnalysis.CSharp.CodeStyle updates to the selected SDK's Roslyn version. SDK 11.0.101 keeps 5.12.0 eligible and defers 5.13.0. All existing settings and package versions remain intact.
+
+### How to validate
+
+- Smoke with `./bin/dev build` on SDK 11.0.101. Expect no CS9057. Passed with zero warnings and zero errors. No production or test files changed and no repository tests cover the Ganda setting.
+- Run `ganda nuget outdated --dry-run --no-cache`. Confirmed CodeStyle 5.12.0 selected and 5.13.0 deferred. BannedApiAnalyzers and NetAnalyzers were current.
+- In a temporary home with an isolated clone containing the changed .editorconfig, add that checkout to a one-repo flex173 reposet. Run `ganda task wave --reposet flex173 --dry-run --verbose`. Confirmed the same deferral, three dev-only Roslynator updates from 5.0.1 to 5.1.0, zero library updates and zero releases.
+- Run `ganda repo audit --fix`. Passed all 45 checks with zero warnings or failures.

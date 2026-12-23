@@ -24,11 +24,11 @@ release.
 
 ## Checklist
 
-- [ ] Confirm the selected SDK/Roslyn and package IDs; explain why the exact ceiling matches CodeStyle but excludes BannedApiAnalyzers, NetAnalyzers, and Roslynator.
-- [ ] Add the exact SDK-aware ceilings without changing any other `.editorconfig` setting.
-- [ ] Verify audit, package update eligibility/deferred versions, and a one-repo wave dry-run against the changed configuration; use an isolated checkout if Ganda resolves a task worktree back to origin-home.
-- [ ] Build and run applicable tests under SDK 11.0.101; record that CS9057 is absent and preserve audit --fix changes.
-- [ ] Commit and publish this task only; leave package pins, task 172, releases, and broader waves untouched.
+- [x] Confirm the selected SDK/Roslyn and package IDs; explain why the exact ceiling matches CodeStyle but excludes BannedApiAnalyzers, NetAnalyzers, and Roslynator.
+- [x] Add the exact SDK-aware ceilings without changing any other `.editorconfig` setting.
+- [x] Verify audit, package update eligibility/deferred versions, and a one-repo wave dry-run against the changed configuration; use an isolated checkout if Ganda resolves a task worktree back to origin-home.
+- [x] Build and run applicable tests under SDK 11.0.101; record that CS9057 is absent and preserve audit --fix changes.
+- [x] Commit and publish this task only; leave package pins, task 172, releases, and broader waves untouched.
 
 ## Session
 
