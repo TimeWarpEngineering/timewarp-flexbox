@@ -14,6 +14,7 @@
 ## Session
 
 - 2026-12-23, task 172. Refresh the four private analyzer pins and check for new diagnostics.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-23T00:11:48Z
 
 ## Results
 
@@ -27,3 +28,7 @@ Updated the three private Roslynator packages to 5.1.0 and Microsoft.CodeAnalysi
 - No test files or production types changed. No targeted tests applied.
 - `ganda repo audit --fix` passed 45 checks and failed only verify-build. No files changed.
 - `ganda repo fix CS9057 --dry-run` found no code fix and proposed zero file changes.
+
+## Blocked
+
+2026-12-23: Provide an SDK with Roslyn 5.13 or newer locally and in CI, or revise task 172 to retain CodeStyle 5.12.0.
