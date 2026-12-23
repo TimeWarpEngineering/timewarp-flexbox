@@ -23,6 +23,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Blocked — 2026-12-23T00:11:48Z
 
 - 2026-12-23, resumed under the revised SDK constraint. Use the exact .editorconfig from origin/master (570ed34), the only upstream product change.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-23T01:17:20Z
 
 ## Previous attempt
 
