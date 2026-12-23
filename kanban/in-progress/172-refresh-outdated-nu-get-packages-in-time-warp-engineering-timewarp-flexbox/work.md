@@ -14,3 +14,16 @@
 ## Session
 
 - 2026-12-23, task 172. Refresh the four private analyzer pins and check for new diagnostics.
+
+## Results
+
+Updated the three private Roslynator packages to 5.1.0 and Microsoft.CodeAnalysis.CSharp.CodeStyle to 5.13.0 without changing the release version. Both CodeStyle assemblies require Roslyn 5.13. SDK 11.0.101 ships Roslyn 5.12 and SDK 10.0.405 ships 5.9. The build needs a compatible SDK locally and in CI, or a revised task allowing CodeStyle to stay at 5.12.0.
+
+### How to validate
+
+- Smoke — run the build and audit below with Roslyn 5.13 or newer.
+- Expect — both CodeStyle assemblies load without CS9057 and the audit passes.
+- `./bin/dev build` failed with two CS9057 errors in the library after all four projects restored.
+- No test files or production types changed. No targeted tests applied.
+- `ganda repo audit --fix` passed 45 checks and failed only verify-build. No files changed.
+- `ganda repo fix CS9057 --dry-run` found no code fix and proposed zero file changes.
