@@ -16,6 +16,7 @@ Fix two places where the code differs from the Yoga it was ported from.
 The first build reported TWA0038 because LayoutHelpersTests.cs was already at its 509-line limit. Moved its inner-dimension test group to AvailableInnerDimensionTests.cs and removed the obsolete line-cap entry.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:23Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6757165f-24ee-45fd-809b-a3a8711dfacd, max-turns 120, artifacts verdict.json — 2026-12-25T16:40:52Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:46:04Z
 
 ## Results
 
