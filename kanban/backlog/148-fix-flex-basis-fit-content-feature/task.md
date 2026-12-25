@@ -25,3 +25,7 @@ Not a 1.0 blocker — documented as excluded in release notes.
 ## Results
 
 (Add after completion)
+
+## Notes
+
+Steven, 2026-12-25: match Yoga feature by feature, including features we do not use yet. Lack of demand is no longer a reason to leave this out.
