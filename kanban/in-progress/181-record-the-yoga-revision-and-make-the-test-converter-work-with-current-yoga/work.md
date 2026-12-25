@@ -12,6 +12,7 @@
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:38:43Z
 - Implement oracle: implementer-grok merged origin/master through the event-system removal and kept the PortRevision link — 2026-12-25
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae15-2352-7d80-a605-e72bfdb6ec7d, max-turns 500, Done — 2026-12-25T17:12:20Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:49Z
 
 ## Goal (implementer restatement)
 
@@ -25,6 +26,10 @@ Record the Yoga revision and make the test converter work with current Yoga
 - First merge origin/master into the task branch and resolve AGENTS.md so that both changes stand: the text from tasks 177 and 178, and this task's link to PortRevision.
 - Run the tests that cover the merged files, commit and push.
 - The findings of the earlier reviews are fixed, so do not reopen them unless the merge brings one back.
+
+- First merge origin/master into the task branch and resolve those two files: keep the lower limits of origin/master, keep this task's removal of the limits for the old generated .cs files, and add no new or higher limits.
+- Run the tests that cover the merged files, commit and push.
+- The earlier review findings are fixed and approved, so do not reopen them unless the merge brings one back.
 
 ## Constraints
 
@@ -162,6 +167,28 @@ Merged origin/master at 190759d into task 181. Preserved task 177’s porting gu
 - Smoke by reading the AGENTS.md link. Expect `PortRevision` in `runfiles/port-generated-tests.cs`. Verified as `d0396793b301`. AGENTS.md also keeps the task 178 filters.
 - The line-cap baseline matches origin/master on every shared path and omits the generated `*.cs` limits. Node.cs is 866 lines. NodeTests.cs is 647. ConfigTests.cs is 329 and LayoutResultsTests.cs is 498, both under the default 500, so they are not in the baseline. FlexDistributionTests.cs stays at 133 lines with no override.
 - `ganda repo audit --fix` passed 45 checks, with zero failures and one informational warning that task 188’s live walk is off origin-home.
+
+### Resume after task 188
+
+Merged origin/master at edafd87. Smoke by comparing the line limits in both files against that commit. Expect only the same 16 generated paths removed and no increased limits. Verified. The CLI has no test files parameter and these Fixie files lack the standalone guard. CI runs them. The focused filters below ran sequentially and may also match other classes with the same suffix.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `BaselineTests.cs` — `./bin/dev test --filter 'BaselineTests.*'` passed 30.
+- `FlexFreeSpaceTests.cs` — `./bin/dev test --filter 'FlexFreeSpaceTests.*'` passed 12.
+- `OrdinalsTests.cs` — `./bin/dev test --filter 'OrdinalsTests.*'` passed 4.
+- `YGEnumsTests.cs` — `./bin/dev test --filter 'YGEnumsTests.*'` passed 29.
+- `CloneNodeTests.cs` — `./bin/dev test --filter 'CloneNodeTests.*'` passed 3.
+- `DefaultValuesTests.cs` — `./bin/dev test --filter 'DefaultValuesTests.*'` passed 4.
+- `LayoutResultsTests.cs` — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 24.
+- `LayoutableChildrenTests.cs` — `./bin/dev test --filter 'LayoutableChildrenTests.*'` passed 13.
+- `NodeTests.cs` — `./bin/dev test --filter 'NodeTests.*'` passed 66.
+- `PersistenceTests.cs` — `./bin/dev test --filter 'PersistenceTests.*'` passed 4.
+- `ComparisonTests.cs` — `./bin/dev test --filter 'ComparisonTests.*'` passed 18.
+- `StyleLengthTests.cs` — `./bin/dev test --filter 'StyleLengthTests.*'` passed 20 and `./bin/dev test --filter 'StyleSizeLengthTests.*'` passed 18.
+- `StyleTests.cs` — `./bin/dev test --filter 'StyleTests.*'` passed 19.
+- Task 188 deleted YGValueTests.cs. Its replacement StyleLengthTests filter passed above.
+- `./bin/dev test --filter 'Generated.*'` passed all 542 tests across the 25 files listed above.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one informational warning about active walks for tasks 191 and 192.
 
 ## Parked
 
