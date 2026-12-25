@@ -5,7 +5,7 @@
 #endregion
 
 #region Design
-// Changing the point scale factor bumps the config version, so a differing config re-lays out while a functionally identical one reuses the cache.
+// Configs are immutable. Call SetConfig on each affected node. A different point scale factor or errata marks the node dirty, while an equivalent config preserves the cached layout.
 #endregion
 
 namespace TimeWarp.Flexbox.Tests.Algorithm;

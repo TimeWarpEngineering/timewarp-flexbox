@@ -54,4 +54,7 @@ The test command has no files parameter. All ten files are Fixie classes without
 
 - Round 1 (2026-12-25), effort 2, roster `general`, reviewer Claude Opus 5.6, commit 2b23a69: 1 open nit (M1), 0 bugs, 0 suggestions. The goal restatement matches the task.
 - M1: the Design region in `ScaleChangeTests.cs` still describes the deleted config version.
-- Disposition: pending the fix pass for M1. Files: `review/review-framework.md`, `review/round-1/merged.md`.
+- Fix pass 2 addressed M1. The Design comment now explains how to replace an immutable config on each affected node and when the cache is preserved.
+- `./bin/dev build` passed with zero warnings and errors.
+- test/timewarp-flexbox-tests/algorithm/ScaleChangeTests.cs — `./bin/dev test --filter 'ScaleChangeTests.*'` passed all three cases.
+- `ganda repo audit --fix` passed all 46 checks with zero warnings.
