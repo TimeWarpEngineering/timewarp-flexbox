@@ -128,41 +128,6 @@ public class StyleLengthTests
     StyleLength bStyleLength = StyleLength.Percent(100f);
     (aStyleLength != bStyleLength).ShouldBeTrue();
   }
-
-  public void InexactEqualsWithinTolerance()
-  {
-    StyleLength aStyleLength = StyleLength.Points(100f);
-    StyleLength bStyleLength = StyleLength.Points(100.00005f);
-    aStyleLength.InexactEquals(bStyleLength).ShouldBeTrue();
-  }
-
-  public void InexactEqualsOutsideTolerance()
-  {
-    StyleLength aStyleLength = StyleLength.Points(100f);
-    StyleLength bStyleLength = StyleLength.Points(100.001f);
-    aStyleLength.InexactEquals(bStyleLength).ShouldBeFalse();
-  }
-
-  #endregion
-
-  #region Conversion
-
-  public void ToYGValueConvertsCorrectly()
-  {
-    StyleLength styleLength = StyleLength.Points(100f);
-    YGValue ygValue = styleLength.ToYGValue();
-    ygValue.Value.ShouldBe(100f);
-    ygValue.Unit.ShouldBe(Unit.Point);
-  }
-
-  public void ExplicitCastToYGValueWorks()
-  {
-    StyleLength styleLength = StyleLength.Percent(50f);
-    YGValue ygValue = (YGValue)styleLength;
-    ygValue.Value.ShouldBe(50f);
-    ygValue.Unit.ShouldBe(Unit.Percent);
-  }
-
   #endregion
 
   #region ToString

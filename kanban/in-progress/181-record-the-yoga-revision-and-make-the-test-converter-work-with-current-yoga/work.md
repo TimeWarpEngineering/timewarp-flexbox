@@ -10,6 +10,8 @@
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:34:51Z
 - Conflict: verify found origin/master (1dd94c180) conflicting in AGENTS.md; implement merges that commit and resolves (try 1 of 2) — 2026-12-25T16:32:31Z
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:38:43Z
+- Implement oracle: implementer-grok merged origin/master through the event-system removal and kept the PortRevision link — 2026-12-25
+- Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae15-2352-7d80-a605-e72bfdb6ec7d, max-turns 500, Done — 2026-12-25T17:12:20Z
 
 ## Goal (implementer restatement)
 
@@ -20,6 +22,9 @@ Record the Yoga revision and make the test converter work with current Yoga
 - **Converter:** translate the `YGErrataNone` and `WebFlexBasis` lines, skip tests that use enum members the port lacks, accept any file name, fix the `using` order, and list skipped tests in the header. Add a `--check` option.
 - **Output names:** write `*.g.cs`, and delete the 16 pairs of line limits in `.editorconfig` and `line-cap-baseline.json`. `IntrinsicSizeMeasure.cs` is hand-written and keeps its name.
 - **Done when:** the suite is regenerated at the recorded revision with the same 542 tests, and they pass.
+- First merge origin/master into the task branch and resolve AGENTS.md so that both changes stand: the text from tasks 177 and 178, and this task's link to PortRevision.
+- Run the tests that cover the merged files, commit and push.
+- The findings of the earlier reviews are fixed, so do not reopen them unless the merge brings one back.
 
 ## Constraints
 
@@ -32,6 +37,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 3: Done
 - Round 4: Blocked — open M5, M6
 - Round 5: Done
+- Round 6: Done
 ## Notes
 
 Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
@@ -48,7 +54,7 @@ Fix pass 5 brought over the root instructions from origin/master without merging
 
 ## Results
 
-Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. Link the porting instructions to PortRevision and restore the 500-line limit for two algorithm test files. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. Link the porting instructions to PortRevision and restore the 500-line limit for two algorithm test files. All 542 methods and the rest of each file after its header match the previous suite byte for byte. Merged origin/master through the event-system removal and the immutable config. AGENTS.md keeps the task 177 and 178 text and the relative PortRevision link. The line-cap baseline stays at or below origin/master, and the generated suites stay `*.g.cs` without the old line limits.
 
 ### Review disposition
 
@@ -61,6 +67,8 @@ Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 op
 Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 and M6. M3 is now fixed. Details are in `review/round-4/`.
 
 Round 5, roster `general`, effort 3, reviewed 01c52ab: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The merges of origin/master brought no finding back. Details are in `review/round-5/`.
+
+Round 6, roster `general`, effort 1, reviewed d4f131a: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The three later merges of origin/master brought no finding back. The goal restatement matches the task, so there is no misread. Details are in `review/round-6/`.
 
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
@@ -130,8 +138,33 @@ Merged origin/master at 190759d into task 181. Preserved task 177’s porting gu
 - Smoke with `./bin/dev test --filter '*SamePercent*'`. Expect one pass. Verified.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.
 
+### Merge through config immutability
+
+`./bin/dev test` has no `files` parameter. These Fixie files have no `#if !JARIBU_MULTI` guard, so CI runs them. This pass ran them with `./bin/dev test --filter`.
+
+- `./bin/dev build` passed with zero warnings and zero errors.
+- `RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` passed 4 tests.
+- `RoundingFunctionTests.cs` — `./bin/dev test --filter 'RoundingFunctionTests.*'` passed 4 tests.
+- `RoundingMeasureFuncTests.cs` — `./bin/dev test --filter 'RoundingMeasureFuncTests.*'` passed 3 tests.
+- `ScaleChangeTests.cs` — `./bin/dev test --filter 'ScaleChangeTests.*'` passed 3 tests.
+- `ConfigTests.cs` — `./bin/dev test --filter 'ConfigTests.*'` passed 34 tests.
+- `DefaultValuesTests.cs` — `./bin/dev test --filter 'DefaultValuesTests.*'` passed 4 tests.
+- `DirtyMarkingTests.cs` — `./bin/dev test --filter 'DirtyMarkingTests.*'` passed 9 tests.
+- `LayoutResultsTests.cs` — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 37 tests.
+- `NodeTests.cs` — `./bin/dev test --filter 'NodeTests.*'` passed 73 tests. The wildcard also ran CloneNodeTests and MeasureNodeTests. All 44 NodeTests methods passed.
+- `MeasureNodeTests.cs` — the same `NodeTests.*` run passed all 26 methods in this class.
+- `PersistentNodeCloningTests.cs` — `./bin/dev test --filter 'PersistentNodeCloningTests.*'` passed 2 tests.
+- `NodeChildTests.cs` — `./bin/dev test --filter 'NodeChildTests.*'` passed 6 tests.
+- `FlexBasisTests.cs` — `./bin/dev test --filter 'FlexBasisTests.*'` passed 23 tests.
+- `FlexDistributionTests.cs` — `./bin/dev test --filter 'FlexDistributionTests.*'` passed 5 tests.
+- `MeasureTests.cs` — `./bin/dev test --filter 'MeasureTests.*'` passed 29 tests.
+- `EventTests.cs` was removed with the event system. There is no test file left to run.
+- Smoke by reading the AGENTS.md link. Expect `PortRevision` in `runfiles/port-generated-tests.cs`. Verified as `d0396793b301`. AGENTS.md also keeps the task 178 filters.
+- The line-cap baseline matches origin/master on every shared path and omits the generated `*.cs` limits. Node.cs is 866 lines. NodeTests.cs is 647. ConfigTests.cs is 329 and LayoutResultsTests.cs is 498, both under the default 500, so they are not in the baseline. FlexDistributionTests.cs stays at 133 lines with no override.
+- `ganda repo audit --fix` passed 45 checks, with zero failures and one informational warning that task 188’s live walk is off origin-home.
+
 ## Parked
 
-2026-12-25 at verify: The task branch still conflicts with origin/master (1dedce563) in AGENTS.md, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
+2026-12-25 at verify: The task branch still conflicts with origin/master (75d45694e) in .editorconfig, .tools/timewarp/ganda/audit/line-cap-baseline.json, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
 
 No failing command output.

@@ -21,10 +21,12 @@ for each case.
 Filter by method, class or wildcard from the repository root.
 
 ```bash
-./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'
-./bin/dev test --filter 'YGValueTests.*'
-./bin/dev test --filter '*SamePercent*'
+./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'
+./bin/dev test --filter 'StyleLengthTests.*'
+./bin/dev test --filter '*PointsCreates*'
 ```
 
 why: Task 177 restores the porting rule and corrects stale commands found in review RR-consumer-02. Round 1 M1 clarifies the temporary revision link.
 why: Task 178 replaces the local Fixie tool with the dev test filter.
+
+why: Task 188 removed YGValueTests on 2026-12-26.

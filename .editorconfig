@@ -428,12 +428,10 @@ package-pin-currency.ceiling = Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-rosly
 dotnet_diagnostic.TWA0038.max_lines = 550
 [source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs]
 dotnet_diagnostic.TWA0038.max_lines = 720
-[source/timewarp-flexbox/enums/YGEnums.cs]
-dotnet_diagnostic.TWA0038.max_lines = 506
 [source/timewarp-flexbox/node/Node.cs]
-dotnet_diagnostic.TWA0038.max_lines = 866
+dotnet_diagnostic.TWA0038.max_lines = 861
 [source/timewarp-flexbox/style/Style.cs]
-dotnet_diagnostic.TWA0038.max_lines = 838
+dotnet_diagnostic.TWA0038.max_lines = 736
 [test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
@@ -452,8 +450,6 @@ dotnet_diagnostic.TWA0038.max_lines = 509
 dotnet_diagnostic.TWA0038.max_lines = 575
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 936
-[test/timewarp-flexbox-tests/enums/YGEnumsTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 518
 [test/timewarp-flexbox-tests/generated/AbsolutePositionTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 1584
 [test/timewarp-flexbox-tests/generated/AlignContentTests.cs]
@@ -486,5 +482,3 @@ dotnet_diagnostic.TWA0038.max_lines = 1279
 dotnet_diagnostic.TWA0038.max_lines = 1055
 [test/timewarp-flexbox-tests/generated/StaticPositionTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 5850
-[test/timewarp-flexbox-tests/node/NodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 647

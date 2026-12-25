@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] **Change:** delete the 23 files that remain after task 178: `documentation/` and the overviews in `benchmarks/`,
+- [x] **Change:** delete the 23 files that remain after task 178: `documentation/` and the overviews in `benchmarks/`,
       `samples/`, `test/`, and `spikes/`. Add `documentation/.gitkeep`, because `ganda repo audit` requires the folder.
 
 ## Constraints
