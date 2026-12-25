@@ -13,6 +13,11 @@ Correct the published skill and the readme.
 
 2026-12-25 · Codex implementer, task 179, uncapped. Checked task 174 T6 and RR-consumer-03.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:08:06Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 236480cd-364c-444c-bad6-af6562b919a9, max-turns 120, artifacts verdict.json — 2026-12-25T16:09:52Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -29,3 +34,11 @@ Corrected the Flexbox skill and readme to describe supported sizes and the preci
 - `./bin/dev build` passed with zero warnings and errors after correcting test naming and spacing.
 - `test/timewarp-flexbox-tests/SkillExampleTests.cs` is a Fixie project file without a standalone Jaribu guard. CI runs it with the suite. Locally `FIXIE_TESTS_PATTERN='*SkillExampleTests*' dotnet test/timewarp-flexbox-tests/bin/Release/net11.0/timewarp-flexbox-tests.dll` passed all eight tests.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.
+
+### Review disposition
+
+- Rounds: 1. Effort 2, roster: general. Reviewed commit `c41585ec333475e901582d135026c12b777147e8`.
+- Final counts: bug 0, suggestion 0, nit 1 wontfix, open 0.
+- Disposition: `accepted-exceptions`. M1 (nit) is one curly apostrophe at `skills/flexbox/SKILL.md:277`. The reviewer accepted it because it does not change the meaning.
+- Follow-up: the `timewarp-software` copy still has the old text until it is republished. The review found no open task there for it.
+- Records: `review/review-framework.md` and `review/round-1/`.
