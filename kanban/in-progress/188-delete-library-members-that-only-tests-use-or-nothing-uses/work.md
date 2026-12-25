@@ -37,6 +37,10 @@ The first build reported CA1024 when GetChildCount stopped implementing an inter
 
 Removed unused beta APIs and the faulty value comparisons on Style and LayoutResults. Both classes now use reference equality. LayoutableChildren walks Node directly, and its tests exercise real trees. Callers should replace node.GetChildCount() with node.ChildCount. Removed duplicate default and dirty callback tests, corrected the Errata.Classic and FloatOptional design notes, and reduced line and suppression baselines.
 
+Removing LayoutResults equality also left the array and span overloads of Comparison.InexactEquals without production callers. Removed both overloads, their four tests, and the unused CachedMeasurement equality members and DefaultCachedMeasurement factory. Scalar comparisons and measurement storage are unchanged.
+
+When timewarp-terminal upgrades from TimeWarp.Flexbox 2.0.0-beta.5 to the next beta, change `int childCount = node.GetChildCount();` to `int childCount = node.ChildCount;` in `source/timewarp-terminal-layout/layout-engine.cs:310` on master.
+
 ### How to validate
 
 Smoke the build and the focused Fixie filters below. Expect nested and empty display:contents nodes to flatten in sibling order, display:none nodes to remain in the iterator, and default values and dirty callbacks to retain their existing behavior.
@@ -57,4 +61,10 @@ The test command has no files parameter and none of these files has a standalone
 - `PersistenceTests.cs` `./bin/dev test --filter 'PersistenceTests.*'` passed (4).
 - `StyleLengthTests.cs` `./bin/dev test --filter 'StyleLengthTests.*'` passed (20) and `./bin/dev test --filter 'StyleSizeLengthTests.*'` passed (18).
 - `StyleTests.cs` `./bin/dev test --filter 'StyleTests.*'` passed (19).
+- `ganda repo audit --fix` passed all 46 checks with no warnings.
+
+#### Round 1 fixes (M1 and M2)
+
+- `./bin/dev build` passed with zero warnings and zero errors.
+- `ComparisonTests.cs` has no standalone JARIBU_MULTI guard. `./bin/dev test --filter 'ComparisonTests.*'` passed all 18 cases, including tolerance and NaN comparisons.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.

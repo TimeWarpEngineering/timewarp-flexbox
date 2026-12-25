@@ -121,32 +121,4 @@ public class ComparisonTests
     Comparison.InexactEquals(float.NaN, 1f).ShouldBeFalse();
     Comparison.InexactEquals(1f, float.NaN).ShouldBeFalse();
   }
-
-  public void InexactEqualsArraysReturnsTrueForEqualArrays()
-  {
-    float[] a = [1f, 2f, 3f];
-    float[] b = [1f, 2f, 3f];
-    Comparison.InexactEquals(a, b).ShouldBeTrue();
-  }
-
-  public void InexactEqualsArraysReturnsTrueForApproximatelyEqualArrays()
-  {
-    float[] a = [1f, 2f, 3f];
-    float[] b = [1.00005f, 2.00005f, 3.00005f];
-    Comparison.InexactEquals(a, b).ShouldBeTrue();
-  }
-
-  public void InexactEqualsArraysReturnsFalseForDifferentLengthArrays()
-  {
-    float[] a = [1f, 2f];
-    float[] b = [1f, 2f, 3f];
-    Comparison.InexactEquals(a, b).ShouldBeFalse();
-  }
-
-  public void InexactEqualsArraysReturnsFalseForDifferentValues()
-  {
-    float[] a = [1f, 2f, 3f];
-    float[] b = [1f, 5f, 3f];
-    Comparison.InexactEquals(a, b).ShouldBeFalse();
-  }
 }
