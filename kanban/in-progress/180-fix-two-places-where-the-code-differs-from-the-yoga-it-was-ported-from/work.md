@@ -81,7 +81,7 @@ Outside this task: the port floors the available size and both bounds at zero be
 
 ### Line-cap verify fix
 
-Verify failed because the baseline had grown against origin/master: ConfigTests.cs and LayoutResultsTests.cs were added, Node.cs was 874 against 866, and NodeTests.cs was 648 against 647. Those higher counts were the pre-merge baseline. Merging origin/master at 8ffd33c brought master's smaller files. The baseline now only drops LayoutHelpersTests.cs. The WebFlexBasis test sets `EnabledExperiments` on the immutable config, because task 184 removed `SetExperimentalFeatureEnabled`. These classes have no `#if !JARIBU_MULTI` guard. `test` has no `files` parameter, so each class ran through `--filter`. CI runs the full suite.
+Verify failed because the baseline had grown against origin/master: ConfigTests.cs and LayoutResultsTests.cs were added, Node.cs was 874 against 866, and NodeTests.cs was 648 against 647. Those higher counts were the pre-merge baseline. Merging origin/master at 8ffd33c brought master's smaller files. Later kitchen-only lands through 052887f do not change the baseline. The baseline now only drops LayoutHelpersTests.cs. The WebFlexBasis test sets `EnabledExperiments` on the immutable config, because task 184 removed `SetExperimentalFeatureEnabled`. These classes have no `#if !JARIBU_MULTI` guard. `test` has no `files` parameter, so each class ran through `--filter`. CI runs the full suite.
 
 - `./bin/dev build` passed with 0 warnings and 0 errors.
 - AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed 8 tests.
@@ -91,6 +91,8 @@ Verify failed because the baseline had grown against origin/master: ConfigTests.
 - NodeTests.cs — `./bin/dev test --filter 'NodeTests.*'` passed 73 tests. The pattern also ran CloneNodeTests and MeasureNodeTests. Every executed test passed.
 - ConfigTests.cs — `./bin/dev test --filter 'ConfigTests.*'` passed 34 tests.
 - LayoutResultsTests.cs — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 37 tests.
+- `ganda repo audit --fix` on the product merge passed 45 checks with 0 failures and 1 warning: task 193 is a live walk and is off origin-home. It changed nothing.
+- `ganda repo audit --fix` after the kitchen-only lands passed 46 checks with 0 failures and 0 warnings. It changed nothing.
 
 ## Review
 
