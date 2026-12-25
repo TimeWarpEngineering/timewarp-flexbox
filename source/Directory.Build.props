@@ -6,7 +6,6 @@
   <!-- Default package metadata (can be overridden in individual projects) -->
   <PropertyGroup Label="Package Metadata">
     <Version>2.0.0-beta.6</Version>
-    <PackageReleaseNotes>2.0.0-beta.2 targets net11.0 only. net10.0 is dropped; stay on 1.x for net10.0.</PackageReleaseNotes>
     <Authors>Steven T. Cramer</Authors>
     <RepositoryUrl>https://github.com/TimeWarpEngineering/timewarp-flexbox</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -16,7 +15,6 @@
 
   <PropertyGroup Label="MsBuild Packaging Defaults">
     <IsPackable>true</IsPackable>
-    <PackageOutputPath>$(ArtifactsDirectory)packages/</PackageOutputPath>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
   </PropertyGroup>
 
