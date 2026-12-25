@@ -29,6 +29,7 @@ Items that grow or shrink can get wrong sizes. The library shares out free space
 Before the port, a focused VSTest run of FlexFreeSpaceTests failed 10 of 11 tests. The first growing column was 125 instead of 100, the first shrinking item was 60 instead of 55, and an all-frozen row reached 360808480 instead of 90. The aspect ratio control passed.
 
 The port keeps hypothetical sizes for wrapping and direction selection, then adjusts free space before the two distribution passes. The fixtures exercise the corrected behavior without Yoga's legacy errata. The upstream absolute-only SpaceAround fixture alone produced 333 here instead of Yoga's 300. The additional infinite-basis test supplies the cached infinite basis directly to isolate distribution from intrinsic measurement. It does not establish parity of that measurement path.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T15:58:16Z
 
 ## Results
 
