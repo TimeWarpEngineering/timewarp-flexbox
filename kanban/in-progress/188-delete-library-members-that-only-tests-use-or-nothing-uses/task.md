@@ -10,10 +10,10 @@ The library carries members that only tests use, or that nothing uses.
 
 ## Checklist
 
-- [ ] **Change:** delete `Style` equality, `LayoutResults` equality, `YGValue` and its conversions, `ToCssString`, the
+- [x] **Change:** delete `Style` equality, `LayoutResults` equality, `YGValue` and its conversions, `ToCssString`, the
       bit helpers, the unused extension classes, and `FloatOptional.Zero`. Replace `LayoutableChildren<T>` and
       `ILayoutableNode` with a version for `Node` only. Delete the duplicate tests.
-- [ ] **Also:** correct the two wrong Design region statements that remain, at `YGEnums.cs:12` and
+- [x] **Also:** correct the two wrong Design region statements that remain, at `YGEnums.cs:12` and
       `FloatOptional.cs:11`.
 
 ## Constraints
