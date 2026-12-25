@@ -29,9 +29,11 @@ Task 174 T8 and its algorithm and conformance findings informed this change. The
 
 Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevision before conversion. M2 removed the separate baseline date. No test files changed or were named for rerun.
 
+Round 2 fix pass repeated the converter smoke runs after switching to Amuru. No test files changed or were named for rerun. The standalone compiler flagged CA1849 after the new await, so stderr and file I/O in the entry point now use async calls.
+
 ## Results
 
-Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
 
 ### Review disposition
 
@@ -42,10 +44,11 @@ Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. D
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
-- M4 (bug, open): the new HEAD check starts git with `ProcessStartInfo`, which `BannedSymbols.txt` bans in favor of TimeWarp.Amuru `Shell.Builder`. The file's existing `RS0030` suppression hides the diagnostic.
+- M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 
 ### How to validate
 
+- Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- /nonexistent-yoga` and repeat with `--check` before the path. Expect Git's fatal diagnostic and the converter's HEAD error with exit 1. Both passed.
 - Smoke the converter with `dotnet run --file runfiles/port-generated-tests.cs -- "$YOGA" FlexDirection`. Expect byte-identical output at the baseline and exit 1 before writing at 314274dac769 with both revisions and recovery instructions. Both passed.
 - Smoke with `--check "$YOGA" AlignContent` at 314274dac769. Expect a revision warning followed by a drift error. Passed with 65 tests converted and exit 1.
 

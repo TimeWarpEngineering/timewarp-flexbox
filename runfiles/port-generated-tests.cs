@@ -1,4 +1,5 @@
 #!/usr/bin/env -S dotnet --
+#:package TimeWarp.Amuru
 #:project $(SourceDirectory)timewarp-flexbox/timewarp-flexbox.csproj
 #:property TreatWarningsAsErrors=false
 #:property CodeAnalysisTreatWarningsAsErrors=false
@@ -29,8 +30,8 @@
 // Node and the repo uses camelCase, so RenameNodes turns root_child0 into rootChild0Node.
 #endregion
 
+using TimeWarp.Amuru;
 using TimeWarp.Flexbox;
-using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -43,34 +44,29 @@ if (inputs.Length == 0)
   return 1;
 }
 
-using (Process gitProcess = new()
+CommandOutput commandOutput = await Shell.Builder("git")
+  .WithArguments("-C", inputs[0], "rev-parse", "--verify", "HEAD")
+  .CaptureAsync();
+string head = commandOutput.Stdout.Trim();
+if (!commandOutput.Success || head.Length == 0)
 {
-  StartInfo = new ProcessStartInfo("git")
+  if (!string.IsNullOrWhiteSpace(commandOutput.Stderr))
   {
-    ArgumentList = { "-C", inputs[0], "rev-parse", "--verify", "HEAD" },
-    RedirectStandardOutput = true,
-    UseShellExecute = false
-  }
-})
-{
-  gitProcess.Start();
-  string head = gitProcess.StandardOutput.ReadToEnd().Trim();
-  gitProcess.WaitForExit();
-  if (gitProcess.ExitCode != 0 || head.Length == 0)
-  {
-    Console.Error.WriteLine($"ERROR: Cannot determine Yoga HEAD in {inputs[0]}.");
-    return 1;
+    await Console.Error.WriteLineAsync(commandOutput.Stderr.TrimEnd());
   }
 
-  if (!head.StartsWith(PortRevision, StringComparison.OrdinalIgnoreCase))
+  await Console.Error.WriteLineAsync($"ERROR: Cannot determine Yoga HEAD in {inputs[0]}.");
+  return 1;
+}
+
+if (!head.StartsWith(PortRevision, StringComparison.OrdinalIgnoreCase))
+{
+  string severity = check ? "WARNING" : "ERROR";
+  await Console.Error.WriteLineAsync($"{severity}: Yoga HEAD {head} differs from PortRevision {PortRevision}.");
+  if (!check)
   {
-    string severity = check ? "WARNING" : "ERROR";
-    Console.Error.WriteLine($"{severity}: Yoga HEAD {head} differs from PortRevision {PortRevision}.");
-    if (!check)
-    {
-      Console.Error.WriteLine("Check out the baseline or update PortRevision before regenerating.");
-      return 1;
-    }
+    await Console.Error.WriteLineAsync("Check out the baseline or update PortRevision before regenerating.");
+    return 1;
   }
 }
 
@@ -126,7 +122,7 @@ foreach (string file in files)
   string outputPath = Path.Combine(outputDir, $"{name}Tests.g.cs");
   if (check)
   {
-    if (!File.Exists(outputPath) || !File.ReadAllBytes(outputPath).SequenceEqual(Encoding.UTF8.GetBytes(conversionResult.Output)))
+    if (!File.Exists(outputPath) || !(await File.ReadAllBytesAsync(outputPath)).SequenceEqual(Encoding.UTF8.GetBytes(conversionResult.Output)))
     {
       Console.WriteLine($"ERROR: missing or stale {outputPath}");
       exitCode = 1;
@@ -135,7 +131,7 @@ foreach (string file in files)
   else
   {
     Directory.CreateDirectory(outputDir);
-    File.WriteAllText(outputPath, conversionResult.Output);
+    await File.WriteAllTextAsync(outputPath, conversionResult.Output);
   }
 
   Console.WriteLine($"{name}: {conversionResult.Converted} tests converted, {conversionResult.Skipped.Count} skipped -> {Path.GetRelativePath(repoRoot, outputPath)}");
