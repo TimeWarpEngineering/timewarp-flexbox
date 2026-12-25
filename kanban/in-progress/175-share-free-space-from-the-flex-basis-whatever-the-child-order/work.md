@@ -30,10 +30,20 @@ Before the port, a focused VSTest run of FlexFreeSpaceTests failed 10 of 11 test
 
 The port keeps hypothetical sizes for wrapping and direction selection, then adjusts free space before the two distribution passes. The fixtures exercise the corrected behavior without Yoga's legacy errata. The upstream absolute-only SpaceAround fixture alone produced 333 here instead of Yoga's 300. The additional infinite-basis test supplies the cached infinite basis directly to isolate distribution from intrinsic measurement. It does not establish parity of that measurement path.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T15:58:16Z
+- Review oracle: round 1, roster general (effort 3), claude-opus-5-6, Done. Reviewed 64b342c on 2026-12-25.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 9d19b48b-1cc9-48a5-9984-d4896e57f2db, max-turns 200, artifacts verdict.json, disposition.md — 2026-12-25T16:01:42Z
 
 ## Results
 
 Flexible children now share space from their flex bases using the same first-pass totals regardless of child order. Initial constraints freeze items that cannot flex in the selected direction. Mixed minimum and maximum violations redistribute according to their sum, and the shrink calculation guards against tiny or positive residuals. Removed empty-line distribution tests and six duplicate cache tests, preserving the leading-space checks. Terminal's column widths change when it adopts this version and its tests will need updating then. Terminal was unchanged.
+
+### Review disposition
+
+Round 1, roster `general`, effort 3: accepted-exceptions, 0 open. Three nits are `wontfix`: they need rows that no org repo was found to build. Details are in `review/round-1/merged.md` and `review/disposition.md`.
+
+- M1: when growing items with fractional grow factors all reach their maximum, a rounding rest in the grow total can shrink them to 0, and the result depends on their order. This was so before the change.
+- M2: a growing item that starts frozen at a percentage maximum can leave part of the row empty. Yoga fixed this later in `0b5e81fa`.
+- M3: the two passes can leave three or more growing items with unequal minimums wider than the row. Yoga's commit states the same limit. Check for this when Terminal takes the new version.
 
 ### How to validate
 
@@ -51,3 +61,7 @@ Smoke by running the focused Fixie tests below after the Release build. Expect t
 - MinMaxDimensionTests.cs passed 24/24.
 - FlexWrapTests.cs passed 23/23.
 - `ganda repo audit --fix` passed 45 checks with zero failures after removing two stale line-cap exceptions. One informational warning concerned the separate live walk for task 177.
+
+## Review
+
+- Round 1: Done
