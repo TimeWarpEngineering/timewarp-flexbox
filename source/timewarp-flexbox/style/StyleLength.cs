@@ -74,7 +74,7 @@ public readonly struct StyleLength : IEquatable<StyleLength>
     {
       Unit.Point => Value,
       Unit.Percent => new FloatOptional(Value.Unwrap() * referenceLength * 0.01f),
-      Unit.Undefined or Unit.Auto or Unit.MaxContent or Unit.FitContent or Unit.Stretch => FloatOptional.Undefined,
+      Unit.Undefined or Unit.Auto => FloatOptional.Undefined,
       _ => FloatOptional.Undefined
     };
   }
@@ -108,7 +108,6 @@ public readonly struct StyleLength : IEquatable<StyleLength>
       Unit.Auto => "auto",
       Unit.Point => $"{Value.Unwrap()}pt",
       Unit.Percent => $"{Value.Unwrap()}%",
-      Unit.MaxContent or Unit.FitContent or Unit.Stretch => $"{Value} ({Unit})",
       _ => $"{Value} ({Unit})"
     };
   }

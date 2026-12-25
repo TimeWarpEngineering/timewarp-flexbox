@@ -9,7 +9,6 @@
 #region Design
 // - Values pack inline as integers when they fit in 11 bits of magnitude (MaxInlineAbsValue = 2047); otherwise they go to the buffer.
 // - Setting an already-indexed handle replaces its slot in the buffer instead of allocating a new one.
-// - Keyword values are stored directly in the handle.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -50,18 +49,6 @@ internal sealed class StyleValuePool
     else if (sizeValueStyleSizeLength.IsAuto)
     {
       styleValueHandle.SetType(StyleValueHandle.HandleType.Auto);
-    }
-    else if (sizeValueStyleSizeLength.IsMaxContent)
-    {
-      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.MaxContent);
-    }
-    else if (sizeValueStyleSizeLength.IsStretch)
-    {
-      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.Stretch);
-    }
-    else if (sizeValueStyleSizeLength.IsFitContent)
-    {
-      StoreKeyword(ref styleValueHandle, StyleValueHandle.HandleKeyword.FitContent);
     }
     else
     {
@@ -124,18 +111,6 @@ internal sealed class StyleValuePool
     {
       return StyleSizeLength.Auto;
     }
-    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.MaxContent))
-    {
-      return StyleSizeLength.MaxContent;
-    }
-    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.FitContent))
-    {
-      return StyleSizeLength.FitContent;
-    }
-    else if (styleValueHandle.IsKeyword(StyleValueHandle.HandleKeyword.Stretch))
-    {
-      return StyleSizeLength.Stretch;
-    }
     else
     {
       Debug.Assert(
@@ -194,21 +169,6 @@ internal sealed class StyleValuePool
       ushort newIndex = SmallValueBuffer.Push(BitCastToUInt(value));
       styleValueHandle.SetValue(newIndex);
       styleValueHandle.SetValueIsIndexed();
-    }
-  }
-
-  private void StoreKeyword(ref StyleValueHandle styleValueHandle, StyleValueHandle.HandleKeyword handleKeyword)
-  {
-    styleValueHandle.SetType(StyleValueHandle.HandleType.Keyword);
-
-    if (styleValueHandle.IsValueIndexed)
-    {
-      ushort newIndex = SmallValueBuffer.Replace(styleValueHandle.Value, (uint)handleKeyword);
-      styleValueHandle.SetValue(newIndex);
-    }
-    else
-    {
-      styleValueHandle.SetValue((ushort)handleKeyword);
     }
   }
 

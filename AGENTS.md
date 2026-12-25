@@ -4,6 +4,12 @@ Before changing the C# port, check the [Yoga C++ source](https://github.com/face
 at the revision recorded as [`PortRevision`](runfiles/port-generated-tests.cs).
 Preserve Yoga's logic and behavior. Keep its names unless C# conventions require a change.
 
+Exception: omit Yoga’s `MaxContent`, `FitContent` and `Stretch` size values until flex layout implements
+their sizing behavior. Convert those sizes to `Auto` in generated tests. For flex basis, check for a
+positive `Flex` shorthand because `Auto` lets it supply the basis.
+
+why: Task 187 removed unsupported size keywords on 2026-12-26.
+
 ## Development
 
 From the repository root, use `./bin/dev build` to build, `./bin/dev test` for the full

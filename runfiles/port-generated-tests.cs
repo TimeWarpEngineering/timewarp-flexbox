@@ -394,10 +394,7 @@ internal static partial class Converter
   private static string? SizeLengthValue(string suffix, string value) => suffix switch
   {
     "Percent" => FloatLiteral(value) is string p ? $"StyleSizeLength.Percent({p})" : null,
-    "Auto" => "StyleSizeLength.Auto",
-    "MaxContent" => "StyleSizeLength.MaxContent",
-    "FitContent" => "StyleSizeLength.FitContent",
-    "Stretch" => "StyleSizeLength.Stretch",
+    "Auto" or "MaxContent" or "FitContent" or "Stretch" => "StyleSizeLength.Auto",
     "" => value == "YGUndefined"
       ? "StyleSizeLength.Undefined"
       : FloatLiteral(value) is string v ? $"StyleSizeLength.Points({v})" : null,
