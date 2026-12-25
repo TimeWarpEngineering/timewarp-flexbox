@@ -1,5 +1,7 @@
 ## Session
 
+2026-12-26 · Resumed for round 7. Integrated origin/master at ad098c6. The only conflict was the final resume note in task.md. Kept the task branch copy unchanged.
+
 2026-12-25 · Task 181 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:09:48Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5576ca59-30b6-41bb-bd9e-b465efe1a7e1, max-turns 120, artifacts verdict.json — 2026-12-25T16:12:00Z
@@ -13,6 +15,7 @@
 - Implement oracle: implementer-grok merged origin/master through the event-system removal and kept the PortRevision link — 2026-12-25
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae15-2352-7d80-a605-e72bfdb6ec7d, max-turns 500, Done — 2026-12-25T17:12:20Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:49Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:43:19Z
 
 ## Goal (implementer restatement)
 
@@ -30,6 +33,12 @@ Record the Yoga revision and make the test converter work with current Yoga
 - First merge origin/master into the task branch and resolve those two files: keep the lower limits of origin/master, keep this task's removal of the limits for the old generated .cs files, and add no new or higher limits.
 - Run the tests that cover the merged files, commit and push.
 - The earlier review findings are fixed and approved, so do not reopen them unless the merge brings one back.
+
+- Fix the two findings that review round 7 left open: M7 (the converter and immutable Config) and M6 (the two outdated line limits in .editorconfig, for CalculateLayoutTests.cs and FlexDistributionTests.cs).
+- First merge origin/master into the task branch, which has no conflicts now, and keep its lower line limits.
+- Add no new or higher limits.
+- Run the converter with --check and the tests that cover the change, commit and push.
+- M1 to M5 are fixed, so do not reopen them.
 
 ## Constraints
 
@@ -60,7 +69,7 @@ Fix pass 5 brought over the root instructions from origin/master without merging
 
 ## Results
 
-Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. Link the porting instructions to PortRevision and restore the 500-line limit for two algorithm test files. All 542 methods and the rest of each file after its header match the previous suite byte for byte. Merged origin/master through the event-system removal and the immutable config. AGENTS.md keeps the task 177 and 178 text and the relative PortRevision link. The line-cap baseline stays at or below origin/master, and the generated suites stay `*.g.cs` without the old line limits.
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, use the immutable Config default for Errata.None and enable WebFlexBasis at construction and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. Link the porting instructions to PortRevision and restore the 500-line limit for two algorithm test files. All 542 methods and the rest of each file after its header match the previous suite byte for byte. Merged origin/master through the event-system removal and the immutable config. AGENTS.md keeps the task 177 and 178 text and the relative PortRevision link. The line-cap baseline stays at or below origin/master, and the generated suites stay `*.g.cs` without the old line limits.
 
 ### Review disposition
 
@@ -83,10 +92,30 @@ Round 7, roster `general`, effort 1, reviewed ac0b5ae: fix pass needed for M6 an
 - M3 (nit, fixed): the converter says task 175's fixes are ported. PR #37 merged as fe05826, so this is now true.
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 - M5 (suggestion, fixed): AGENTS.md links to the converter and names PortRevision.
-- M6 (nit, open again): both stale algorithm test overrides were removed from .editorconfig, and merge 3284054 put them back.
-- M7 (bug, open): the converter emits `config.SetErrata` and `config.SetExperimentalFeatureEnabled`, which task 184 deleted, so suites generated from current Yoga do not compile.
+- M6 (nit, fixed): removed the two stale overrides restored by merge 3284054.
+- M7 (bug, fixed): the converter now emits immutable config construction and no deleted setters.
 
 ### How to validate
+
+#### Round 7 fixes
+
+- Smoke with `./bin/dev build`. Expect a clean build. Passed with zero warnings and errors.
+- Run `dotnet run --file runfiles/port-generated-tests.cs -- --check /tmp/rr174-conf/y-port` at d0396793b301. Expect no drift. Passed for 25 files, 542 converted and 47 skipped.
+- For Yoga 314274dac769, call `Converter.ConvertFile` on `YGFlexTest.cpp` in a scratch harness and compile the output with SDK 11 Roslyn against Release TimeWarp.Flexbox and Shouldly with the test global usings. Expect no deleted setters. Compiled 40 tests including 21 WebFlexBasis initializers. One unsupported StretchFlexBasis case was skipped. Standalone csc emitted CS1701 for Shouldly referencing System.Runtime 9 against 11. The scratch tests were compiled only.
+- Compare overrides and baseline entries with ad098c6. Verified 18 overrides and 16 baseline entries removed, none added or raised. CalculateLayoutTests.cs and FlexDistributionTests.cs are 447 and 133 lines under the default cap of 500.
+- The CLI has no test files parameter. These Fixie files lack the standalone guard and run in CI. Focused runs passed sequentially.
+- `CalculateLayoutTests.cs` — `./bin/dev test --filter 'CalculateLayoutTests.*'` passed 22.
+- `FlexDistributionTests.cs` — `./bin/dev test --filter 'FlexDistributionTests.*'` passed 5.
+- `AvailableInnerDimensionTests.cs` — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed 8.
+- `LayoutHelpersTests.cs` — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed 23.
+- `RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` passed 5.
+- `ConfigTests.cs` — `./bin/dev test --filter 'ConfigTests.*'` passed 34.
+- All 25 generated files listed below — `./bin/dev test --filter 'Generated.*'` passed 542.
+- `FlexBasisTests.cs` — `./bin/dev test --filter 'FlexBasisTests.*'` passed 23.
+
+- `ganda repo audit --fix` passed 45 checks with zero failures and one informational warning for task 191’s live walk off origin-home.
+
+#### Earlier passes
 
 - Merge validation used Fixie from test/timewarp-flexbox-tests. Both classes lack the standalone runfile guard.
   - `YGValueTests.cs` — `dotnet fixie --tests "YGValueTests.*"` passed all 37 tests.
@@ -174,7 +203,7 @@ Merged origin/master at 190759d into task 181. Preserved task 177’s porting gu
 
 ### Resume after task 188
 
-Merged origin/master at edafd87. Smoke by comparing the line limits in both files against that commit. Expect only the same 16 generated paths removed and no increased limits. Verified. The CLI has no test files parameter and these Fixie files lack the standalone guard. CI runs them. The focused filters below ran sequentially and may also match other classes with the same suffix.
+Merged origin/master at edafd87. Smoke by comparing the line limits in both files against that commit. The comparison to edafd87 showed only 16 generated paths removed. It missed two stale overrides restored from master that the earlier task branch had removed. Round 7 identified both as M6. The CLI has no test files parameter and these Fixie files lack the standalone guard. CI runs them. The focused filters below ran sequentially and may also match other classes with the same suffix.
 
 - `./bin/dev build` passed with zero warnings and errors.
 - `BaselineTests.cs` — `./bin/dev test --filter 'BaselineTests.*'` passed 30.
