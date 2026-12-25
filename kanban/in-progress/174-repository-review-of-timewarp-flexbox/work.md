@@ -4,7 +4,7 @@ Review state: `repo-review/state.md`. Findings index: `repo-review/findings.md`.
 
 ## Decisions
 
-The tasks filed so far are in `repo-review/decisions.md`. The other recommendations are not decided yet.
+The tasks filed so far are in `repo-review/decisions.md`. All 21 recommendations are filed. The follow-ups in other repositories are not decided yet.
 
 ## Session
 
