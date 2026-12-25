@@ -76,7 +76,9 @@ Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d03
 
 Round 2 (effort 2, `general`; claude-opus-5-6) reviewed the fix commits up to ad34d5d. M1 and M2 are fixed and there are no new findings. The files synced from #41 match origin/master, and the branch merges with it without conflicts. Details are under `review/round-2/`.
 
-Disposition: `clean` after 2 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix.
+Round 3 (effort 1, `general`) reviewed ad34d5d..e8171c8. The product tree after that point is the line-cap merge with origin/master. Against that master, the only product difference is still this task: maximum then minimum in `LayoutHelpers.cs`, the generation record in `FlexBasis.cs` (now line 325, before the zero basis), the two regression tests, and the removed `LayoutHelpersTests.cs` line cap. M1 and M2 stay fixed. No new findings. The restatement matches the task, so there is no misread. The host writes `review/round-3/`.
+
+Disposition: `clean` after 3 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix. Paths: `review/review-framework.md`, `review/round-3/` (host-written), prior rounds under `review/round-1/` and `review/round-2/`.
 
 Outside this task: the port floors the available size and both bounds at zero before comparing them, and ignores negative bounds. Yoga does neither, so it can return a negative inner size when padding and border exceed both the available size and a defined minimum. This was there before the task and has no finding.
 
@@ -99,3 +101,10 @@ Verify failed because the baseline had grown against origin/master: ConfigTests.
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
+- Round 3: Done
+
+## Parked
+
+2026-12-25 at review: author 'xai' is not independent at review
+
+No failing command output.
