@@ -20,7 +20,7 @@
 ## Review
 
 - Round 1: Done
-
+- Round 2: Done
 ## Notes
 
 - Confirmed task 174 finding RR-tooling-03 and its challenge against the current build script. Removed both scripts' suppression entries.
@@ -51,6 +51,8 @@ Removed the build script that printed success after failures. Use `./bin/dev bui
 
 ### Review disposition
 
+- Round 2, effort 1, roster `general` (Claude Opus 5.6). Reviewed the changes since round 1 at commit ed8edfc9b8a1c48162ddd64944d894dd1af87ce4: fix pass 2 and the merge of origin/master. No new findings. Final counts: 0 open, 0 fixed, 1 wontfix (nit M1). Disposition stays `accepted-exceptions`. Files: `review/round-2/` and `review/disposition.md`.
+- The round 1 follow-up below is closed. PR #36 (task 177) merged first, and this branch changed its AGENTS.md examples to `./bin/dev test --filter`.
 - Round 1, effort 2, roster `general` (Claude Opus 5.6). Reviewed commit 280706032361e9f997179198cf3e9a23f46a9e27.
 - Counts: 0 open, 0 fixed, 1 wontfix (nit M1).
 - Disposition: `accepted-exceptions`. M1: `./bin/dev test --filter` with no value, or an empty value, runs the whole suite instead of reporting an error. It runs more tests than asked and never hides a failure, so it does not hold the walk.
