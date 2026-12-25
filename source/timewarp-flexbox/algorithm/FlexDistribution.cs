@@ -11,9 +11,11 @@
 // - Two fixed passes deviate from the W3C resolve-flexible-lengths loop, which repeats until no item violates its
 //   min/max. Yoga does exactly two passes: simpler, and the pass count is known so performance is bounded.
 //   It does not handle every case the spec does.
-// - First pass: items whose min/max constraint triggers are frozen at the clamped size, and their size and flex factor
-//   are removed from the remaining free space and factor totals. Excluding them lets the same constraint trigger in
-//   the second pass, giving an identical size in both passes.
+// - CSS Flexbox §9.7 uses hypothetical sizes to choose growth or shrinkage. Flexible items then start at
+//   their basis, while frozen items keep their clamped size and leave the factor totals.
+// - First pass: use the original total for each tentative share. Freeze only violations with the same
+//   sign as the total violation. Equal infinities must not contribute NaN to that sum.
+// - Removing frozen factors can leave a rounding residual. A real scaled shrink total is never positive.
 // - Second pass: distributes the remaining space with the adjusted totals and recursively lays out each child with the
 //   updated main size. A child with an aspect ratio derives its cross size from its main size. A stretch-aligned child
 //   takes the available cross dimension. A child with no definite cross dimension is measured from its content.
@@ -25,6 +27,25 @@ namespace TimeWarp.Flexbox;
 
 internal static class FlexDistribution
 {
+  private static (float Start, float Hypothetical, bool StartsFrozenWithFlexFactor) FlexStartSize(
+      Node childNode, Direction direction, FlexDirection mainAxisFlexDirection,
+      float mainAxisOwnerSize, float ownerWidth, FlexFactorInUse flexFactorInUse)
+  {
+    float basis = childNode.Layout.ComputedFlexBasis.Unwrap();
+    float hypothetical = BoundAxis.BoundAxisWithinMinAndMax(
+        childNode, direction, mainAxisFlexDirection, childNode.Layout.ComputedFlexBasis,
+        mainAxisOwnerSize, ownerWidth).Unwrap();
+    bool grows = flexFactorInUse == FlexFactorInUse.Grow;
+    float factor = grows ? childNode.ResolveFlexGrow() : childNode.ResolveFlexShrink();
+    if (flexFactorInUse == FlexFactorInUse.None || float.IsNaN(factor) || factor == 0)
+    {
+      return (hypothetical, hypothetical, false);
+    }
+
+    bool frozen = grows ? basis > hypothetical : basis < hypothetical;
+    return (frozen ? hypothetical : basis, hypothetical, frozen);
+  }
+
   public static void DistributeFreeSpaceFirstPass(
       FlexLine flexLine,
       Direction direction,
@@ -36,79 +57,66 @@ internal static class FlexDistribution
   {
     ArgumentNullException.ThrowIfNull(flexLine);
 
-    float flexShrinkScaledFactor = 0;
-    float flexGrowFactor = 0;
-    float baseMainSize = 0;
-    float boundMainSize = 0;
-    float deltaFreeSpace = 0;
-
     FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
-
-    foreach (Node currentLineChildNode in flexLine.ItemsInFlowReadOnlyCollection)
+    float freeSpace = flexLineRunningLayout.RemainingFreeSpace;
+    bool shrinks = freeSpace < 0;
+    if (!shrinks && !(freeSpace > 0))
     {
-      float childFlexBasis = BoundAxis.BoundAxisWithinMinAndMax(
-          currentLineChildNode,
-          direction,
-          mainAxisFlexDirection,
-          currentLineChildNode.Layout.ComputedFlexBasis,
-          mainAxisOwnerSize,
-          ownerWidth).Unwrap();
+      return;
+    }
 
-      if (flexLineRunningLayout.RemainingFreeSpace < 0)
+    float originalTotal = shrinks ? flexLineRunningLayout.TotalFlexShrinkScaledFactors
+                                  : flexLineRunningLayout.TotalFlexGrowFactors;
+    FlexFactorInUse flexFactorInUse = flexLineRunningLayout.FlexFactorInUse;
+    (float Violation, float Delta, float Factor) FlexedSizes(Node childNode)
+    {
+      (float basis, _, bool frozen) = FlexStartSize(childNode, direction, mainAxisFlexDirection,
+          mainAxisOwnerSize, ownerWidth, flexFactorInUse);
+      float factor = shrinks ? -childNode.ResolveFlexShrink() * basis : childNode.ResolveFlexGrow();
+      if (frozen || float.IsNaN(factor) || factor == 0)
       {
-        flexShrinkScaledFactor = -currentLineChildNode.ResolveFlexShrink() * childFlexBasis;
-
-        if (Comparison.IsDefined(flexShrinkScaledFactor) && flexShrinkScaledFactor != 0)
-        {
-          baseMainSize = childFlexBasis +
-              flexLineRunningLayout.RemainingFreeSpace /
-              flexLineRunningLayout.TotalFlexShrinkScaledFactors *
-              flexShrinkScaledFactor;
-
-          boundMainSize = BoundAxis.BoundAxisValue(
-              currentLineChildNode,
-              mainAxisFlexDirection,
-              direction,
-              baseMainSize,
-              availableInnerMainDim,
-              availableInnerWidth);
-
-          if (Comparison.IsDefined(baseMainSize) && Comparison.IsDefined(boundMainSize) &&
-              !Comparison.InexactEquals(baseMainSize, boundMainSize))
-          {
-            deltaFreeSpace += boundMainSize - childFlexBasis;
-            flexLineRunningLayout.TotalFlexShrinkScaledFactors -=
-                (-currentLineChildNode.ResolveFlexShrink() *
-                 currentLineChildNode.Layout.ComputedFlexBasis.Unwrap());
-          }
-        }
+        return default;
       }
-      else if (Comparison.IsDefined(flexLineRunningLayout.RemainingFreeSpace) &&
-               flexLineRunningLayout.RemainingFreeSpace > 0)
+
+      float baseMainSize = basis + freeSpace / originalTotal * factor;
+      float boundMainSize = BoundAxis.BoundAxisValue(childNode, mainAxisFlexDirection,
+          direction, baseMainSize, availableInnerMainDim, availableInnerWidth);
+      if (float.IsNaN(baseMainSize) || float.IsNaN(boundMainSize) || baseMainSize == boundMainSize)
       {
-        flexGrowFactor = currentLineChildNode.ResolveFlexGrow();
+        return default;
+      }
 
-        if (Comparison.IsDefined(flexGrowFactor) && flexGrowFactor != 0)
-        {
-          baseMainSize = childFlexBasis +
-              flexLineRunningLayout.RemainingFreeSpace /
-              flexLineRunningLayout.TotalFlexGrowFactors * flexGrowFactor;
+      return (boundMainSize - baseMainSize, boundMainSize - basis, factor);
+    }
 
-          boundMainSize = BoundAxis.BoundAxisValue(
-              currentLineChildNode,
-              mainAxisFlexDirection,
-              direction,
-              baseMainSize,
-              availableInnerMainDim,
-              availableInnerWidth);
+    float totalViolation = 0;
+    foreach (Node childNode in flexLine.ItemsInFlowReadOnlyCollection)
+    {
+      totalViolation += FlexedSizes(childNode).Violation;
+    }
 
-          if (Comparison.IsDefined(baseMainSize) && Comparison.IsDefined(boundMainSize) &&
-              !Comparison.InexactEquals(baseMainSize, boundMainSize))
-          {
-            deltaFreeSpace += boundMainSize - childFlexBasis;
-            flexLineRunningLayout.TotalFlexGrowFactors -= flexGrowFactor;
-          }
-        }
+    if (totalViolation == 0)
+    {
+      return;
+    }
+
+    float deltaFreeSpace = 0;
+    foreach (Node childNode in flexLine.ItemsInFlowReadOnlyCollection)
+    {
+      (float violation, float delta, float factor) = FlexedSizes(childNode);
+      if (violation == 0 || violation * totalViolation < 0)
+      {
+        continue;
+      }
+
+      deltaFreeSpace += delta;
+      if (shrinks)
+      {
+        flexLineRunningLayout.TotalFlexShrinkScaledFactors -= factor;
+      }
+      else
+      {
+        flexLineRunningLayout.TotalFlexGrowFactors -= factor;
       }
     }
 
@@ -149,13 +157,8 @@ internal static class FlexDistribution
 
     foreach (Node currentLineChildNode in flexLine.ItemsInFlowReadOnlyCollection)
     {
-      childFlexBasis = BoundAxis.BoundAxisWithinMinAndMax(
-          currentLineChildNode,
-          direction,
-          mainAxisFlexDirection,
-          currentLineChildNode.Layout.ComputedFlexBasis,
-          mainAxisOwnerSize,
-          ownerWidth).Unwrap();
+      childFlexBasis = FlexStartSize(currentLineChildNode, direction, mainAxisFlexDirection,
+          mainAxisOwnerSize, ownerWidth, flexLineRunningLayout.FlexFactorInUse).Start;
 
       float updatedMainSize = childFlexBasis;
 
@@ -168,8 +171,8 @@ internal static class FlexDistribution
         {
           float childSize;
 
-          if (Comparison.IsDefined(flexLineRunningLayout.TotalFlexShrinkScaledFactors) &&
-              flexLineRunningLayout.TotalFlexShrinkScaledFactors == 0)
+          float total = flexLineRunningLayout.TotalFlexShrinkScaledFactors;
+          if (MathF.Abs(total) < 1e-6f || total > 0)
           {
             childSize = childFlexBasis + flexShrinkScaledFactor;
           }
@@ -342,7 +345,39 @@ internal static class FlexDistribution
     ArgumentNullException.ThrowIfNull(node);
     ArgumentNullException.ThrowIfNull(flexLine);
 
-    float originalFreeSpace = flexLine.FlexLineRunningLayout.RemainingFreeSpace;
+    FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+    flexLineRunningLayout.FlexFactorInUse = flexLineRunningLayout.RemainingFreeSpace switch
+    {
+      > 0 => FlexFactorInUse.Grow,
+      < 0 => FlexFactorInUse.Shrink,
+      _ => FlexFactorInUse.None
+    };
+
+    foreach (Node childNode in flexLine.ItemsInFlowReadOnlyCollection)
+    {
+      (float start, float hypothetical, bool frozen) = FlexStartSize(childNode, direction,
+          mainAxisFlexDirection, mainAxisOwnerSize, ownerWidth, flexLineRunningLayout.FlexFactorInUse);
+      if (frozen)
+      {
+        if (flexLineRunningLayout.FlexFactorInUse == FlexFactorInUse.Grow)
+        {
+          flexLineRunningLayout.TotalFlexGrowFactors -= childNode.ResolveFlexGrow();
+        }
+        else
+        {
+          flexLineRunningLayout.TotalFlexShrinkScaledFactors -=
+              -childNode.ResolveFlexShrink() * childNode.Layout.ComputedFlexBasis.Unwrap();
+        }
+      }
+
+      if (start != hypothetical)
+      {
+        flexLineRunningLayout.RemainingFreeSpace += hypothetical - start;
+      }
+    }
+
+    flexLine.FlexLineRunningLayout = flexLineRunningLayout;
+    float originalFreeSpace = flexLineRunningLayout.RemainingFreeSpace;
 
     DistributeFreeSpaceFirstPass(
         flexLine,
@@ -372,7 +407,7 @@ internal static class FlexDistribution
         depth,
         generationCount);
 
-    FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+    flexLineRunningLayout = flexLine.FlexLineRunningLayout;
     flexLineRunningLayout.RemainingFreeSpace = originalFreeSpace - distributedFreeSpace;
     flexLine.FlexLineRunningLayout = flexLineRunningLayout;
   }
