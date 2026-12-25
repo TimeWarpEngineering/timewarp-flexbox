@@ -1,0 +1,26 @@
+## Session
+
+- Implementation: 01a2ade6-6a4f-7e30-80de-f88dd6b80d97 (2026-12-25)
+
+## Goal (implementer restatement)
+
+Run CI on every push to master that is not only kanban.
+
+- Replace the path list of the push trigger with `paths-ignore: ['kanban/**']`.
+- Leave the pull request trigger as it is.
+- Update the comment above the trigger.
+- Replace the push filter and its comment.
+- `ganda repo audit` passes.
+- After the merge, confirm that the merge commit got a push run.
+
+## Results
+
+CI now runs on pushes to `master` that change any file outside `kanban/`, including documentation and build configuration. This matches the commit selection used by `dev release`. The pull request trigger is unchanged.
+
+### How to validate
+
+- `./bin/dev build` passed with zero warnings and zero errors.
+- No test files or production code changed. A Python comparison using `yaml.BaseLoader` against HEAD passed with only the expected push filter replacement.
+- `ganda repo audit --fix` passed all 46 checks with zero warnings.
+- Smoke after merge with `gh run list --workflow workflow.yml --event push --branch master --commit <merge-sha>`.
+- Expect a push run for the merge SHA. A subsequent push changing only files under `kanban/` should have no push run.

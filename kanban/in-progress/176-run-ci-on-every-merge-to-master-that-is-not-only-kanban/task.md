@@ -22,8 +22,8 @@ Checked on 2026-12-25:
 
 ## Checklist
 
-- [ ] Replace the push filter and its comment
-- [ ] `ganda repo audit` passes
+- [x] Replace the push filter and its comment
+- [x] `ganda repo audit` passes
 - [ ] After the merge, confirm that the merge commit got a push run
 
 ## Notes
