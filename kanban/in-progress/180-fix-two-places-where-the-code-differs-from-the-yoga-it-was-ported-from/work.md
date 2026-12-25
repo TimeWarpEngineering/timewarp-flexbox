@@ -33,6 +33,22 @@ These files are Fixie classes without standalone runfile guards. The CLI support
 - RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed 5 tests.
 - `ganda repo audit --fix` passed 45 checks with 0 failures and 1 warning about the separate live task 182.
 
+### Round 1 fixes
+
+M1 removed the obsolete 509-line override for LayoutHelpersTests.cs, restoring the default 500-line limit. M2 clarified that the maximum applies first and the minimum wins on conflict. These changes leave runtime behavior unchanged.
+
+- `./bin/dev build` passed with 0 warnings and 0 errors.
+- LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed 23 tests.
+- AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed 8 tests.
+- CalculateLayoutTests.cs — `./bin/dev test --filter 'CalculateLayoutTests.*'` passed 22 tests.
+- FlexDistributionTests.cs — `./bin/dev test --filter 'FlexDistributionTests.*'` passed 5 tests.
+- NodeTests.cs — `./bin/dev test --filter 'NodeTests.*'` passed 75 tests.
+- NodeChildTests.cs — `./bin/dev test --filter 'NodeChildTests.*'` passed 6 tests.
+- MeasureTests.cs — `./bin/dev test --filter 'MeasureTests.*'` passed 29 tests.
+- `ganda repo audit --fix` passed all 46 checks with no warnings after syncing the upstream limits.
+
+The first audit found that task 182 had lowered the Node.cs and NodeTests.cs limits on master. Applied the product, test and baseline changes from #41 (398ca9c) without merging. Verified the node and measure files match origin/master. The build and seven Fixie class results above cover the updated tree. These classes have no standalone runfile guards.
+
 ### Review
 
 Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d0396793b301. Both product fixes match upstream. Two findings are open, so there is no disposition yet: M1 (suggestion), the leftover `LayoutHelpersTests.cs` line limit in `.editorconfig`, and M2 (nit), the constraint order in the `LayoutHelpers.cs` Design region. Details are under `review/round-1/`.

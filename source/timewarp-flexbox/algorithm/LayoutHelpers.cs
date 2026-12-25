@@ -12,8 +12,9 @@
 //   to the max including margin, and MaxContent becomes FitContent at the max size.
 // - IsFixedSize (isFixedSize): fixed when the mode is StretchFit, or when FitContent has a defined dimension that is
 //   zero or negative.
-// - CalculateAvailableInnerDimension (calculateAvailableInnerDimension): undefined stays undefined; otherwise subtract
-//   padding and border, apply min and max (also reduced by padding and border), and never return a negative value.
+// - CalculateAvailableInnerDimension (calculateAvailableInnerDimension): undefined stays undefined. Subtract padding
+//   and border from the size and both bounds, flooring each at zero. Apply the maximum first, then the minimum,
+//   so the minimum wins when the bounds conflict.
 // - ZeroOutLayoutRecursively (zeroOutLayoutRecursively): display none nodes do not take part in layout. All results
 //   (positions, margins, paddings, borders, cached measurements) are reset as C++ does with node->getLayout() = {},
 //   then the dimensions are pinned at zero, and children are zeroed recursively.
