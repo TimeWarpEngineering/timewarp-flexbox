@@ -564,8 +564,7 @@ public class NodeTests
   public void SetConfig_dirties_on_layout_invalidating_change()
   {
     FlexConfig firstConfig = new();
-    FlexConfig secondConfig = new();
-    secondConfig.SetErrata(Errata.StretchFlexBasis);
+    FlexConfig secondConfig = new() { Errata = Errata.StretchFlexBasis };
 
     FlexNode node = new(firstConfig);
     node.SetDirty(false);

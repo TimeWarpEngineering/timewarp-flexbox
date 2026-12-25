@@ -10,7 +10,7 @@
 
 namespace TimeWarp.Flexbox;
 
-public delegate void YogaLogHandler(object? context, LogLevel logLevel, string message);
+public delegate void YogaLogHandler(Config config, Node? node, LogLevel logLevel, string message);
 
 internal static class YogaLog
 {
@@ -24,9 +24,8 @@ internal static class YogaLog
     VLog(config, null, logLevel, message);
 
 #pragma warning disable RS0030
-  public static void DefaultLog(object? context, LogLevel logLevel, string message)
+  public static void DefaultLog(LogLevel logLevel, string message)
   {
-    _ = context;
     switch (logLevel)
     {
       case LogLevel.Error:
@@ -48,7 +47,7 @@ internal static class YogaLog
   {
     if (config is null)
     {
-      DefaultLog(node, logLevel, message);
+      DefaultLog(logLevel, message);
     }
     else
     {

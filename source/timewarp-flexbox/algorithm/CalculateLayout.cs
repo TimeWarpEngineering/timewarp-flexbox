@@ -134,7 +134,6 @@ public static class CalculateLayout
 
     bool needToVisitNode =
         (node.IsDirty && layoutResults.GenerationCount != generationCount) ||
-        layoutResults.ConfigVersion != node.Config.Version ||
         layoutResults.LastOwnerDirection != ownerDirection;
 
     if (needToVisitNode)
@@ -248,7 +247,6 @@ public static class CalculateLayout
           generationCount);
 
       layoutResults.LastOwnerDirection = ownerDirection;
-      layoutResults.ConfigVersion = node.Config.Version;
 
       if (cachedResultsCachedMeasurement is null)
       {

@@ -6,7 +6,7 @@
     "source/timewarp-flexbox/algorithm/AbsoluteLayout.cs": 550,
     "source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs": 720,
     "source/timewarp-flexbox/enums/YGEnums.cs": 506,
-    "source/timewarp-flexbox/node/Node.cs": 874,
+    "source/timewarp-flexbox/node/Node.cs": 866,
     "source/timewarp-flexbox/style/Style.cs": 838,
     "test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs": 701,
     "test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs": 857,
@@ -15,7 +15,6 @@
     "test/timewarp-flexbox-tests/algorithm/LayoutHelpersTests.cs": 509,
     "test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs": 575,
     "test/timewarp-flexbox-tests/algorithm/MeasureTests.cs": 936,
-    "test/timewarp-flexbox-tests/config/ConfigTests.cs": 528,
     "test/timewarp-flexbox-tests/enums/YGEnumsTests.cs": 518,
     "test/timewarp-flexbox-tests/generated/AbsolutePositionTests.cs": 1584,
     "test/timewarp-flexbox-tests/generated/AlignContentTests.cs": 5294,
@@ -33,7 +32,6 @@
     "test/timewarp-flexbox-tests/generated/PercentageTests.cs": 1279,
     "test/timewarp-flexbox-tests/generated/RoundingTests.cs": 1055,
     "test/timewarp-flexbox-tests/generated/StaticPositionTests.cs": 5850,
-    "test/timewarp-flexbox-tests/node/LayoutResultsTests.cs": 508,
-    "test/timewarp-flexbox-tests/node/NodeTests.cs": 648
+    "test/timewarp-flexbox-tests/node/NodeTests.cs": 647
   }
 }
