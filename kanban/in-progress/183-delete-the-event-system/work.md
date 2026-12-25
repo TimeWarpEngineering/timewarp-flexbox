@@ -57,8 +57,13 @@ Merged origin/master at 3394a21 into the task branch. Task 182 reduced Node.cs t
   - M1: no Design region says Yoga's events are left out on purpose. Accepted because the events were internal and tasks 174 and 183 record the decision.
   - M2: `.editorconfig` still allows 554 lines for `FlexDistributionTests.cs`, which has 133. Accepted because the entry was already out of date before this task.
 - The restated goal matches the task. No misread.
-- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
+- Round 2, roster `general`, reviewed the merge of origin/master at commit `2e2cf78ee6d42daa56f12631e7656ea8cfa7ab39`.
+- Final counts after round 2: 0 open, 0 fixed, 3 wontfix (all nits). No bugs or suggestions.
+- Disposition: `accepted-exceptions`. M1 and M2 are unchanged.
+  - M3: `.editorconfig` still allows 950 lines for `Node.cs`, which has 874 after the merge. Accepted because the gap came from task 182 on master and the audit baseline holds the exact count.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ## Review
 
 - Round 1: Done
+- Round 2: Done
