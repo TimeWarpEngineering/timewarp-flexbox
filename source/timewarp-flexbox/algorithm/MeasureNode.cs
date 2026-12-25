@@ -29,12 +29,9 @@ internal static class MeasureNode
       SizingMode widthSizingMode,
       SizingMode heightSizingMode,
       float ownerWidth,
-      float ownerHeight,
-      LayoutData layoutMarkerLayoutData,
-      LayoutPassReason layoutPassReason)
+      float ownerHeight)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     YogaAssert.Assert(
         node.HasMeasureFunc,
@@ -88,26 +85,11 @@ internal static class MeasureNode
     }
     else
     {
-      YogaEvent.PublishMeasureCallbackStart(node);
-
       YGSize measuredYGSize = node.Measure(
           innerWidth,
           widthSizingMode.ToMeasureMode(),
           innerHeight,
           heightSizingMode.ToMeasureMode());
-
-      layoutMarkerLayoutData.MeasureCallbacks++;
-      layoutMarkerLayoutData.IncrementMeasureCallbackReasonCount(layoutPassReason);
-
-      YogaEvent.PublishMeasureCallbackEnd(
-          node,
-          innerWidth,
-          widthSizingMode.ToMeasureMode(),
-          innerHeight,
-          heightSizingMode.ToMeasureMode(),
-          measuredYGSize.Width,
-          measuredYGSize.Height,
-          layoutPassReason);
 
       node.SetLayoutMeasuredDimension(
           BoundAxis.BoundAxisValue(

@@ -33,7 +33,7 @@ namespace TimeWarp.Flexbox;
 
 internal static class AbsoluteLayout
 {
-  public static Func<Node, float, float, Direction, SizingMode, SizingMode, float, float, bool, LayoutPassReason, LayoutData, int, int, bool>?
+  public static Func<Node, float, float, Direction, SizingMode, SizingMode, float, float, bool, int, int, bool>?
       CalculateLayoutInternal
   { get; set; }
 
@@ -45,7 +45,6 @@ internal static class AbsoluteLayout
       float containingBlockHeight,
       SizingMode widthSizingMode,
       Direction direction,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
@@ -179,8 +178,6 @@ internal static class AbsoluteLayout
           containingBlockWidth,
           containingBlockHeight,
           false,
-          LayoutPassReason.AbsMeasureChild,
-          layoutMarkerLayoutData,
           depth,
           generationCount);
 
@@ -200,8 +197,6 @@ internal static class AbsoluteLayout
         containingBlockWidth,
         containingBlockHeight,
         true,
-        LayoutPassReason.AbsLayout,
-        layoutMarkerLayoutData,
         depth,
         generationCount);
 
@@ -231,7 +226,6 @@ internal static class AbsoluteLayout
       Node currentNode,
       SizingMode widthSizingMode,
       Direction currentNodeDirection,
-      LayoutData layoutMarkerLayoutData,
       int currentDepth,
       int generationCount,
       float currentNodeLeftOffsetFromContainingBlock,
@@ -269,7 +263,6 @@ internal static class AbsoluteLayout
             containingBlockHeight,
             widthSizingMode,
             currentNodeDirection,
-            layoutMarkerLayoutData,
             currentDepth,
             generationCount);
 
@@ -331,7 +324,6 @@ internal static class AbsoluteLayout
             childNode,
             widthSizingMode,
             childDirection,
-            layoutMarkerLayoutData,
             currentDepth + 1,
             generationCount,
             childLeftOffsetFromContainingBlock,

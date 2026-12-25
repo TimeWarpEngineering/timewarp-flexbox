@@ -139,7 +139,6 @@ internal static class FlexDistribution
       bool mainAxisOverflows,
       SizingMode crossDimSizingMode,
       bool performLayout,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
@@ -309,8 +308,6 @@ internal static class FlexDistribution
             availableInnerWidth,
             availableInnerHeight,
             isLayoutPass,
-            isLayoutPass ? LayoutPassReason.FlexLayout : LayoutPassReason.FlexMeasure,
-            layoutMarkerLayoutData,
             depth,
             generationCount);
 
@@ -338,7 +335,6 @@ internal static class FlexDistribution
       bool mainAxisOverflows,
       SizingMode crossDimSizingMode,
       bool performLayout,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
@@ -403,7 +399,6 @@ internal static class FlexDistribution
         mainAxisOverflows,
         crossDimSizingMode,
         performLayout,
-        layoutMarkerLayoutData,
         depth,
         generationCount);
 
