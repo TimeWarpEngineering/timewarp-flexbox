@@ -103,9 +103,3 @@ No product change: commit 0dc6126 already fixes M1 and 18c1a11 brings in the tas
 2026-12-25: Update the task branch with master’s task 180 changes from PR #43, including the LayoutHelpersTests.cs split, then rerun ganda repo audit --fix.
 
 Resolved 2026-12-26: commit 18c1a11 brought in that split. This walk then merged origin/master through a1c394b, including the generated-suite rename, the later line-cap shrink, and task 185. The audit above records that tree.
-
-## Parked
-
-2026-12-25 at review: author 'xai' is not independent at review
-
-No failing command output.
