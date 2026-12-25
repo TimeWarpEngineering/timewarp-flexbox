@@ -10,6 +10,34 @@ namespace TimeWarp.Flexbox.Tests.Style;
 
 public class StyleLengthTests
 {
+  public void DefaultLengthsEqualUndefined()
+  {
+    default(StyleLength).ShouldBe(StyleLength.Undefined);
+    default(StyleLength).GetHashCode().ShouldBe(StyleLength.Undefined.GetHashCode());
+    default(StyleLength).Value.IsUndefined.ShouldBeTrue();
+    default(StyleSizeLength).ShouldBe(StyleSizeLength.Undefined);
+    default(StyleSizeLength).GetHashCode().ShouldBe(StyleSizeLength.Undefined.GetHashCode());
+    default(StyleSizeLength).InexactEquals(StyleSizeLength.Undefined).ShouldBeTrue();
+    default(StyleSizeLength).Value.IsUndefined.ShouldBeTrue();
+  }
+
+  public void LengthFormattingIsInvariant()
+  {
+    System.Globalization.CultureInfo originalCultureInfo = System.Globalization.CultureInfo.CurrentCulture;
+    try
+    {
+      System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+      StyleLength.Points(1.5f).ToString().ShouldBe("1.5pt");
+      StyleLength.Percent(1.5f).ToString().ShouldBe("1.5%");
+      StyleSizeLength.Points(1.5f).ToString().ShouldBe("1.5pt");
+      StyleSizeLength.Percent(1.5f).ToString().ShouldBe("1.5%");
+    }
+    finally
+    {
+      System.Globalization.CultureInfo.CurrentCulture = originalCultureInfo;
+    }
+  }
+
   #region Factory Methods
 
   public void PointsCreatesPointValue()
