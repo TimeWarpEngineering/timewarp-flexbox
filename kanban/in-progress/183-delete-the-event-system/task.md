@@ -6,7 +6,7 @@ Only tests subscribe to the event system, and every publish takes a process-wide
 
 ## Checklist
 
-- [ ] **Change:** delete `event/Event.cs`, its tests, every publish call, and the two parameters passed through layout
+- [x] **Change:** delete `event/Event.cs`, its tests, every publish call, and the two parameters passed through layout
       only for events.
 
 ## Constraints

@@ -6,7 +6,7 @@
     "source/timewarp-flexbox/algorithm/AbsoluteLayout.cs": 558,
     "source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs": 737,
     "source/timewarp-flexbox/enums/YGEnums.cs": 506,
-    "source/timewarp-flexbox/node/Node.cs": 954,
+    "source/timewarp-flexbox/node/Node.cs": 878,
     "source/timewarp-flexbox/style/Style.cs": 838,
     "test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs": 701,
     "test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs": 857,
@@ -18,6 +18,6 @@
     "test/timewarp-flexbox-tests/config/ConfigTests.cs": 528,
     "test/timewarp-flexbox-tests/enums/YGEnumsTests.cs": 518,
     "test/timewarp-flexbox-tests/node/LayoutResultsTests.cs": 508,
-    "test/timewarp-flexbox-tests/node/NodeTests.cs": 698
+    "test/timewarp-flexbox-tests/node/NodeTests.cs": 648
   }
 }
