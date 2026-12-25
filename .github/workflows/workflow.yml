@@ -23,6 +23,7 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       id-token: write  # Required for NuGet Trusted Publishing (OIDC)
 
@@ -63,7 +64,8 @@ jobs:
       - name: Run CI Pipeline
         id: pipeline
         env:
-          GH_TOKEN: ${{ steps.rebuild-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+          REBUILD_TOKEN: ${{ steps.rebuild-token.outputs.token }}
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           # pwsh does not fail the step when a native command exits non-zero; bash -e did.
@@ -76,7 +78,7 @@ jobs:
 
       # dev workflow writes requires_build=false when the classifier skips a pull request.
       - name: Upload Coverage
-        if: success() && steps.pipeline.outputs.requires_build != 'false'
+        if: success() && github.event_name != 'release' && steps.pipeline.outputs.requires_build != 'false'
         uses: actions/upload-artifact@v4
         with:
           name: coverage
@@ -84,18 +86,18 @@ jobs:
           if-no-files-found: error
 
       - name: AOT smoke test
-        if: success() && steps.pipeline.outputs.requires_build != 'false'
+        if: success() && github.event_name != 'release' && steps.pipeline.outputs.requires_build != 'false'
         run: |
           # pwsh does not fail the step when a native command exits non-zero; bash -e did.
-          dotnet publish tests/timewarp-flexbox-aot-smoke/timewarp-flexbox-aot-smoke.csproj --configuration Release -r linux-x64 -o artifacts/aot-smoke
+          dotnet publish tests/timewarp-flexbox-aot-smoke/timewarp-flexbox-aot-smoke.csproj --configuration Release -r linux-x64 -p:GeneratePackageOnBuild=false -o artifacts/aot-smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./artifacts/aot-smoke/TimeWarp.Flexbox.AotSmoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Artifacts
-        if: always()
+        if: success() && github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: Packages-${{ github.run_number }}
           path: artifacts/packages/*.nupkg
-          if-no-files-found: ignore
+          if-no-files-found: error
