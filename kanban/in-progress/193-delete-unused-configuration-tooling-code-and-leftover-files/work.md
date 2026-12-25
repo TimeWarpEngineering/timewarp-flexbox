@@ -4,6 +4,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:58:48Z
+- Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae27-a6a5-7861-afae-36d051cae4d1, max-turns 500, Done — 2026-12-25T17:15:42Z
 
 ## Goal (implementer restatement)
 
@@ -37,23 +38,36 @@ Delete unused configuration, tooling code, and leftover files
 
 Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
 
+Fix pass 3: verify failed because this branch still had the pre-184 line-cap baseline. Merged `origin/master` (tasks 184 and 188). ConfigTests.cs is 329 lines and LayoutResultsTests.cs is 498, so both left the baseline. Node.cs is 866 and NodeTests.cs is 647, matching origin/master. This task's deletions stayed.
+
 ## Results
 
-Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty.
+Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty. Merged origin/master so the shrink-only line-cap baseline matches the shorter Node.cs, NodeTests.cs, ConfigTests.cs, and LayoutResultsTests.cs already on master. Round 1 M1 removed both links to the deleted spikes folder from `.agents/overview.md`.
 
-Round 1 M1 fixed. Removed both links to the deleted spikes folder and the guidance describing it from `.agents/overview.md`. Kept the kanban link. No test files changed or were named in the finding.
+### How to validate
+
+Smoke: `./bin/dev verify-samples`. Expect layout-demo to build and run with one checked HTML output. Passed on the implementation pass. This fix did not change verify-samples.
+
+Smoke: replace `samples/layout-demo/verify-samples.args` with `{out}` and run the sample command. Expect exit 1 for a missing output. Confirmed on the implementation pass and the file was restored.
+
+Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed on the implementation pass.
+
+- `./bin/dev build` — passed, 0 warnings, 0 errors, package `artifacts/packages/TimeWarp.Flexbox.2.0.0-beta.6.nupkg`.
+- `test` has no `files` parameter. These Fixie files are not standalone runfiles (no `#if !JARIBU_MULTI`). CI runs the suite. Local filters, one after another:
+- `test/timewarp-flexbox-tests/config/ConfigTests.cs` — `./bin/dev test --filter 'ConfigTests.*'` — 34 passed.
+- `test/timewarp-flexbox-tests/node/LayoutResultsTests.cs` — `./bin/dev test --filter 'LayoutResultsTests.*'` — 37 passed.
+- `test/timewarp-flexbox-tests/node/NodeTests.cs` — `./bin/dev test --filter 'NodeTests.*'` — also selected CloneNodeTests and MeasureNodeTests; 73 passed, 0 failed.
+- `test/timewarp-flexbox-tests/algorithm/RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` — 4 passed.
+- `test/timewarp-flexbox-tests/algorithm/RoundingFunctionTests.cs` — `./bin/dev test --filter 'RoundingFunctionTests.*'` — 4 passed.
+- `test/timewarp-flexbox-tests/algorithm/RoundingMeasureFuncTests.cs` — `./bin/dev test --filter 'RoundingMeasureFuncTests.*'` — 3 passed.
+- `test/timewarp-flexbox-tests/algorithm/ScaleChangeTests.cs` — `./bin/dev test --filter 'ScaleChangeTests.*'` — 3 passed.
+- `test/timewarp-flexbox-tests/node/DefaultValuesTests.cs` — `./bin/dev test --filter 'DefaultValuesTests.*'` — 4 passed.
+- `test/timewarp-flexbox-tests/node/DirtyMarkingTests.cs` — `./bin/dev test --filter 'DirtyMarkingTests.*'` — 9 passed.
+- `test/timewarp-flexbox-tests/node/PersistentNodeCloningTests.cs` — `./bin/dev test --filter 'PersistentNodeCloningTests.*'` — 2 passed.
+- `ganda repo audit --fix` — 45 passed, 0 failed, 1 warning. `source-file-line-cap` passed. The warning is kanban-landed Info for a live walk on another task. This worktree does not land it.
 
 ### Review disposition
 
 - Outcome: `clean` after 2 rounds. Reviewer roster was `general` in both rounds (effort 3, then 1).
 - Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised.
 - Record: `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md`.
-
-### How to validate
-
-- Smoke with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed.
-- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed on implementation and the M1 fix with zero warnings and errors.
-- Run `./bin/dev verify-samples`. Expect layout-demo to build and run with one checked HTML output. Passed.
-- Temporarily replace the argument file contents with just `{out}` and repeat the sample command. Expect exit 1 for missing output. Confirmed and restored the file.
-- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings on implementation and the M1 fix.
-- Check `.agents/overview.md` for spikes references and follow `../kanban/`. Confirmed no references remain and the directory exists.
