@@ -17,6 +17,7 @@ Call layout directly and simplify FlexLine.
 
 2026-12-26. Tasks 175 and 180 are done. Task 195 is in the backlog. Reviewed task 174 T13 and findings RR-algorithm-06, 07 and 09 against Yoga d0396793b301.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:43:57Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session df65e2e1-ba20-4ff5-920c-8dbe3987a689, max-turns 200, artifacts verdict.json, disposition.md — 2026-12-25T17:45:52Z
 
 ## Spec corrections
 
@@ -25,6 +26,14 @@ Call layout directly and simplify FlexLine.
 ## Results
 
 Layout now calls `CalculateLayoutInternal` directly for child measurement, free space distribution, stretching and absolute positioning. Each flex line owns one list and updates its running layout in place. The wrapping loop consumes a pending child before advancing the enumerator. Cache initialization and invalidation share the same empty layout entry. Tests use real measurement and cover an oversized child starting a new line.
+
+### Review disposition
+
+- Outcome: `accepted-exceptions` after 1 round, effort 3, roster `general`, reviewer claude-opus-5-6. Reviewed commit 787b65719bd924a07da0bbdf1ffdb669b1b52888.
+- Counts: 0 open, 0 fixed, 1 wontfix (nit).
+- M1 (nit, wontfix): two blank lines are left before closing braces at `JustifyContent.cs:204` and `JustifyContent.cs:214`. They change no behavior and the build accepts them. Task 195 edits the `algorithm/` files next and can remove them.
+- The restatement matches the task. No misread.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
 
 ### How to validate
 
@@ -41,3 +50,7 @@ The test command has no files parameter. These are Fixie classes without a stand
 - MeasureNodeTests.cs — `./bin/dev test --filter 'MeasureNodeTests.*'` passed 23.
 - CalculateLayoutTests.cs — `./bin/dev test --filter 'CalculateLayoutTests.*'` passed 22.
 - `ganda repo audit --fix` passed 45 checks with zero failures and one advisory about unrelated live task claims 181 and 191.
+
+## Review
+
+- Round 1: Done
