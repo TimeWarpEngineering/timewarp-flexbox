@@ -10,6 +10,7 @@
 // - Node: a single class replaces Yoga's internal Node and public YGNode split.
 // - Root nodes always lay out LTR and never have a nonzero flexGrow.
 // - Position static resolves to 0 offsets (css-position-3).
+// - SetChildren lets persistence fixtures supply shared children without taking ownership.
 // - Detaching a child marks it dirty without firing the dirtied callback, since it leaves the tree.
 // - Clone: a clone starts detached (owner cleared, as YGNodeClone does); callers re-parent it. Children of
 //   display:contents nodes are cloned too, since they are laid out as children of the contents node's parent.
@@ -54,7 +55,6 @@ public sealed class Node : ILayoutableNode
   #region Private Fields
   private MeasureFunc? MeasureFunc;
 
-  private int ContentsChildrenCount;
   private readonly List<Node> ChildrenInternal = [];
 
   private readonly StyleSizeLength[] ProcessedDimensions =
@@ -94,7 +94,6 @@ public sealed class Node : ILayoutableNode
     BaselineFunc = otherNode.BaselineFunc;
     DirtiedFunc = otherNode.DirtiedFunc;
     LineIndex = otherNode.LineIndex;
-    ContentsChildrenCount = otherNode.ContentsChildrenCount;
     Owner = otherNode.Owner;
     Config = otherNode.Config;
 
@@ -139,7 +138,7 @@ public sealed class Node : ILayoutableNode
 
   public bool HasErrata(Errata errata) => Config.HasErrata(errata);
 
-  public bool HasContentsChildren => ContentsChildrenCount != 0;
+  public bool HasContentsChildren => ChildrenInternal.Exists(static childNode => childNode.Style.Display == Display.Contents);
 
   public DirtiedFunc? DirtiedFunc { get; set; }
 
@@ -150,7 +149,18 @@ public sealed class Node : ILayoutableNode
 
   public int LineIndex { get; set; }
 
-  public bool IsReferenceBaseline { get; set; }
+  public bool IsReferenceBaseline
+  {
+    get;
+    set
+    {
+      if (field != value)
+      {
+        field = value;
+        MarkDirtyAndPropagate();
+      }
+    }
+  }
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Node? Owner { get; set; }
@@ -165,7 +175,7 @@ public sealed class Node : ILayoutableNode
   {
     get
     {
-      if (ContentsChildrenCount == 0)
+      if (!HasContentsChildren)
       {
         return ChildrenInternal.Count;
       }
@@ -318,19 +328,10 @@ public sealed class Node : ILayoutableNode
     }
   }
 
-  public void SetChildren(IEnumerable<Node> children)
+  internal void SetChildren(IEnumerable<Node> children)
   {
     ChildrenInternal.Clear();
     ChildrenInternal.AddRange(children);
-
-    ContentsChildrenCount = 0;
-    foreach (Node childNode in ChildrenInternal)
-    {
-      if (childNode.Style.Display == Display.Contents)
-      {
-        ContentsChildrenCount++;
-      }
-    }
   }
 
   public void SetLayoutLastOwnerDirection(Direction direction)
@@ -391,46 +392,18 @@ public sealed class Node : ILayoutableNode
   #endregion
 
   #region Child Management
-  public void ReplaceChild(Node childNode, int index)
+  private void AttachChild(Node childNode) => childNode.Owner = this;
+
+  private void DetachChild(Node childNode)
   {
-    ArgumentNullException.ThrowIfNull(childNode);
-    Node previousChildNode = ChildrenInternal[index];
-    if (previousChildNode.Style.Display == Display.Contents &&
-        childNode.Style.Display != Display.Contents)
+    if (childNode.Owner != this)
     {
-      ContentsChildrenCount--;
-    }
-    else if (previousChildNode.Style.Display != Display.Contents &&
-             childNode.Style.Display == Display.Contents)
-    {
-      ContentsChildrenCount++;
+      return;
     }
 
-    ChildrenInternal[index] = childNode;
-    childNode.Owner = this;
-  }
-
-  public void ReplaceChild(Node oldChildNode, Node newChildNode)
-  {
-    ArgumentNullException.ThrowIfNull(oldChildNode);
-    ArgumentNullException.ThrowIfNull(newChildNode);
-    if (oldChildNode.Style.Display == Display.Contents &&
-        newChildNode.Style.Display != Display.Contents)
-    {
-      ContentsChildrenCount--;
-    }
-    else if (oldChildNode.Style.Display != Display.Contents &&
-             newChildNode.Style.Display == Display.Contents)
-    {
-      ContentsChildrenCount++;
-    }
-
-    int index = ChildrenInternal.IndexOf(oldChildNode);
-    if (index >= 0)
-    {
-      ChildrenInternal[index] = newChildNode;
-      newChildNode.Owner = this;
-    }
+    childNode.ResetLayoutResults();
+    childNode.Owner = null;
+    childNode.IsDirty = true;
   }
 
   public void InsertChild(Node childNode, int index)
@@ -441,62 +414,25 @@ public sealed class Node : ILayoutableNode
     YogaAssert.Assert(this, !HasMeasureFunc,
         "Cannot add child: Nodes with measure functions cannot have children.");
 
-    if (childNode.Style.Display == Display.Contents)
-    {
-      ContentsChildrenCount++;
-    }
-
     ChildrenInternal.Insert(index, childNode);
-    childNode.Owner = this;
+    AttachChild(childNode);
     MarkDirtyAndPropagate();
   }
 
   public bool RemoveChild(Node childNode)
   {
     ArgumentNullException.ThrowIfNull(childNode);
-    if (ChildrenInternal.Count == 0)
+    if (!ChildrenInternal.Remove(childNode))
     {
       return false;
     }
 
-    Node? childOwnerNode = childNode.Owner;
-    int index = ChildrenInternal.IndexOf(childNode);
-    if (index >= 0)
-    {
-      if (childNode.Style.Display == Display.Contents)
-      {
-        ContentsChildrenCount--;
-      }
-
-      ChildrenInternal.RemoveAt(index);
-
-      if (childOwnerNode == this)
-      {
-        childNode.ResetLayoutResults();
-        childNode.Owner = null;
-
-        DirtiedFunc? dirtiedFunc = childNode.DirtiedFunc;
-        childNode.DirtiedFunc = null;
-        childNode.SetDirty(true);
-        childNode.DirtiedFunc = dirtiedFunc;
-      }
-
-      MarkDirtyAndPropagate();
-      return true;
-    }
-
-    return false;
+    DetachChild(childNode);
+    MarkDirtyAndPropagate();
+    return true;
   }
 
-  public void RemoveChild(int index)
-  {
-    if (ChildrenInternal[index].Style.Display == Display.Contents)
-    {
-      ContentsChildrenCount--;
-    }
-
-    ChildrenInternal.RemoveAt(index);
-  }
+  public void RemoveChild(int index) => RemoveChild(ChildrenInternal[index]);
 
   public void ClearChildren()
   {
@@ -505,22 +441,12 @@ public sealed class Node : ILayoutableNode
       return;
     }
 
-    if (ChildrenInternal[0].Owner == this)
+    foreach (Node childNode in ChildrenInternal)
     {
-      foreach (Node oldChildNode in ChildrenInternal)
-      {
-        oldChildNode.ResetLayoutResults();
-        oldChildNode.Owner = null;
-
-        DirtiedFunc? dirtiedFunc = oldChildNode.DirtiedFunc;
-        oldChildNode.DirtiedFunc = null;
-        oldChildNode.SetDirty(true);
-        oldChildNode.DirtiedFunc = dirtiedFunc;
-      }
+      DetachChild(childNode);
     }
 
     ChildrenInternal.Clear();
-    ContentsChildrenCount = 0;
     MarkDirtyAndPropagate();
   }
   #endregion
@@ -716,7 +642,7 @@ public sealed class Node : ILayoutableNode
       {
         Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
         clonedChildNode ??= childNode.Clone();
-        clonedChildNode.Owner = this;
+        AttachChild(clonedChildNode);
 
         if (clonedChildNode.Style.Display == Display.Contents)
         {
@@ -741,7 +667,7 @@ public sealed class Node : ILayoutableNode
       {
         Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
         clonedChildNode ??= childNode.Clone();
-        clonedChildNode.Owner = this;
+        AttachChild(clonedChildNode);
         clonedChildNode.CloneChildrenIfNeeded();
 
         ChildrenInternal[i] = clonedChildNode;
@@ -766,8 +692,8 @@ public sealed class Node : ILayoutableNode
     Config currentConfig = Config;
 
     HasNewLayout = true;
-    IsReferenceBaseline = false;
     IsDirty = true;
+    IsReferenceBaseline = false;
     AlwaysFormsContainingBlock = false;
     NodeType = NodeType.Default;
     Context = null;
@@ -775,9 +701,7 @@ public sealed class Node : ILayoutableNode
     BaselineFunc = null;
     DirtiedFunc = null;
     LineIndex = 0;
-    ContentsChildrenCount = 0;
     Owner = null;
-    ChildrenInternal.Clear();
     Config = currentConfig;
 
     ResetStyleToDefault();

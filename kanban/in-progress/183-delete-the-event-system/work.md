@@ -35,6 +35,18 @@ Removed the event system and its process-wide subscriber lock from node construc
 - `EventTests.cs` was deleted with the event system.
 - `ganda repo audit --fix` passed 45 checks with zero failures and one notice about the separate live walk for task 180.
 
+### CI conflict fix
+
+Merged origin/master at 3394a21 into the task branch. Task 182 reduced Node.cs to 878 lines and removing events cut four more. The merged limit is 874. The audit checks the baseline directly.
+
+- Smoke — Run the following gates in order. These Fixie files have no standalone runfile guard.
+- Expect — Node ownership and measurement tests pass and the line cap matches the merged file.
+- `./bin/dev build` passed with zero warnings and errors.
+- `NodeTests.cs` — `./bin/dev test --filter 'NodeTests.*'` passed 73 matching tests including MeasureNodeTests.
+- `NodeChildTests.cs` — `./bin/dev test --filter 'NodeChildTests.*'` passed 6 tests.
+- `MeasureTests.cs` — `./bin/dev test --filter 'MeasureTests.*'` passed 29 tests.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one notice about the separate live walk for task 180.
+
 ### Review disposition
 
 - Round 1, effort 3, roster `general`, reviewed commit `59e06988a8873d0c7986b747fe04e91be6811216`.

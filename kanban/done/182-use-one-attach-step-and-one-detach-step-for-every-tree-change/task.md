@@ -6,12 +6,12 @@ Each method that changes a node's children does its own bookkeeping, and some sk
 
 ## Checklist
 
-- [ ] **Change:** add one private attach method and one private detach method, and use them in every method that
+- [x] **Change:** add one private attach method and one private detach method, and use them in every method that
       changes children. Delete both `ReplaceChild` overloads. Make `RemoveChild(int)` call `RemoveChild(Node)`.
       `ClearChildren` checks the owner of each child.
-- [ ] **Also:** compute `HasContentsChildren` instead of storing a count. Mark the node dirty when
+- [x] **Also:** compute `HasContentsChildren` instead of storing a count. Mark the node dirty when
       `IsReferenceBaseline` changes. Keep an internal raw `SetChildren` for the two persistence tests that need it.
-- [ ] **Tests:** lay out again after each kind of change, and set `Display.Contents` before and after insertion. In
+- [x] **Tests:** lay out again after each kind of change, and set `Display.Contents` before and after insertion. In
       `MeasureTests.cs:551,559`, expect `YogaAssertException`.
 
 ## Constraints

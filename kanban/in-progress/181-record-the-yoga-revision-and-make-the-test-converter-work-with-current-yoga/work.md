@@ -9,6 +9,7 @@
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:32:28Z
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:34:51Z
 - Conflict: verify found origin/master (1dd94c180) conflicting in AGENTS.md; implement merges that commit and resolves (try 1 of 2) — 2026-12-25T16:32:31Z
+- Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:38:43Z
 
 ## Goal (implementer restatement)
 
@@ -30,6 +31,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 2: Blocked — open M4
 - Round 3: Done
 - Round 4: Blocked — open M5, M6
+- Round 5: Done
 ## Notes
 
 Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
@@ -57,6 +59,8 @@ Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. D
 Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 open. Final counts are 3 fixed (1 bug, 1 suggestion, 1 nit) and 1 wontfix (nit M3). Details are in `review/round-3/`.
 
 Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 and M6. M3 is now fixed. Details are in `review/round-4/`.
+
+Round 5, roster `general`, effort 3, reviewed 01c52ab: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The merges of origin/master brought no finding back. Details are in `review/round-5/`.
 
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
@@ -115,6 +119,16 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - `StaticPositionTests.g.cs` — 62 passed.
 
 - `ganda repo audit --fix` passed after merging origin/master with 45 passes, zero failures and one informational warning about task 178’s live walk.
+
+### Resume after task 178
+
+Merged origin/master at 190759d into task 181. Preserved task 177’s porting guidance, task 178’s root-level filters and the relative link to PortRevision (verified as d0396793b301).
+
+- `./bin/dev build` passed with zero warnings and errors after reinstalling the merged CLI.
+- Smoke with `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`. Expect one pass. Verified.
+- Smoke with `./bin/dev test --filter 'YGValueTests.*'`. Expect all 37 class tests to pass. Verified.
+- Smoke with `./bin/dev test --filter '*SamePercent*'`. Expect one pass. Verified.
+- `ganda repo audit --fix` passed all 46 checks with no warnings.
 
 ## Parked
 
