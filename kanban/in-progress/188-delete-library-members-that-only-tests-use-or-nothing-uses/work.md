@@ -2,6 +2,7 @@
 
 - Implementation on 2026-12-26 in the task 188 claim.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:10:26Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 26f8eafa-89bd-4d50-beb3-6aa7417f14fd, max-turns 200, artifacts verdict.json — 2026-12-25T17:12:42Z
 
 ## Goal (implementer restatement)
 
@@ -21,6 +22,10 @@ Delete library members that only tests use, or nothing uses.
 - Do not run beside task 182, task 184, task 189 or task 190.
 - Audit baselines may only shrink. Lower an entry when this deletes what it counts.
 - Breaking changes are fine. Promise no speed gain unless a benchmark shows one.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
