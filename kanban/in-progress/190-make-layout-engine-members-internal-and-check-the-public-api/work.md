@@ -2,6 +2,7 @@
 
 Task 190 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T18:19:28Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T18:21:48Z
 
 ## Goal (implementer restatement)
 
@@ -16,11 +17,11 @@ Task 174 T18, RR-node-06, RR-style-06 and the synthesis correction identify engi
 
 ## Results
 
-Restrict layout writes on Node and LayoutResults and move all 38 Style layout queries inside the engine. Callers can still mark measured content dirty and read computed results through Node.Layout. PublicApiAnalyzers checks the reduced beta API at build time. Review intentional changes in PublicAPI.Unshipped.txt before release.
+Restrict layout writes on Node and LayoutResults and move all 38 Style layout queries inside the engine. Callers can still mark measured content dirty and read computed results through Node.Layout. PublicApiAnalyzers checks the reduced beta API at build time. Review intentional changes in public-api-unshipped.txt before release.
 
 ### How to validate
 
-- Smoke — Run `./bin/dev build` and the three focused filters below. To exercise the baseline, temporarily remove the Node.MarkDirtyAndPropagate entry from PublicAPI.Unshipped.txt and build again, then restore it.
+- Smoke — Run `./bin/dev build` and the three focused filters below. To exercise the baseline, temporarily remove the Node.MarkDirtyAndPropagate entry from public-api-unshipped.txt and build again, then restore it.
 - Expect — The unchanged baseline builds cleanly and the focused tests pass. Removing the entry makes RS0016 flag the unlisted method.
 
 ### Gates
@@ -103,3 +104,11 @@ The test command has no files parameter. The remaining matches under test/timewa
 - node/PersistentNodeCloningTests.cs — CI
 - node/StyleCopyTests.cs — CI
 - style/StyleLengthTests.cs — CI
+
+### Verification fix
+
+The kebab-path-names check flagged both tracked baseline files. MSBuild now copies the kebab-case files into the intermediate directory with the filenames PublicApiAnalyzers requires. Edit the tracked files to change the baseline.
+
+- `./bin/dev build` passed with zero warnings and errors. Removing the MarkDirtyAndPropagate entry temporarily produced RS0016 as expected. Restored the original baseline.
+- No test files changed or were named in the finding.
+- `ganda repo audit --fix` passed all 46 checks with zero warnings.
