@@ -1,0 +1,35 @@
+## Goal (implementer restatement)
+
+Delete the event system. Only tests subscribe to the event system, and every publish takes a process-wide lock.
+
+- Delete `event/Event.cs`.
+- Delete its tests.
+- Delete every publish call.
+- Delete the two parameters passed through layout only for events.
+- If diagnostics are wanted later, use a .NET `EventSource` or `ActivitySource`.
+- Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+- Breaking changes are fine. The package is a beta.
+- Promise no speed gain unless a benchmark shows one.
+
+## Session
+
+2026-12-25. Checked task 174 recommendation T11 and RR-node-05 against the current publish sites and subscribers. Compared layout and measurement with Yoga d0396793b301 in yoga/algorithm/CalculateLayout.cpp.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:53Z
+
+## Results
+
+Removed the event system and its process-wide subscriber lock from node construction and layout. Removed the event-only layout data and pass reason parameters, including their counters and tests. The remaining tests count calls directly to check that measurement still happens once. Lowered five line limits to match the shortened files.
+
+### How to validate
+
+- Smoke — Run the build and the three focused Fixie filters below. CI runs the full suite. These files have no `#if !JARIBU_MULTI` guard and cannot run as standalone runfiles.
+- Expect — All 54 focused tests pass, including automatic flex basis and custom measurement. Searching production and test C# for `YogaEvent`, `LayoutData` and `LayoutPassReason` returns no matches.
+
+### Gates
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `FlexBasisTests.cs` — `./bin/dev test --filter 'FlexBasisTests.*'` passed 23 tests.
+- `FlexDistributionTests.cs` — `./bin/dev test --filter 'FlexDistributionTests.*'` passed 5 tests.
+- `MeasureNodeTests.cs` — `./bin/dev test --filter 'MeasureNodeTests.*'` passed 26 tests.
+- `EventTests.cs` was deleted with the event system.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one notice about the separate live walk for task 180.
