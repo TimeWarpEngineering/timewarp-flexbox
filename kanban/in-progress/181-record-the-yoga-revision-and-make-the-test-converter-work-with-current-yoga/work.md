@@ -4,6 +4,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:09:48Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5576ca59-30b6-41bb-bd9e-b465efe1a7e1, max-turns 120, artifacts verdict.json — 2026-12-25T16:12:00Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:14:33Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:18:37Z
 
 ## Goal (implementer restatement)
 
@@ -22,27 +23,33 @@ Record the Yoga revision and make the test converter work with current Yoga
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Blocked — open M4
 ## Notes
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
 
 Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevision before conversion. M2 removed the separate baseline date. No test files changed or were named for rerun.
 
+Round 2 fix pass repeated the converter smoke runs after switching to Amuru. No test files changed or were named for rerun. The standalone compiler flagged CA1849 after the new await, so stderr and file I/O in the entry point now use async calls.
+
 ## Results
 
-Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
 
 ### Review disposition
 
-Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed. Details are in `review/round-1/`.
+Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed for M1 and M2. Details are in `review/round-1/`.
 
-- M1 (suggestion, open): the converter writes the recorded revision into the headers without checking which Yoga commit the checkout is at.
-- M2 (nit, open): the baseline date is in the Purpose region, away from the `PortRevision` value it describes.
+Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. Details are in `review/round-2/`.
+
+- M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
+- M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
+- M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 
 ### How to validate
 
+- Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- /nonexistent-yoga` and repeat with `--check` before the path. Expect Git's fatal diagnostic and the converter's HEAD error with exit 1. Both passed.
 - Smoke the converter with `dotnet run --file runfiles/port-generated-tests.cs -- "$YOGA" FlexDirection`. Expect byte-identical output at the baseline and exit 1 before writing at 314274dac769 with both revisions and recovery instructions. Both passed.
 - Smoke with `--check "$YOGA" AlignContent` at 314274dac769. Expect a revision warning followed by a drift error. Passed with 65 tests converted and exit 1.
 
