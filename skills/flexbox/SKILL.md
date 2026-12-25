@@ -12,7 +12,7 @@ and read back computed pixel positions and sizes. No UI framework involved.
 **Package:** `TimeWarp.Flexbox`
 
 Behavior is a from-scratch port of Facebook's Yoga engine, verified against
-Yoga's own conformance suite (530 generated tests, LTR and RTL). Zero runtime
+Yoga's own conformance suite (LTR and RTL). Zero runtime
 dependencies; fully Native AOT and trimming compatible.
 
 ## When to Use What
@@ -29,7 +29,7 @@ dependencies; fully Native AOT and trimming compatible.
 | Text or other content-sized leaf | `node.SetMeasureFunc(...)` |
 | Compute the layout | `root.CalculateLayout()` (or `CalculateLayout.Calculate(root, availW, availH, dir)`) |
 | Read results | `node.Layout.GetPosition(PhysicalEdge.Left)` / `GetDimension(Dimension.Width)` |
-| Web-CSS defaults instead of Yoga defaults | `new Node(new Config { UseWebDefaults = true })` |
+| Web defaults for direction, shrink, and align-content | `new Node(new Config { UseWebDefaults = true })` |
 
 ## Core Model
 
@@ -73,7 +73,7 @@ accumulate ancestors' positions (see Reading Results below).
 |-----|------------------|
 | `width: 100px` | `Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100))` |
 | `height: 50%` | `Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(50))` |
-| `width: auto` | `StyleSizeLength.Auto` (also `.MaxContent`, `.FitContent`, `.Stretch`) |
+| `width: auto` | `StyleSizeLength.Auto` |
 | `min-width` / `max-width` | `Style.SetMinDimension` / `Style.SetMaxDimension` |
 | `flex-direction: row` | `Style.FlexDirection = FlexDirection.Row` (`Column`, `RowReverse`, `ColumnReverse`) |
 | `flex-wrap: wrap` | `Style.FlexWrap = Wrap.Wrap` (`NoWrap`, `WrapReverse`) |
@@ -95,7 +95,7 @@ accumulate ancestors' positions (see Reading Results below).
 | `direction: rtl` | pass `Direction.RTL` to `Calculate` (or `Style.Direction` per subtree) |
 
 Two length types — do not mix them up:
-- **`StyleSizeLength`** for dimensions and flex-basis (supports `Auto`, `MaxContent`, `FitContent`, `Stretch`).
+- **`StyleSizeLength`** for dimensions and flex-basis (points, percentages, or `Auto`).
 - **`StyleLength`** for edges and gaps (margin, padding, border, position, gap; supports `Auto` for margins/positions).
 
 ## Defaults Are Yoga's, Not Web CSS
@@ -110,7 +110,8 @@ This is the #1 source of surprises:
 | `position` | relative | static |
 | `box-sizing` | border-box | content-box |
 
-For web-style behavior, construct nodes with a web-defaults config:
+`UseWebDefaults` changes flex direction to row, flex shrink to 1, and
+align-content to stretch. Position stays relative and box-sizing stays border-box.
 
 ```csharp
 Config config = new() { UseWebDefaults = true };
@@ -238,10 +239,11 @@ text.SetMeasureFunc((node, width, widthMode, height, heightMode) =>
 {
   // widthMode/heightMode: Undefined (size to content), AtMost (fit within),
   // Exactly (value is fixed - your result for that axis is ignored)
-  float measuredWidth = Math.Min(80, width);
+  float measuredWidth = widthMode == MeasureMode.Undefined ? 80 : Math.Min(80, width);
   return new YGSize(measuredWidth, 20);
 });
 container.InsertChild(text, 0);
+// With unconstrained width and height, text measures 80x20.
 // In a 100x100 container: measure is called once with (100, Exactly, 100, AtMost)
 // -> text ends up w=100 (Exactly wins over the measured 80), h=20 (AtMost honors it)
 ```
@@ -272,24 +274,21 @@ CalculateLayout.Calculate(root, float.NaN, float.NaN, Direction.LTR);
   edges/gaps the latter. The compiler catches it, but pick the right factory.
 - **Positions are parent-relative** — accumulate up the `Owner` chain for
   absolute coordinates.
-- **One `Config` per tree**: nodes constructed with different `UseWebDefaults`
-  values cannot be mixed after construction (asserted on `SetConfig`).
+- **Configuration**: `SetConfig` rejects a change to a node’s `UseWebDefaults`
+  setting. `InsertChild` accepts nodes with different settings.
 - The whole API is `float`-based; use `f` literals or implicit int conversions.
 
 ## Installation
 
+Install the stable package from [NuGet](https://www.nuget.org/packages/TimeWarp.Flexbox/).
+Add `--prerelease` to include preview releases. Check the package's supported
+frameworks when choosing a release for your project.
+
 ```bash
-dotnet add package TimeWarp.Flexbox --prerelease
+dotnet add package TimeWarp.Flexbox
 ```
 
-```xml
-<PackageReference Include="TimeWarp.Flexbox" Version="2.0.0-beta.2" />
-```
-
-2.0.0-beta.2 is a prerelease that targets `net11.0` only. `1.0.0` stays the
-stable line (install it without `--prerelease`). 1.x is the net10.0 line; stay
-on it for net10.0. The package is on
-nuget.org, ships XML docs, has zero dependencies, and is `IsAotCompatible`.
+<!-- why: Task 179, RR-consumer-03, 2026-12-25 -->
 
 ## Further Reference
 

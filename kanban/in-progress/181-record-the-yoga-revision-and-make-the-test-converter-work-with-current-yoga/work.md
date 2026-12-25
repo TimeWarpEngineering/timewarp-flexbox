@@ -30,6 +30,8 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 4: Blocked — open M5, M6
 ## Notes
 
+Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
+
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
 
 Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevision before conversion. M2 removed the separate baseline date. No test files changed or were named for rerun.
@@ -63,6 +65,10 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 
 ### How to validate
 
+- Merge validation used Fixie from test/timewarp-flexbox-tests. Both classes lack the standalone runfile guard.
+  - `YGValueTests.cs` — `dotnet fixie --tests "YGValueTests.*"` passed all 37 tests.
+  - `SkillExampleTests.cs` — `dotnet fixie --tests "SkillExampleTests.*"` passed all 8 tests.
+
 - Smoke by following the relative link in AGENTS.md. Expect the converter to define PortRevision. Verified.
 
 - Smoke with `git diff --exit-code fe05826 -- source test/timewarp-flexbox-tests/algorithm`. Expect no differences. Verified against origin/master at 0e5dea4.
@@ -77,7 +83,7 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 
 - Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- --check "$YOGA"` at the recorded baseline. Expect exit 0 with 542 converted and 47 skipped. Passed.
 - Smoke with `--check "$YOGA" "$YOGA"/tests/generated/*.cpp` on Yoga 314274dac769. Expect exit 1 for drift without rewriting files. Observed 707 converted including AndroidNewsFeed and 477 skipped including unsupported grid enums. This exercised conversion only.
-- `./bin/dev build` passed on fix pass 5 with zero warnings and errors.
+- `./bin/dev build` passed after merging origin/master with zero warnings and errors.
 - `dotnet vstest test/timewarp-flexbox-tests/bin/Release/net11.0/timewarp-flexbox-tests.dll --TestCaseFilter:FullyQualifiedName~TimeWarp.Flexbox.Tests.Generated.` passed. Fixie ran all 1,468 tests in the assembly despite the filter. These generated files lack the JARIBU_MULTI guard and run through Fixie in CI. Expect all 542 generated tests to pass.
 
 - `AbsolutePositionTests.g.cs` — 34 passed.
@@ -106,4 +112,4 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - `SizeOverflowTests.g.cs` — 3 passed.
 - `StaticPositionTests.g.cs` — 62 passed.
 
-- `ganda repo audit --fix` passed on fix pass 5 with 46 passes, zero failures and zero warnings.
+- `ganda repo audit --fix` passed after merging origin/master with 45 passes, zero failures and one informational warning about task 178’s live walk.
