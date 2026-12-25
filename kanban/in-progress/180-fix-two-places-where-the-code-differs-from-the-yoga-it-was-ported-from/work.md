@@ -15,6 +15,7 @@ Fix two places where the code differs from the Yoga it was ported from.
 
 The first build reported TWA0038 because LayoutHelpersTests.cs was already at its 509-line limit. Moved its inner-dimension test group to AvailableInnerDimensionTests.cs and removed the obsolete line-cap entry.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:23Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 6757165f-24ee-45fd-809b-a3a8711dfacd, max-turns 120, artifacts verdict.json — 2026-12-25T16:40:52Z
 
 ## Results
 
@@ -31,3 +32,11 @@ These files are Fixie classes without standalone runfile guards. The CLI support
 - LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed 23 tests.
 - RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed 5 tests.
 - `ganda repo audit --fix` passed 45 checks with 0 failures and 1 warning about the separate live task 182.
+
+### Review
+
+Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d0396793b301. Both product fixes match upstream. Two findings are open, so there is no disposition yet: M1 (suggestion), the leftover `LayoutHelpersTests.cs` line limit in `.editorconfig`, and M2 (nit), the constraint order in the `LayoutHelpers.cs` Design region. Details are under `review/round-1/`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
