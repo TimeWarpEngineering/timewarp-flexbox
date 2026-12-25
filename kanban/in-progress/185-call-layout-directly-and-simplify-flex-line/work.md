@@ -54,3 +54,9 @@ The test command has no files parameter. These are Fixie classes without a stand
 ## Review
 
 - Round 1: Done
+
+## Parked
+
+2026-12-25 at merge: PR #49 conflicts with master. Conflicting files: .tools/timewarp/ganda/audit/line-cap-baseline.json Merge origin/master into the branch and resolve.
+
+No failing command output.
