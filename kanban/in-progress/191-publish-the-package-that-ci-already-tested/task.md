@@ -26,3 +26,11 @@ A release builds the package again instead of publishing the one that CI tested.
 ## Notes
 
 Steven approved filing this on 2026-12-25. It is recommendation T19 of the repository review in task 174. Read `repo-review/recommendations.md` there, and the findings RR-tooling-02 in `repo-review/disposition.md` and the files that `repo-review/findings.md` links, first. Library paths are relative to `source/timewarp-flexbox/`. The review looked at the code of 2026-12-23, so check that each place still looks the same.
+
+## Resume note
+
+2026-12-25
+
+```text
+origin/master is already merged into the task branch, without conflicts, and pushed. The last stop was only about the older line-cap baseline, and the merge brought the lower one in. The review findings are fixed. If the audit and the tests pass, there is nothing else to change.
+```
