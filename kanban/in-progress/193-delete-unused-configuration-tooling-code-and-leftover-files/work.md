@@ -86,6 +86,6 @@ Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the upda
 
 ## Parked
 
-2026-12-25 at review: author 'xai' is not independent at review
+2026-12-25 at verify: budget exhausted on verify--Fail-->implement
 
 No failing command output.
