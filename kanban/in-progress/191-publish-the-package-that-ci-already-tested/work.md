@@ -2,6 +2,7 @@
 
 - Implementation by Codex on 2026-12-26 in the task 191 claim.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:25Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f1bffa72-b631-4410-ac9f-47615c5ad944, max-turns 120, artifacts verdict.json — 2026-12-25T17:30:33Z
 
 ## Goal (implementer restatement)
 
@@ -11,6 +12,10 @@
 - Correct the Design region that says this command mirrors Terminal.
 - The release needs a CI run for the merged commit.
 - Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
