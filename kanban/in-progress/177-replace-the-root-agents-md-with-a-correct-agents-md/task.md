@@ -6,7 +6,7 @@ The root `agents.md` has the wrong name, so agents do not load it, and parts of 
 
 ## Checklist
 
-- [ ] **Change:** rename the file, correct it in the same change, and add a `CLAUDE.md` that points to it. Keep it
+- [x] **Change:** rename the file, correct it in the same change, and add a `CLAUDE.md` that points to it. Keep it
       short: the rule to follow Yoga's logic and names, the `dev` commands, and the Fixie conventions and test
       filtering from `documentation/developer/standards/testing.md`.
 

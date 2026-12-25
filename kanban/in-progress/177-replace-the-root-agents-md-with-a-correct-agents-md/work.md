@@ -1,0 +1,33 @@
+## Session
+
+- Implementation by Codex on 2026-12-25 in the task 177 claim.
+
+## Goal (implementer restatement)
+
+- Replace the root agents.md with a correct AGENTS.md.
+- Rename the file, correct it in the same change, and add a CLAUDE.md that points to it.
+- Keep it short. Follow Yoga's logic and names.
+- Include the dev commands.
+- Include the Fixie conventions and test filtering from documentation/developer/standards/testing.md.
+- Yoga revision. Task 181 adds the pointer to it. Link to the recorded value and do not copy it.
+- Audit baselines may only shrink. Lower an entry in .tools/timewarp/ganda/audit/ when this deletes what it counts.
+- Read task 174 recommendation T3, disposition RR-consumer-02 and linked findings, and check each place against the current tree.
+
+## Notes
+
+Checked T3 and RR-consumer-02 against the root file, dev capabilities, test project and testing standard. Searched Flow and Flexbox for existing guidance. This change moves the existing porting and Fixie guidance into the discoverable root file. Neither audit baseline counts the old file. Task 181 is still in to-do, so the link targets its checklist at a fixed commit to survive board moves. Verified that path with git cat-file.
+
+## Results
+
+Replaced lowercase agents.md with AGENTS.md and imported it from CLAUDE.md. The guide links to the Yoga revision in task 181, explains how to preserve Yoga behavior and names, and gives working dev commands and Fixie examples for YGValueTests.
+
+### How to validate
+
+- Smoke — Check that CLAUDE.md imports AGENTS.md and follow the revision link. Run the three filters from test/timewarp-flexbox-tests after restoring tools.
+- Expect — The link opens task 181's checklist. The filters select one method, the whole class and one wildcard match respectively.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet tool restore` restored Fixie.Console.
+- `dotnet fixie --tests 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'` passed one test.
+- `dotnet fixie --tests 'YGValueTests.*'` passed 37 tests.
+- `dotnet fixie --tests '*SamePercent*'` passed one test.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.
