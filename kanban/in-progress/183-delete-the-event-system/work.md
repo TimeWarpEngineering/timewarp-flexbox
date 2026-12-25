@@ -15,6 +15,7 @@ Delete the event system. Only tests subscribe to the event system, and every pub
 
 2026-12-25. Checked task 174 recommendation T11 and RR-node-05 against the current publish sites and subscribers. Compared layout and measurement with Yoga d0396793b301 in yoga/algorithm/CalculateLayout.cpp.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:53Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session d7701945-1c4c-445c-afa7-6b3803400c55, max-turns 200, artifacts verdict.json, disposition.md — 2026-12-25T16:41:36Z
 
 ## Results
 
@@ -33,3 +34,17 @@ Removed the event system and its process-wide subscriber lock from node construc
 - `MeasureNodeTests.cs` — `./bin/dev test --filter 'MeasureNodeTests.*'` passed 26 tests.
 - `EventTests.cs` was deleted with the event system.
 - `ganda repo audit --fix` passed 45 checks with zero failures and one notice about the separate live walk for task 180.
+
+### Review disposition
+
+- Round 1, effort 3, roster `general`, reviewed commit `59e06988a8873d0c7986b747fe04e91be6811216`.
+- Final counts: 0 open, 0 fixed, 2 wontfix (both nits). No bugs or suggestions.
+- Disposition: `accepted-exceptions`.
+  - M1: no Design region says Yoga's events are left out on purpose. Accepted because the events were internal and tasks 174 and 183 record the decision.
+  - M2: `.editorconfig` still allows 554 lines for `FlexDistributionTests.cs`, which has 133. Accepted because the entry was already out of date before this task.
+- The restated goal matches the task. No misread.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Review
+
+- Round 1: Done
