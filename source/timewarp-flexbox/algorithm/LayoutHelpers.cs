@@ -89,16 +89,16 @@ internal static class LayoutHelpers
     FloatOptional minDimFloatOptional = node.Style.ResolvedMinDimension(direction, dimension, ownerDim, ownerWidth);
     FloatOptional maxDimFloatOptional = node.Style.ResolvedMaxDimension(direction, dimension, ownerDim, ownerWidth);
 
-    if (minDimFloatOptional.IsDefined && minDimFloatOptional.Unwrap() >= 0)
-    {
-      float minInner = Comparison.MaxOrDefined(minDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
-      availableInnerDim = Comparison.MaxOrDefined(availableInnerDim, minInner);
-    }
-
     if (maxDimFloatOptional.IsDefined && maxDimFloatOptional.Unwrap() >= 0)
     {
       float maxInner = Comparison.MaxOrDefined(maxDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
       availableInnerDim = Comparison.MinOrDefined(availableInnerDim, maxInner);
+    }
+
+    if (minDimFloatOptional.IsDefined && minDimFloatOptional.Unwrap() >= 0)
+    {
+      float minInner = Comparison.MaxOrDefined(minDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
+      availableInnerDim = Comparison.MaxOrDefined(availableInnerDim, minInner);
     }
 
     return availableInnerDim;

@@ -12,7 +12,6 @@
     "test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs": 857,
     "test/timewarp-flexbox-tests/algorithm/FlexBasisTests.cs": 791,
     "test/timewarp-flexbox-tests/algorithm/JustifyContentTests.cs": 560,
-    "test/timewarp-flexbox-tests/algorithm/LayoutHelpersTests.cs": 509,
     "test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs": 656,
     "test/timewarp-flexbox-tests/algorithm/MeasureTests.cs": 936,
     "test/timewarp-flexbox-tests/config/ConfigTests.cs": 528,
