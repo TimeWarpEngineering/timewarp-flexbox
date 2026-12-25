@@ -26,3 +26,11 @@ The port differs from Yoga in two places: the order in which minimum and maximum
 ## Notes
 
 Steven approved filing this on 2026-12-25. It is recommendation T7 of the repository review in task 174. Read `repo-review/recommendations.md` there, and the findings RR-algorithm-03, RR-algorithm-04 in `repo-review/disposition.md` and the files that `repo-review/findings.md` links, first. Library paths are relative to `source/timewarp-flexbox/`. The review looked at the code of 2026-12-23, so check that each place still looks the same.
+
+## Resume note
+
+2026-12-25
+
+```text
+origin/master is already merged into the task branch, without conflicts, and pushed. The last verify failed only because the branch still had the older line-cap baseline, and the merge brought the lower one in. The review findings are fixed, so do not reopen them. If the audit and the tests pass, there is nothing else to change.
+```
