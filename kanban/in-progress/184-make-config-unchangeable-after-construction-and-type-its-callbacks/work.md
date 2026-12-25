@@ -21,7 +21,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Checked task 174 recommendation T12 and findings RR-node-04, RR-node-08 and RR-node-09 against the port and Yoga d0396793b301 (config/Config.cpp and node/Node.cpp). SetConfig keeps Yoga's comparison and web-defaults guard. Node still supplies the fallback clone. Callers replacing a shared config must update each affected node.
@@ -59,3 +59,5 @@ The test command has no files parameter. All ten files are Fixie classes without
 - `./bin/dev build` passed with zero warnings and errors.
 - test/timewarp-flexbox-tests/algorithm/ScaleChangeTests.cs — `./bin/dev test --filter 'ScaleChangeTests.*'` passed all three cases.
 - `ganda repo audit --fix` passed all 46 checks with zero warnings.
+- Round 2 (2026-12-25), effort 1, roster `general`, reviewer Claude Opus 5.6, commit f009941: M1 fixed, no new findings.
+- Disposition: `clean` after 2 rounds. Final counts: 0 open, 1 fixed (nit), 0 wontfix. Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
