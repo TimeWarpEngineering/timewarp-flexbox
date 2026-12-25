@@ -5,6 +5,7 @@
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:58:48Z
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae27-a6a5-7861-afae-36d051cae4d1, max-turns 500, Done — 2026-12-25T17:15:42Z
+- Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae3a-a018-7640-81e0-b09106c2eff1, max-turns 500, Done — 2026-12-25T17:45:24Z
 
 ## Goal (implementer restatement)
 
@@ -41,11 +42,11 @@ Checked task 174's T21 recommendation, dispositions and linked findings against 
 
 Fix pass 3: verify failed because this branch still had the pre-184 line-cap baseline. Merged `origin/master` (tasks 184 and 188). ConfigTests.cs is 329 lines and LayoutResultsTests.cs is 498, so both left the baseline. Node.cs is 866 and NodeTests.cs is 647, matching origin/master. This task's deletions stayed.
 
-Verify after that merge still failed. The branch was behind `origin/master` at `7dd27cd`. That master had already shortened `YGEnums.cs` to 302, `YGEnumsTests.cs` to 186, and `NodeTests.cs` to 460, so those three left the baseline. `Node.cs` is 861 and `Style.cs` is 736. Merged that master. Task 193's deletions stay the only product difference.
+Verify after that merge still failed. The branch was behind `origin/master` at `7dd27cd`. That master had already shortened `YGEnums.cs` to 302, `YGEnumsTests.cs` to 186, and `NodeTests.cs` to 460, so those three left the baseline. `Node.cs` is 861 and `Style.cs` is 736. Merged that master. A later `origin/master` (`5602d79`) dropped `LayoutHelpersTests.cs` from the baseline because the file is 389 lines. Merged that too. Task 193's deletions stay the only product difference.
 
 ## Results
 
-Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty. Merged the later origin/master so the line-cap baseline only shrinks: YGEnums.cs, YGEnumsTests.cs, and NodeTests.cs are under 500 lines and are not in the baseline, Node.cs is capped at 861, and Style.cs is capped at 736. Round 1 M1 removed both links to the deleted spikes folder from `.agents/overview.md`.
+Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty. Merged the later origin/master so the line-cap baseline only shrinks: YGEnums.cs, YGEnumsTests.cs, NodeTests.cs, and LayoutHelpersTests.cs are under 500 lines and are not in the baseline, Node.cs is capped at 861, and Style.cs is capped at 736. Round 1 M1 removed both links to the deleted spikes folder from `.agents/overview.md`.
 
 ### How to validate
 
@@ -55,7 +56,7 @@ Smoke: replace `samples/layout-demo/verify-samples.args` with `{out}` and run th
 
 Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed on the implementation pass. This fix changed only the filter example text in `test-command.cs`, which came in with master.
 
-- `./bin/dev build` — passed, 0 warnings, 0 errors, package `artifacts/packages/TimeWarp.Flexbox.2.0.0-beta.6.nupkg`.
+- `./bin/dev build` — passed on the final merged tree, 0 warnings, 0 errors, package `artifacts/packages/TimeWarp.Flexbox.2.0.0-beta.6.nupkg`.
 - `test` has no `files` parameter. These Fixie files are not standalone runfiles (no `#if !JARIBU_MULTI`). CI runs the suite. Local filters, one after another, on the merged tree:
 - `test/timewarp-flexbox-tests/algorithm/BaselineTests.cs` — `./bin/dev test --filter 'BaselineTests.*'` — also selected AlignBaselineTests; 30 passed.
 - `test/timewarp-flexbox-tests/algorithm/FlexFreeSpaceTests.cs` — `./bin/dev test --filter 'FlexFreeSpaceTests.*'` — 12 passed.
@@ -71,6 +72,9 @@ Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the upda
 - `test/timewarp-flexbox-tests/style/StyleLengthTests.cs` — `./bin/dev test --filter 'StyleLengthTests.*'` — 20 passed.
 - `test/timewarp-flexbox-tests/style/StyleLengthTests.cs` — `./bin/dev test --filter 'StyleSizeLengthTests.*'` — 18 passed. Same file, second class.
 - `test/timewarp-flexbox-tests/style/StyleTests.cs` — `./bin/dev test --filter 'StyleTests.*'` — 19 passed.
+- `test/timewarp-flexbox-tests/algorithm/LayoutHelpersTests.cs` — `./bin/dev test --filter 'LayoutHelpersTests.*'` — 23 passed.
+- `test/timewarp-flexbox-tests/algorithm/AvailableInnerDimensionTests.cs` — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` — 8 passed.
+- `test/timewarp-flexbox-tests/algorithm/RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` — 5 passed.
 - `ganda repo audit --fix` — 45 passed, 0 failed, 1 warning. `source-file-line-cap` passed: no source file exceeds the 500 line cap. The warning is kanban-landed Info for a live walk on task 191. This worktree does not land it.
 
 ### Review disposition
