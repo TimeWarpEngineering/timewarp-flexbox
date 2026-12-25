@@ -35,6 +35,9 @@ trim_trailing_whitespace = true
 
 #### .NET Coding Conventions ####
 [*.cs]
+# Require an explicit baseline update for public API changes.
+dotnet_diagnostic.RS0016.severity = error
+dotnet_diagnostic.RS0017.severity = error
 
 # Organize usings
 dotnet_separate_import_directive_groups = false
