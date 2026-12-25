@@ -10,7 +10,7 @@ A release builds the package again instead of publishing the one that CI tested.
 
 ## Checklist
 
-- [ ] **Change:** on a release, use `TagAssertion` and `CiRunPromotion` from `TimeWarp.Nuru.DevCli` to publish the
+- [x] **Change:** on a release, use `TagAssertion` and `CiRunPromotion` from `TimeWarp.Nuru.DevCli` to publish the
       package from the merge run. Fail when the API key is missing. Correct the Design region that says this command
       mirrors Terminal.
 
