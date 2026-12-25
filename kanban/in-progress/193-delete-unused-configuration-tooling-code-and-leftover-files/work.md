@@ -1,0 +1,44 @@
+## Session
+
+- Implementer: Codex session 01a2ae1d-a717-7c10-b678-938ea09669e4 (2026-12-25)
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
+
+## Goal (implementer restatement)
+
+Delete unused configuration, tooling code, and leftover files
+- **Configuration:** follow the exact delete and keep lists under RR-tooling-05 in `disposition.md`. Remove the `TWA002` entry from the suppression baseline in the same change.
+- **Release notes:** delete `PackageReleaseNotes`, or point it at the GitHub releases page.
+- **`verify-samples`:** delete the parts for sample projects, `{outdir}`, and reading the framework. Keep runfile discovery, timeouts, the argument file, and the output check.
+- **Leftover files:** `.opencode/agent/`, `.opencode/command/`, `.opencode/themes/`, `spikes/`, the `oracle-ci-fix-1` prompt file, and `tests/.gitkeep`. If task 193 lands before task 192, it also removes `spikes/overview.md`.
+- Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+- **Delete:**
+  - `tools/dev-cli/source/Directory.Build.props`
+  - `msbuild/repository.props:4,6,8-11`: `RepositoryName`, `SolutionFile`, `TestsDirectory`, `SamplesDirectory`,
+    `BenchmarksDirectory`, `RunfilesDirectory`
+  - `.editorconfig:64-66,127,149`, `.editorconfig:416-418`, and `.editorconfig:420-421`
+  - The `TWA002` entry for `.editorconfig` in `.tools/timewarp/ganda/audit/suppression-baseline.json`, in the same
+    change
+  - `.tools/timewarp/dev-cli/dev.jsonc:4`
+  - `source/.gitkeep`
+  - `test/timewarp-flexbox-tests/timewarp-flexbox-tests.csproj:3-6`
+  - `source/Directory.Build.props:19`
+- **Keep:** `RepositoryRoot`, `SourceDirectory`, `ArtifactsDirectory`, and `PackagesDirectory` in
+  `msbuild/repository.props`; `PackageOutputPath` in the root `Directory.Build.props:10`; and
+  `.editorconfig:150-161`.
+- **Do not** rename the `TWA002` key to `TW0002`, and do not add `:warning` to line 157 as part of this cleanup.
+
+## Notes
+
+Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
+
+## Results
+
+Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty.
+
+### How to validate
+
+- Smoke with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed.
+- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed with zero warnings and errors.
+- Run `./bin/dev verify-samples`. Expect layout-demo to build and run with one checked HTML output. Passed.
+- Temporarily replace the argument file contents with just `{out}` and repeat the sample command. Expect exit 1 for missing output. Confirmed and restored the file.
+- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings.
