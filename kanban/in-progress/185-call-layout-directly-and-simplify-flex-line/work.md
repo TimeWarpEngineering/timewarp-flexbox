@@ -32,7 +32,9 @@ Layout now calls `CalculateLayoutInternal` directly for child measurement, free 
 
 ### Review disposition
 
-- Outcome: `accepted-exceptions` after 1 round, effort 3, roster `general`, reviewer claude-opus-5-6. Reviewed commit 787b65719bd924a07da0bbdf1ffdb669b1b52888.
+- Round 2 (reviewed d70b3c545175964279fb1958dfe9ede4ce513d40): 1 open, 0 fixed, 1 wontfix. The round 1 outcome below no longer stands until M2 is closed.
+- M2 (bug, open): `.editorconfig` still has the old `TWA0038.max_lines` for the five files whose entries were lowered in `line-cap-baseline.json`. Set `AbsoluteLayout.cs` 531, `CalculateLayoutCore.cs` 689, `FlexBasisTests.cs` 568, `JustifyContentTests.cs` 514, `MeasureNodeTests.cs` 533. Round 1 missed this.
+- Round 1 outcome: `accepted-exceptions` after 1 round, effort 3, roster `general`, reviewer claude-opus-5-6. Reviewed commit 787b65719bd924a07da0bbdf1ffdb669b1b52888.
 - Counts: 0 open, 0 fixed, 1 wontfix (nit).
 - M1 (nit, wontfix): two blank lines are left before closing braces at `JustifyContent.cs:204` and `JustifyContent.cs:214`. They change no behavior and the build accepts them. Task 195 edits the `algorithm/` files next and can remove them.
 - The restatement matches the task. No misread.
@@ -57,7 +59,7 @@ The test command has no files parameter. These are Fixie classes without a stand
 ## Review
 
 - Round 1: Done
-
+- Round 2: Blocked — open M2
 ## Parked
 
 2026-12-25 at merge: PR #49 conflicts with master. Conflicting files: .tools/timewarp/ganda/audit/line-cap-baseline.json Merge origin/master into the branch and resolve.
