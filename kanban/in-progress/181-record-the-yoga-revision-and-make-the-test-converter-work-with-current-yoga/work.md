@@ -43,6 +43,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 4: Blocked — open M5, M6
 - Round 5: Done
 - Round 6: Done
+- Round 7: Blocked — open M6, M7
 ## Notes
 
 Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
@@ -75,12 +76,15 @@ Round 5, roster `general`, effort 3, reviewed 01c52ab: clean, 0 open. Final coun
 
 Round 6, roster `general`, effort 1, reviewed d4f131a: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The three later merges of origin/master brought no finding back. The goal restatement matches the task, so there is no misread. Details are in `review/round-6/`.
 
+Round 7, roster `general`, effort 1, reviewed ac0b5ae: fix pass needed for M6 and M7. The merges of origin/master caused both. Counts are 5 fixed and 2 open (1 bug, 1 nit). The goal restatement matches the task, so there is no misread. Details are in `review/round-7/`.
+
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, fixed): the converter says task 175's fixes are ported. PR #37 merged as fe05826, so this is now true.
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 - M5 (suggestion, fixed): AGENTS.md links to the converter and names PortRevision.
-- M6 (nit, fixed): removed both stale algorithm test overrides from .editorconfig.
+- M6 (nit, open again): both stale algorithm test overrides were removed from .editorconfig, and merge 3284054 put them back.
+- M7 (bug, open): the converter emits `config.SetErrata` and `config.SetExperimentalFeatureEnabled`, which task 184 deleted, so suites generated from current Yoga do not compile.
 
 ### How to validate
 
@@ -195,3 +199,7 @@ Merged origin/master at edafd87. Smoke by comparing the line limits in both file
 2026-12-25 at verify: The task branch still conflicts with origin/master (75d45694e) in .editorconfig, .tools/timewarp/ganda/audit/line-cap-baseline.json, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
 
 No failing command output.
+
+## Blocked
+
+2026-12-25: 7 rounds, M6, M7 still open (raise --review-rounds or mark findings fixed or wontfix in review/round-7/verdict.json)
