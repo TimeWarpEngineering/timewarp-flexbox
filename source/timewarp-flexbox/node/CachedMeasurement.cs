@@ -10,6 +10,16 @@ namespace TimeWarp.Flexbox;
 
 internal struct CachedMeasurement
 {
+  internal static CachedMeasurement EmptyCachedMeasurement => new()
+  {
+    AvailableWidth = -1,
+    AvailableHeight = -1,
+    WidthSizingMode = SizingMode.MaxContent,
+    HeightSizingMode = SizingMode.MaxContent,
+    ComputedWidth = -1,
+    ComputedHeight = -1
+  };
+
   public float AvailableWidth { get; set; }
 
   public float AvailableHeight { get; set; }

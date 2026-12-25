@@ -344,46 +344,5 @@ public class LayoutHelpersTests
     size.ShouldBe(-10f);
   }
 
-  public void ConstrainMaxSizeForModeShouldThrowForNullNode()
-  {
-    SizingMode sizingMode = SizingMode.StretchFit;
-    float size = 100f;
-
-    Should.Throw<ArgumentNullException>(() =>
-        LayoutHelpers.ConstrainMaxSizeForMode(
-            null!,
-            Direction.LTR,
-            FlexDirection.Row,
-            ownerAxisSize: 200f,
-            ownerWidth: 200f,
-            ref sizingMode,
-            ref size));
-  }
-
-  public void CalculateAvailableInnerDimensionShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        LayoutHelpers.CalculateAvailableInnerDimension(
-            null!,
-            Direction.LTR,
-            Dimension.Width,
-            availableDim: 100f,
-            paddingAndBorder: 10f,
-            ownerDim: 100f,
-            ownerWidth: 100f));
-  }
-
-  public void ZeroOutLayoutRecursivelyShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        LayoutHelpers.ZeroOutLayoutRecursively(null!));
-  }
-
-  public void CleanupContentsNodesRecursivelyShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        LayoutHelpers.CleanupContentsNodesRecursively(null!, didPerformLayout: true));
-  }
-
   #endregion
 }

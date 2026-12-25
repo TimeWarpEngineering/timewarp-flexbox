@@ -11,7 +11,7 @@ Layout calls itself through two static callbacks, and `FlexLine` copies its item
 
 ## Checklist
 
-- [ ] **Change:** delete the two static callbacks and call `CalculateLayoutInternal`. Update the three Design regions
+- [x] **Change:** delete the two static callbacks and call `CalculateLayoutInternal`. Update the three Design regions
       that ask for the callbacks. Give `FlexLine` one list, and delete its unreachable branch and equality members.
       Delete `ToSizingMode` and the 42 internal null checks. Create the empty cache entry in one place.
 

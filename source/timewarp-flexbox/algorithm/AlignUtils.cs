@@ -20,9 +20,6 @@ internal static class AlignUtils
 {
   public static Align ResolveChildAlignment(Node node, Node childNode)
   {
-    ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(childNode);
-
     Align align = childNode.Style.AlignSelf == Align.Auto
         ? node.Style.AlignItems
         : childNode.Style.AlignSelf;

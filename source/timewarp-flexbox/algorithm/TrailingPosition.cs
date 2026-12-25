@@ -21,9 +21,6 @@ internal static class TrailingPosition
       Node containingNode,
       Node node)
   {
-    ArgumentNullException.ThrowIfNull(containingNode);
-    ArgumentNullException.ThrowIfNull(node);
-
     return containingNode.Layout.GetMeasuredDimension(flexDirection.GetDimension()) -
            node.Layout.GetMeasuredDimension(flexDirection.GetDimension()) -
            position;
@@ -34,9 +31,6 @@ internal static class TrailingPosition
       Node childNode,
       FlexDirection flexDirection)
   {
-    ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(childNode);
-
     childNode.SetLayoutPosition(
         GetPositionOfOppositeEdge(
             childNode.Layout.GetPosition(flexDirection.FlexStartEdge()),

@@ -31,8 +31,6 @@ internal static class MeasureNode
       float ownerWidth,
       float ownerHeight)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     YogaAssert.Assert(
         node.HasMeasureFunc,
         "Expected node to have custom measure function");
@@ -127,8 +125,6 @@ internal static class MeasureNode
       float ownerWidth,
       float ownerHeight)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     float paddingAndBorderAxisRow = BoundAxis.PaddingAndBorderForAxis(
         node, FlexDirection.Row, direction, ownerWidth);
     float paddingAndBorderAxisColumn = BoundAxis.PaddingAndBorderForAxis(
@@ -184,8 +180,6 @@ internal static class MeasureNode
       float ownerWidth,
       float ownerHeight)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     bool widthIsFixed = LayoutHelpers.IsFixedSize(availableWidth, widthSizingMode);
     bool heightIsFixed = LayoutHelpers.IsFixedSize(availableHeight, heightSizingMode);
 

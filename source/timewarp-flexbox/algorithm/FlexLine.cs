@@ -29,7 +29,7 @@ internal enum FlexFactorInUse
   Shrink
 }
 
-internal struct FlexLineRunningLayout : IEquatable<FlexLineRunningLayout>
+internal struct FlexLineRunningLayout
 {
   public FlexFactorInUse FlexFactorInUse { get; set; }
 
@@ -42,45 +42,19 @@ internal struct FlexLineRunningLayout : IEquatable<FlexLineRunningLayout>
   public float MainDim { get; set; }
 
   public float CrossDim { get; set; }
-
-  public readonly bool Equals(FlexLineRunningLayout other)
-  {
-    return FlexFactorInUse == other.FlexFactorInUse &&
-           TotalFlexGrowFactors.Equals(other.TotalFlexGrowFactors) &&
-           TotalFlexShrinkScaledFactors.Equals(other.TotalFlexShrinkScaledFactors) &&
-           RemainingFreeSpace.Equals(other.RemainingFreeSpace) &&
-           MainDim.Equals(other.MainDim) &&
-           CrossDim.Equals(other.CrossDim);
-  }
-
-  public override readonly bool Equals(object? obj) => obj is FlexLineRunningLayout otherFlexLineRunningLayout && Equals(otherFlexLineRunningLayout);
-
-  public override readonly int GetHashCode() =>
-      HashCode.Combine(FlexFactorInUse, TotalFlexGrowFactors, TotalFlexShrinkScaledFactors, RemainingFreeSpace, MainDim, CrossDim);
-
-  public static bool operator ==(FlexLineRunningLayout leftFlexLineRunningLayout, FlexLineRunningLayout rightFlexLineRunningLayout) => leftFlexLineRunningLayout.Equals(rightFlexLineRunningLayout);
-
-  public static bool operator !=(FlexLineRunningLayout leftFlexLineRunningLayout, FlexLineRunningLayout rightFlexLineRunningLayout) => !leftFlexLineRunningLayout.Equals(rightFlexLineRunningLayout);
 }
 
 internal sealed class FlexLine
 {
-  private readonly List<Node> InFlowItems = [];
+  public List<Node> ItemsInFlow { get; } = [];
 
-  public ReadOnlyCollection<Node> ItemsInFlowReadOnlyCollection => InFlowItems.AsReadOnly();
+  public float SizeConsumed { get; private set; }
 
-  public float SizeConsumed { get; init; }
+  public int NumberOfAutoMargins { get; private set; }
 
-  public int NumberOfAutoMargins { get; init; }
+  public FlexLineRunningLayout FlexLineRunningLayout;
 
-  public FlexLineRunningLayout FlexLineRunningLayout { get; set; }
-
-  public Node? PendingChildNode { get; init; }
-
-  internal void AddItemInFlow(Node node)
-  {
-    InFlowItems.Add(node);
-  }
+  public Node? PendingChildNode { get; private set; }
 
   public static FlexLine CalculateFlexLine(
       Node node,
@@ -93,15 +67,12 @@ internal sealed class FlexLine
       int lineCount,
       Node? pendingChildNode = null)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     float sizeConsumed = 0.0f;
     float totalFlexGrowFactors = 0.0f;
     float totalFlexShrinkScaledFactors = 0.0f;
     int numberOfAutoMargins = 0;
     Node? firstElementInLineNode = null;
-    List<Node> itemsInFlow = [];
-    Node? childThatCausedBreakNode = null;
+    FlexLine flexLine = new();
 
     float sizeConsumedIncludingMinConstraint = 0;
     Direction direction = node.ResolveDirection(ownerDirection);
@@ -109,12 +80,15 @@ internal sealed class FlexLine
     bool isNodeFlexWrap = node.Style.FlexWrap != Wrap.NoWrap;
     float gap = node.Style.ComputeGapForAxis(mainAxisFlexDirection, availableInnerMainDim);
 
-    bool ProcessChild(Node childNode)
+    while (pendingChildNode is not null || enumerator.MoveNext())
     {
+      Node childNode = pendingChildNode ?? enumerator.Current;
+      pendingChildNode = null;
+
       if (childNode.Style.Display == Display.None ||
           childNode.Style.PositionType == PositionType.Absolute)
       {
-        return true;
+        continue;
       }
 
       if (firstElementInLineNode is null)
@@ -147,10 +121,10 @@ internal sealed class FlexLine
       if (sizeConsumedIncludingMinConstraint + flexBasisWithMinAndMaxConstraints +
               childMarginMainAxis + childLeadingGapMainAxis >
               availableInnerMainDim &&
-          isNodeFlexWrap && itemsInFlow.Count > 0)
+          isNodeFlexWrap && flexLine.ItemsInFlow.Count > 0)
       {
-        childThatCausedBreakNode = childNode;
-        return false;
+        flexLine.PendingChildNode = childNode;
+        break;
       }
 
       sizeConsumedIncludingMinConstraint += flexBasisWithMinAndMaxConstraints +
@@ -166,28 +140,9 @@ internal sealed class FlexLine
             childNode.Layout.ComputedFlexBasis.Unwrap();
       }
 
-      itemsInFlow.Add(childNode);
-      return true;
+      flexLine.ItemsInFlow.Add(childNode);
     }
 
-    if (pendingChildNode is not null)
-    {
-      if (!ProcessChild(pendingChildNode))
-      {
-        goto Finalize;
-      }
-    }
-
-    while (enumerator.MoveNext())
-    {
-      Node childNode = enumerator.Current;
-      if (!ProcessChild(childNode))
-      {
-        break;
-      }
-    }
-
-  Finalize:
     if (totalFlexGrowFactors is > 0 and < 1)
     {
       totalFlexGrowFactors = 1;
@@ -198,23 +153,10 @@ internal sealed class FlexLine
       totalFlexShrinkScaledFactors = 1;
     }
 
-    FlexLine flexLine = new()
-    {
-      SizeConsumed = sizeConsumed,
-      NumberOfAutoMargins = numberOfAutoMargins,
-      PendingChildNode = childThatCausedBreakNode,
-      FlexLineRunningLayout = new FlexLineRunningLayout
-      {
-        TotalFlexGrowFactors = totalFlexGrowFactors,
-        TotalFlexShrinkScaledFactors = totalFlexShrinkScaledFactors
-      }
-    };
-
-    foreach (Node itemNode in itemsInFlow)
-    {
-      flexLine.AddItemInFlow(itemNode);
-    }
-
+    flexLine.SizeConsumed = sizeConsumed;
+    flexLine.NumberOfAutoMargins = numberOfAutoMargins;
+    flexLine.FlexLineRunningLayout.TotalFlexGrowFactors = totalFlexGrowFactors;
+    flexLine.FlexLineRunningLayout.TotalFlexShrinkScaledFactors = totalFlexShrinkScaledFactors;
     return flexLine;
   }
 }
