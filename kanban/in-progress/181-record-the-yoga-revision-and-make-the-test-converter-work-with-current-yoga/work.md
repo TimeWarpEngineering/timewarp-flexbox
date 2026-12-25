@@ -2,6 +2,7 @@
 
 2026-12-25 · Task 181 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:09:48Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5576ca59-30b6-41bb-bd9e-b465efe1a7e1, max-turns 120, artifacts verdict.json — 2026-12-25T16:12:00Z
 
 ## Goal (implementer restatement)
 
@@ -17,6 +18,10 @@ Record the Yoga revision and make the test converter work with current Yoga
 
 - Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
 
+## Review
+
+- Round 1: Blocked — open M1, M2
+
 ## Notes
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
@@ -24,6 +29,14 @@ Task 174 T8 and its algorithm and conformance findings informed this change. The
 ## Results
 
 Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+
+### Review disposition
+
+Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed. Details are in `review/round-1/`.
+
+- M1 (suggestion, open): the converter writes the recorded revision into the headers without checking which Yoga commit the checkout is at.
+- M2 (nit, open): the baseline date is in the Purpose region, away from the `PortRevision` value it describes.
+- M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
 
 ### How to validate
 
