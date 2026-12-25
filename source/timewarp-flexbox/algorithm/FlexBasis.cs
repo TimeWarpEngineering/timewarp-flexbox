@@ -23,28 +23,13 @@
 // - display:none children are only mutated during layout passes. Zeroing them in a measure-only pass
 //   adds nothing to the measurement but sets hasNewLayout on nodes the parent may never visit, leaking
 //   the flag into lazily shared clones.
-// - Delegate: avoids a circular dependency; it must be set before measuring.
+// - CalculateLayoutInternal measures content with performLayout set to false.
 #endregion
 
 namespace TimeWarp.Flexbox;
 
-internal delegate bool CalculateLayoutInternalFunc(
-    Node node,
-    float availableWidth,
-    float availableHeight,
-    Direction ownerDirection,
-    SizingMode widthSizingMode,
-    SizingMode heightSizingMode,
-    float ownerWidth,
-    float ownerHeight,
-    bool performLayout,
-    int depth,
-    uint generationCount);
-
 internal static class FlexBasis
 {
-  public static CalculateLayoutInternalFunc? CalculateLayoutInternalFunc { get; set; }
-
   public static void ComputeFlexBasisForChild(
       Node node,
       Node childNode,
@@ -58,9 +43,6 @@ internal static class FlexBasis
       int depth,
       uint generationCount)
   {
-    ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(childNode);
-
     FlexDirection mainAxisFlexDirection = node.Style.FlexDirection.ResolveDirection(direction);
     bool isMainAxisRow = mainAxisFlexDirection.IsRow();
     float mainAxisSize = isMainAxisRow ? width : height;
@@ -217,11 +199,7 @@ internal static class FlexBasis
           ref childHeightSizingMode,
           ref childHeight);
 
-      YogaAssert.Assert(
-          CalculateLayoutInternalFunc is not null,
-          "CalculateLayoutInternal delegate must be set before computing flex basis");
-
-      CalculateLayoutInternalFunc(
+      CalculateLayout.CalculateLayoutInternal(
           childNode,
           childWidth,
           childHeight,
@@ -255,8 +233,6 @@ internal static class FlexBasis
       int depth,
       uint generationCount)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     float totalOuterFlexBasis = 0.0f;
     Node? singleFlexChildNode = null;
     bool isMainAxisRow = mainAxisFlexDirection.IsRow();

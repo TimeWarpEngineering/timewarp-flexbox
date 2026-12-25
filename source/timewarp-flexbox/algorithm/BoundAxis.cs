@@ -22,8 +22,6 @@ internal static class BoundAxis
       Direction direction,
       float widthSize)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     return node.Style.ComputeInlineStartPaddingAndBorder(flexDirection, direction, widthSize) +
            node.Style.ComputeInlineEndPaddingAndBorder(flexDirection, direction, widthSize);
   }
@@ -36,8 +34,6 @@ internal static class BoundAxis
       float axisSize,
       float widthSize)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     FloatOptional minFloatOptional;
     FloatOptional maxFloatOptional;
 
@@ -73,8 +69,6 @@ internal static class BoundAxis
       float axisSize,
       float widthSize)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     return Comparison.MaxOrDefined(
         BoundAxisWithinMinAndMax(
             node,

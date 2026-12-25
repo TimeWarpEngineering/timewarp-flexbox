@@ -16,7 +16,7 @@
 //   Maps to MeasureMode.Undefined.
 // - FitContent: when available space is definite, clamp(min-content, stretch-fit, max-content);
 //   otherwise max-content. Maps to MeasureMode.AtMost.
-// - ToMeasureMode and ToSizingMode throw ArgumentOutOfRangeException for undefined enum values.
+// - ToMeasureMode throws ArgumentOutOfRangeException for undefined enum values.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -38,13 +38,5 @@ internal static class SizingModeExtensions
     SizingMode.MaxContent => MeasureMode.Undefined,
     SizingMode.FitContent => MeasureMode.AtMost,
     _ => throw new ArgumentOutOfRangeException(nameof(sizingMode), sizingMode, "Invalid SizingMode")
-  };
-
-  public static SizingMode ToSizingMode(this MeasureMode measureMode) => measureMode switch
-  {
-    MeasureMode.Exactly => SizingMode.StretchFit,
-    MeasureMode.Undefined => SizingMode.MaxContent,
-    MeasureMode.AtMost => SizingMode.FitContent,
-    _ => throw new ArgumentOutOfRangeException(nameof(measureMode), measureMode, "Invalid MeasureMode")
   };
 }

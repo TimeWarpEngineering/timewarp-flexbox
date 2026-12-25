@@ -1,11 +1,14 @@
 ## Session
 
+- 2026-12-26 — Codex resumed after the baseline merge and verified the existing cleanup.
+
 - Implementer: Codex session 01a2ae1d-a717-7c10-b678-938ea09669e4 (2026-12-25)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:58:48Z
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae27-a6a5-7861-afae-36d051cae4d1, max-turns 500, Done — 2026-12-25T17:15:42Z
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae3a-a018-7640-81e0-b09106c2eff1, max-turns 500, Done — 2026-12-25T17:45:24Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:56:19Z
 
 ## Goal (implementer restatement)
 
@@ -37,6 +40,7 @@ Delete unused configuration, tooling code, and leftover files
 - Round 2: Done
 - Round 3: Done
 - Round 4: Done
+- Round 5: Done
 ## Notes
 
 Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
@@ -78,14 +82,17 @@ Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the upda
 - `test/timewarp-flexbox-tests/algorithm/RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` — 5 passed.
 - `ganda repo audit --fix` — 45 passed, 0 failed, 1 warning. `source-file-line-cap` passed: no source file exceeds the 500 line cap. The warning is kanban-landed Info for a live walk on task 191. This worktree does not land it.
 
+### Resume verification (2026-12-26)
+
+The merged baseline passed the line-cap check. No further product edits were needed.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `test/timewarp-flexbox-tests/style/StyleLengthTests.cs` — `./bin/dev test --filter 'StyleLengthTests.*' --quiet` passed as a smoke test of the cleaned test project.
+- `./bin/dev verify-samples` built and ran layout-demo and checked one output file.
+- `ganda repo audit --fix` passed 45 checks with zero failures and no edits. The one informational warning concerned the live walk for task 185.
+
 ### Review disposition
 
-- Outcome: `clean` after 4 rounds. Reviewer roster was `general` (effort 3, then 1 for each later round).
-- Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised. Rounds 2, 3 and 4 found no new findings. Round 4 (reviewer-claude) also reread the full task diff against `5602d79`, because the round 3 reviewer was not independent of the fix author.
-- Record: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/merged.md`, and `review/round-4/merged.md`.
-
-## Parked
-
-2026-12-25 at verify: budget exhausted on verify--Fail-->implement
-
-No failing command output.
+- Outcome: `clean` after 5 rounds. Reviewer roster was `general` (effort 3, then 1 for each later round).
+- Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised. Rounds 2, 3, 4 and 5 found no new findings. Round 4 (reviewer-claude) also reread the full task diff against `5602d79`, because the round 3 reviewer was not independent of the fix author. Round 5 (reviewer-claude) checked the `d494a6d` merge of origin/master, which brought in task 181.
+- Record: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/merged.md`, `review/round-4/merged.md`, and `review/round-5/merged.md`.

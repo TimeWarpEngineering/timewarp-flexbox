@@ -6,111 +6,10 @@
 
 namespace TimeWarp.Flexbox.Tests.Algorithm;
 
+using FlexNode = TimeWarp.Flexbox.Node;
+
 public class FlexLineTests
 {
-  #region FlexLineRunningLayout - Equality
-
-  public void FlexLineRunningLayoutShouldBeEqualWhenAllValuesMatch()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new()
-    {
-      TotalFlexGrowFactors = 2.0f,
-      TotalFlexShrinkScaledFactors = 1.5f,
-      RemainingFreeSpace = 100f,
-      MainDim = 200f,
-      CrossDim = 50f
-    };
-
-    FlexLineRunningLayout secondFlexLineRunningLayout = new()
-    {
-      TotalFlexGrowFactors = 2.0f,
-      TotalFlexShrinkScaledFactors = 1.5f,
-      RemainingFreeSpace = 100f,
-      MainDim = 200f,
-      CrossDim = 50f
-    };
-
-    (firstFlexLineRunningLayout == secondFlexLineRunningLayout).ShouldBeTrue();
-    firstFlexLineRunningLayout.Equals(secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  public void FlexLineRunningLayoutShouldNotBeEqualWhenTotalFlexGrowFactorsDiffers()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { TotalFlexGrowFactors = 1.0f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { TotalFlexGrowFactors = 2.0f };
-
-    (firstFlexLineRunningLayout != secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  public void FlexLineRunningLayoutShouldNotBeEqualWhenTotalFlexShrinkScaledFactorsDiffers()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { TotalFlexShrinkScaledFactors = 1.0f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { TotalFlexShrinkScaledFactors = 2.0f };
-
-    (firstFlexLineRunningLayout != secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  public void FlexLineRunningLayoutShouldNotBeEqualWhenRemainingFreeSpaceDiffers()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { RemainingFreeSpace = 50f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { RemainingFreeSpace = 100f };
-
-    (firstFlexLineRunningLayout != secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  public void FlexLineRunningLayoutShouldNotBeEqualWhenMainDimDiffers()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { MainDim = 100f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { MainDim = 200f };
-
-    (firstFlexLineRunningLayout != secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  public void FlexLineRunningLayoutShouldNotBeEqualWhenCrossDimDiffers()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { CrossDim = 30f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { CrossDim = 60f };
-
-    (firstFlexLineRunningLayout != secondFlexLineRunningLayout).ShouldBeTrue();
-  }
-
-  #endregion
-
-  #region FlexLineRunningLayout - GetHashCode
-
-  public void FlexLineRunningLayoutShouldHaveSameHashCodeWhenEqual()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new()
-    {
-      TotalFlexGrowFactors = 2.0f,
-      TotalFlexShrinkScaledFactors = 1.5f,
-      RemainingFreeSpace = 100f,
-      MainDim = 200f,
-      CrossDim = 50f
-    };
-
-    FlexLineRunningLayout secondFlexLineRunningLayout = new()
-    {
-      TotalFlexGrowFactors = 2.0f,
-      TotalFlexShrinkScaledFactors = 1.5f,
-      RemainingFreeSpace = 100f,
-      MainDim = 200f,
-      CrossDim = 50f
-    };
-
-    firstFlexLineRunningLayout.GetHashCode().ShouldBe(secondFlexLineRunningLayout.GetHashCode());
-  }
-
-  public void FlexLineRunningLayoutShouldHaveDifferentHashCodeWhenDifferent()
-  {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { TotalFlexGrowFactors = 1.0f };
-    FlexLineRunningLayout secondFlexLineRunningLayout = new() { TotalFlexGrowFactors = 2.0f };
-
-    (firstFlexLineRunningLayout.GetHashCode() != secondFlexLineRunningLayout.GetHashCode()).ShouldBeTrue();
-  }
-
-  #endregion
-
   #region FlexLineRunningLayout - Default Values
 
   public void FlexLineRunningLayoutShouldHaveZeroDefaultValues()
@@ -132,7 +31,7 @@ public class FlexLineTests
   {
     FlexLine flexLine = new();
 
-    flexLine.ItemsInFlowReadOnlyCollection.Count.ShouldBe(0);
+    flexLine.ItemsInFlow.Count.ShouldBe(0);
   }
 
   public void FlexLineShouldHaveZeroSizeConsumedByDefault()
@@ -184,30 +83,28 @@ public class FlexLineTests
 
   #endregion
 
-  #region FlexLineRunningLayout - Object Equals
-
-  public void FlexLineRunningLayoutObjectEqualsShouldReturnTrueForEqualLayouts()
+  public void OversizedPendingChildStartsTheNextLineExactlyOnce()
   {
-    FlexLineRunningLayout firstFlexLineRunningLayout = new() { MainDim = 100f };
-    object layout2 = new FlexLineRunningLayout { MainDim = 100f };
+    FlexNode rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    rootNode.Style.FlexWrap = Wrap.Wrap;
+    FlexNode firstNode = new();
+    FlexNode secondNode = new();
+    rootNode.InsertChild(firstNode, 0);
+    rootNode.InsertChild(secondNode, 1);
+    firstNode.SetLayoutComputedFlexBasis(new FloatOptional(50f));
+    secondNode.SetLayoutComputedFlexBasis(new FloatOptional(120f));
+    LayoutableChildren.Enumerator enumerator = rootNode.LayoutLayoutableChildren.GetEnumerator();
 
-    firstFlexLineRunningLayout.Equals(layout2).ShouldBeTrue();
+    FlexLine firstFlexLine = FlexLine.CalculateFlexLine(
+        rootNode, Direction.LTR, 100f, 100f, 100f, 100f, ref enumerator, 0);
+    FlexLine secondFlexLine = FlexLine.CalculateFlexLine(
+        rootNode, Direction.LTR, 100f, 100f, 100f, 100f, ref enumerator, 1, firstFlexLine.PendingChildNode);
+
+    firstFlexLine.ItemsInFlow.Single().ShouldBeSameAs(firstNode);
+    firstFlexLine.PendingChildNode.ShouldBeSameAs(secondNode);
+    secondFlexLine.ItemsInFlow.Single().ShouldBeSameAs(secondNode);
+    secondFlexLine.PendingChildNode.ShouldBeNull();
+    secondFlexLine.SizeConsumed.ShouldBe(120f);
   }
-
-  public void FlexLineRunningLayoutObjectEqualsShouldReturnFalseForNull()
-  {
-    FlexLineRunningLayout flexLineRunningLayout = new() { MainDim = 100f };
-
-    flexLineRunningLayout.Equals(null).ShouldBeFalse();
-  }
-
-  public void FlexLineRunningLayoutObjectEqualsShouldReturnFalseForDifferentType()
-  {
-    FlexLineRunningLayout flexLineRunningLayout = new() { MainDim = 100f };
-    object other = "not a layout";
-
-    flexLineRunningLayout.Equals(other).ShouldBeFalse();
-  }
-
-  #endregion
 }

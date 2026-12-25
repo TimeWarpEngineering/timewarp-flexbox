@@ -216,7 +216,7 @@ public enum PositionType
   Absolute = 2
 }
 
-[OrdinalCount(7)]
+[OrdinalCount(4)]
 public enum Unit
 {
   Undefined = 0,
@@ -225,13 +225,7 @@ public enum Unit
 
   Percent = 2,
 
-  Auto = 3,
-
-  MaxContent = 4,
-
-  FitContent = 5,
-
-  Stretch = 6
+  Auto = 3
 }
 
 [OrdinalCount(3)]

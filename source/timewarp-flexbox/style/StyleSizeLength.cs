@@ -7,7 +7,8 @@
 #endregion
 
 #region Design
-// - Size-valued counterpart of StyleLength: adds keywords such as max-content, fit-content and stretch.
+// - Unlike Yoga, this port omits MaxContent, FitContent and Stretch as size values because
+//   flex layout does not implement their sizing behavior. Generated tests use Auto for them.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -42,15 +43,6 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   public static StyleSizeLength Auto => new(FloatOptional.Undefined, Unit.Auto);
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static StyleSizeLength MaxContent => new(FloatOptional.Undefined, Unit.MaxContent);
-
-  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static StyleSizeLength FitContent => new(FloatOptional.Undefined, Unit.FitContent);
-
-  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static StyleSizeLength Stretch => new(FloatOptional.Undefined, Unit.Stretch);
-
-  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static StyleSizeLength Undefined => new(FloatOptional.Undefined, Unit.Undefined);
 
   #endregion
@@ -61,12 +53,6 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   public FloatOptional Value { get; }
 
   public bool IsAuto => Unit == Unit.Auto;
-
-  public bool IsMaxContent => Unit == Unit.MaxContent;
-
-  public bool IsFitContent => Unit == Unit.FitContent;
-
-  public bool IsStretch => Unit == Unit.Stretch;
 
   public bool IsUndefined => Unit == Unit.Undefined;
 
@@ -86,7 +72,7 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
     {
       Unit.Point => Value,
       Unit.Percent => new FloatOptional(Value.Unwrap() * referenceLength * 0.01f),
-      Unit.Undefined or Unit.Auto or Unit.MaxContent or Unit.FitContent or Unit.Stretch => FloatOptional.Undefined,
+      Unit.Undefined or Unit.Auto => FloatOptional.Undefined,
       _ => FloatOptional.Undefined
     };
   }
@@ -123,9 +109,6 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
     {
       Unit.Undefined => "undefined",
       Unit.Auto => "auto",
-      Unit.MaxContent => "max-content",
-      Unit.FitContent => "fit-content",
-      Unit.Stretch => "stretch",
       Unit.Point => $"{Value.Unwrap()}pt",
       Unit.Percent => $"{Value.Unwrap()}%",
       _ => $"{Value} ({Unit})"

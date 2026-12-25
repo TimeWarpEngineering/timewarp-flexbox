@@ -19,8 +19,6 @@ internal static class Baseline
 {
   public static float CalculateBaseline(Node node)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     if (node.HasBaselineFunc)
     {
       float baseline = node.Baseline(
@@ -72,8 +70,6 @@ internal static class Baseline
 
   public static bool IsBaselineLayout(Node node)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     if (node.Style.FlexDirection.IsColumn())
     {
       return false;

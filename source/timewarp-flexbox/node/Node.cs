@@ -835,7 +835,7 @@ public sealed class Node
     Layout.ComputedFlexBasisGeneration = 0;
     Layout.GenerationCount = 0;
     Layout.NextCachedMeasurementsIndex = 0;
-    Layout.CachedLayoutCachedMeasurement = default;
+    Layout.CachedLayoutCachedMeasurement = CachedMeasurement.EmptyCachedMeasurement;
 
     foreach (PhysicalEdge physicalEdge in YogaEnums.Ordinals<PhysicalEdge>())
     {

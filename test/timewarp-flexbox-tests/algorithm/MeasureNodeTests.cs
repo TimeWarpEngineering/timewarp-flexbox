@@ -207,20 +207,6 @@ public class MeasureNodeTests
     node.Layout.GetMeasuredDimension(Dimension.Height).ShouldBe(20f);
   }
 
-  public void MeasureNodeWithMeasureFuncShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        MeasureNode.MeasureNodeWithMeasureFunc(
-            null!,
-            Direction.LTR,
-            availableWidth: 100f,
-            availableHeight: 100f,
-            widthSizingMode: SizingMode.FitContent,
-            heightSizingMode: SizingMode.FitContent,
-            ownerWidth: 100f,
-            ownerHeight: 100f));
-  }
-
   #endregion
 
   #region MeasureNodeWithoutChildren Tests
@@ -340,20 +326,6 @@ public class MeasureNodeTests
 
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(100f);
     node.Layout.GetMeasuredDimension(Dimension.Height).ShouldBe(10f);
-  }
-
-  public void MeasureNodeWithoutChildrenShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        MeasureNode.MeasureNodeWithoutChildren(
-            null!,
-            Direction.LTR,
-            availableWidth: 100f,
-            availableHeight: 100f,
-            widthSizingMode: SizingMode.FitContent,
-            heightSizingMode: SizingMode.FitContent,
-            ownerWidth: 100f,
-            ownerHeight: 100f));
   }
 
   #endregion
@@ -485,20 +457,6 @@ public class MeasureNodeTests
         ownerHeight: 80f);
 
     result.ShouldBeFalse();
-  }
-
-  public void MeasureNodeWithFixedSizeShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        MeasureNode.MeasureNodeWithFixedSize(
-            null!,
-            Direction.LTR,
-            availableWidth: 100f,
-            availableHeight: 80f,
-            widthSizingMode: SizingMode.StretchFit,
-            heightSizingMode: SizingMode.StretchFit,
-            ownerWidth: 100f,
-            ownerHeight: 80f));
   }
 
   #endregion

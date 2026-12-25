@@ -15,93 +15,9 @@ namespace TimeWarp.Flexbox.Tests.Algorithm;
 
 using FlexNode = TimeWarp.Flexbox.Node;
 
-public sealed class FlexBasisTests : IDisposable
+public sealed class FlexBasisTests
 {
-  private int MeasureCalls;
-
-  private bool MockCalculateLayoutInternal(
-      FlexNode node,
-      float availableWidth,
-      float availableHeight,
-      Direction ownerDirection,
-      SizingMode widthSizingMode,
-      SizingMode heightSizingMode,
-      float ownerWidth,
-      float ownerHeight,
-      bool performLayout,
-      int depth,
-      uint generationCount)
-  {
-    MeasureCalls++;
-    float width = widthSizingMode == SizingMode.StretchFit ? availableWidth : 50;
-    float height = heightSizingMode == SizingMode.StretchFit ? availableHeight : 50;
-
-    if (Comparison.IsUndefined(width))
-    {
-      width = 50;
-    }
-
-    if (Comparison.IsUndefined(height))
-    {
-      height = 50;
-    }
-
-    node.SetLayoutMeasuredDimension(width, Dimension.Width);
-    node.SetLayoutMeasuredDimension(height, Dimension.Height);
-
-    return true;
-  }
-
-  public FlexBasisTests()
-  {
-    FlexBasis.CalculateLayoutInternalFunc = MockCalculateLayoutInternal;
-  }
-
-  public void Dispose()
-  {
-    FlexBasis.CalculateLayoutInternalFunc = null;
-    GC.SuppressFinalize(this);
-  }
-
   #region ComputeFlexBasisForChild Tests
-
-  public void ComputeFlexBasisForChildShouldThrowForNullNode()
-  {
-    FlexNode childNode = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexBasis.ComputeFlexBasisForChild(
-            null!,
-            childNode,
-            100,
-            SizingMode.StretchFit,
-            100,
-            100,
-            100,
-            SizingMode.StretchFit,
-            Direction.LTR,
-            0,
-            1));
-  }
-
-  public void ComputeFlexBasisForChildShouldThrowForNullChild()
-  {
-    FlexNode node = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexBasis.ComputeFlexBasisForChild(
-            node,
-            null!,
-            100,
-            SizingMode.StretchFit,
-            100,
-            100,
-            100,
-            SizingMode.StretchFit,
-            Direction.LTR,
-            0,
-            1));
-  }
 
   public void ComputeFlexBasisForChildShouldUseExplicitFlexBasis()
   {
@@ -192,6 +108,12 @@ public sealed class FlexBasisTests : IDisposable
     node.Style.FlexDirection = FlexDirection.Row;
 
     FlexNode childNode = new();
+    int measureCalls = 0;
+    childNode.SetMeasureFunc((_, _, _, _, _) =>
+    {
+      measureCalls++;
+      return new YGSize(50f, 30f);
+    });
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
     childNode.ProcessDimensions();
@@ -211,7 +133,7 @@ public sealed class FlexBasisTests : IDisposable
 
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
     childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(50);
-    MeasureCalls.ShouldBe(1);
+    measureCalls.ShouldBe(1);
   }
 
   public void ComputeFlexBasisForChildShouldSetGenerationCount()
@@ -303,22 +225,6 @@ public sealed class FlexBasisTests : IDisposable
   #endregion
 
   #region ComputeFlexBasisForChildren Tests
-
-  public void ComputeFlexBasisForChildrenShouldThrowForNullNode()
-  {
-    Should.Throw<ArgumentNullException>(() =>
-        FlexBasis.ComputeFlexBasisForChildren(
-            null!,
-            200,
-            100,
-            SizingMode.StretchFit,
-            SizingMode.StretchFit,
-            Direction.LTR,
-            FlexDirection.Row,
-            false,
-            0,
-            1));
-  }
 
   public void ComputeFlexBasisForChildrenShouldReturnZeroForNodeWithNoChildren()
   {
@@ -602,33 +508,6 @@ public sealed class FlexBasisTests : IDisposable
   #endregion
 
   #region Edge Case Tests
-
-  public void ComputeFlexBasisForChildShouldThrowWhenDelegateNotSet()
-  {
-    FlexBasis.CalculateLayoutInternalFunc = null;
-
-    FlexNode node = new();
-    node.Style.FlexDirection = FlexDirection.Row;
-
-    FlexNode childNode = new();
-    node.InsertChild(childNode, 0);
-    childNode.Owner = node;
-    childNode.ProcessDimensions();
-
-    Should.Throw<YogaAssertException>(() =>
-        FlexBasis.ComputeFlexBasisForChild(
-            node,
-            childNode,
-            float.NaN,
-            SizingMode.MaxContent,
-            float.NaN,
-            200,
-            100,
-            SizingMode.MaxContent,
-            Direction.LTR,
-            0,
-            1));
-  }
 
   public void ComputeFlexBasisForChildShouldHandleRTLDirection()
   {

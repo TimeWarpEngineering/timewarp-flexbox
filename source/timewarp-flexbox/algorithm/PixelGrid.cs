@@ -69,8 +69,6 @@ internal static class PixelGrid
       double absoluteLeft,
       double absoluteTop)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     double pointScaleFactor = node.Config.PointScaleFactor;
 
     double nodeLeft = node.Layout.GetPosition(PhysicalEdge.Left);

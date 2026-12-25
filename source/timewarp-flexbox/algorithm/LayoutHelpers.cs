@@ -35,8 +35,6 @@ internal static class LayoutHelpers
       ref SizingMode sizingMode,
       ref float size)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     FloatOptional maxSizeFloatOptional =
         node.Style.ResolvedMaxDimension(direction, flexDirection.GetDimension(), ownerAxisSize, ownerWidth) +
         new FloatOptional(node.Style.ComputeMarginForAxis(flexDirection, ownerWidth));
@@ -78,8 +76,6 @@ internal static class LayoutHelpers
       float ownerDim,
       float ownerWidth)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     if (Comparison.IsUndefined(availableDim))
     {
       return float.NaN;
@@ -107,8 +103,6 @@ internal static class LayoutHelpers
 
   public static void ZeroOutLayoutRecursively(Node node)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     node.ResetLayoutResults();
     node.SetLayoutDimension(0, Dimension.Width);
     node.SetLayoutDimension(0, Dimension.Height);
@@ -124,8 +118,6 @@ internal static class LayoutHelpers
 
   public static void CleanupContentsNodesRecursively(Node node, bool didPerformLayout)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     if (!node.HasContentsChildren)
     {
       return;

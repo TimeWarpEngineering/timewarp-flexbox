@@ -1,14 +1,13 @@
 #region Purpose
-// Builds and runs every sample under samples/ and checks the files a sample declares.
+// Builds and runs every sample runfile under samples/ and checks the files a sample declares.
 #endregion
 #region Design
-// SampleDiscovery finds each runfile and project under samples/.
-// Each entry is built, then run, on every TFM it declares. No pin means one
-// build and run on the TFM MSBuild resolves (Directory.Build.props for a project).
-// Library projects are built only.
+// Build and run each discovered runfile using the SDK defaults, except
+// GeneratePackageOnBuild is false so a sample build cannot replace the package
+// from dev build.
 // dotnet build and dotnet run go through TimeWarp.Amuru Shell.Builder with a timeout.
 // --artifacts-path keeps compile output in a temp directory. A sibling verify-samples.args
-// may pass {out} and {outdir}; {out} must exist and be non-empty when the sample exits.
+// may pass {out}. {out} must exist and be non-empty when the sample exits.
 // The temp directory is deleted afterward so the working tree stays clean.
 // A build error, non-zero exit, timeout, or missing output sets the process exit code,
 // which stops dev workflow.
@@ -16,7 +15,7 @@
 
 namespace DevCli.Commands;
 
-[NuruRoute("verify-samples", Description = "Build and run every sample")]
+[NuruRoute("verify-samples", Description = "Build and run every sample runfile")]
 internal sealed class VerifySamplesCommand : ICommand<Unit>
 {
   internal sealed class Handler : IRequestHandler<VerifySamplesCommand, Unit>
@@ -54,7 +53,7 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
       List<SampleEntry> samples = SampleDiscovery.Discover(samplesDirectory);
       if (samples.Count == 0)
       {
-        Terminal.WriteErrorLine("verify-samples: samples/ has no runfiles or projects to verify.".Red());
+        Terminal.WriteErrorLine("verify-samples: samples/ has no runfiles to verify.".Red());
         SetExitCode(1);
         return Unit.Value;
       }
@@ -89,26 +88,7 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
     private async Task<bool> VerifySampleAsync(SampleEntry sampleEntry)
     {
-      if (sampleEntry.Frameworks.Length == 0)
-      {
-        return await VerifyFrameworkAsync(sampleEntry, framework: null);
-      }
-
-      foreach (string framework in sampleEntry.Frameworks)
-      {
-        if (!await VerifyFrameworkAsync(sampleEntry, framework))
-        {
-          return false;
-        }
-      }
-
-      return true;
-    }
-
-    private async Task<bool> VerifyFrameworkAsync(SampleEntry sampleEntry, string? framework)
-    {
       string relative = Path.GetRelativePath(RepoRoot, sampleEntry.EntryPath);
-      string label = framework ?? "default TFM";
       string scratch = Path.Combine(Path.GetTempPath(), "timewarp-flexbox-verify-samples", Guid.NewGuid().ToString("N"));
       string artifactsPath = Path.Combine(scratch, "artifacts");
       string outputDirectory = Path.Combine(scratch, "output");
@@ -118,32 +98,25 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
       try
       {
-        Terminal.WriteLine($"  Building {relative} ({label})...");
-        CommandOutput buildCommandOutput = await RunDotNetAsync(BuildArguments(sampleEntry, framework, artifactsPath), BuildTimeout);
-        if (!AcceptProcess(buildCommandOutput, relative, label, "build", BuildTimeout))
+        Terminal.WriteLine($"  Building {relative}...");
+        CommandOutput buildCommandOutput = await RunDotNetAsync(BuildArguments(sampleEntry, artifactsPath), BuildTimeout);
+        if (!AcceptProcess(buildCommandOutput, relative, "build", BuildTimeout))
         {
           return false;
-        }
-
-        if (!sampleEntry.RunAfterBuild)
-        {
-          Terminal.WriteLine($"  Built {relative} ({label}); library projects are not run.");
-          return true;
         }
 
         string[] applicationArguments = SampleDiscovery.BindArguments(
           sampleEntry.ArgumentTemplate,
           outputFile,
-          outputDirectory,
           out string[] expectedOutputs);
-        Terminal.WriteLine($"  Running {relative} ({label})...");
-        CommandOutput runCommandOutput = await RunDotNetAsync(RunArguments(sampleEntry, framework, artifactsPath, applicationArguments), RunTimeout);
-        if (!AcceptProcess(runCommandOutput, relative, label, "run", RunTimeout))
+        Terminal.WriteLine($"  Running {relative}...");
+        CommandOutput runCommandOutput = await RunDotNetAsync(RunArguments(sampleEntry, artifactsPath, applicationArguments), RunTimeout);
+        if (!AcceptProcess(runCommandOutput, relative, "run", RunTimeout))
         {
           return false;
         }
 
-        if (!CheckOutputs(relative, label, expectedOutputs))
+        if (!CheckOutputs(relative, expectedOutputs))
         {
           return false;
         }
@@ -151,7 +124,7 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
         string outputNote = expectedOutputs.Length == 0
           ? string.Empty
           : $", checked {expectedOutputs.Length} output file(s)";
-        Terminal.WriteLine($"  {relative} ({label}) ok{outputNote}");
+        Terminal.WriteLine($"  {relative} ok{outputNote}");
         return true;
       }
       finally
@@ -170,12 +143,12 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
         .CaptureAsync(CancellationToken);
     }
 
-    private bool AcceptProcess(CommandOutput commandOutput, string relative, string label, string action, TimeSpan timeout)
+    private bool AcceptProcess(CommandOutput commandOutput, string relative, string action, TimeSpan timeout)
     {
       if (commandOutput.TimedOut)
       {
         int seconds = (int)timeout.TotalSeconds;
-        Terminal.WriteErrorLine($"verify-samples: {relative} ({label}) {action} timed out after {seconds}s.".Red());
+        Terminal.WriteErrorLine($"verify-samples: {relative} {action} timed out after {seconds}s.".Red());
         WriteToolOutput(commandOutput);
         SetExitCode(CommandResult.TimeoutExitCode);
         return false;
@@ -183,7 +156,7 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
       if (!commandOutput.Success)
       {
-        Terminal.WriteErrorLine($"verify-samples: {relative} ({label}) {action} failed (exit {commandOutput.ExitCode}).".Red());
+        Terminal.WriteErrorLine($"verify-samples: {relative} {action} failed (exit {commandOutput.ExitCode}).".Red());
         WriteToolOutput(commandOutput);
         SetExitCode(commandOutput.ExitCode == 0 ? 1 : commandOutput.ExitCode);
         return false;
@@ -192,13 +165,13 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
       return true;
     }
 
-    private bool CheckOutputs(string relative, string label, string[] expectedOutputs)
+    private bool CheckOutputs(string relative, string[] expectedOutputs)
     {
       foreach (string expected in expectedOutputs)
       {
         if (!File.Exists(expected) || new FileInfo(expected).Length == 0)
         {
-          Terminal.WriteErrorLine($"verify-samples: {relative} ({label}) did not write expected output {expected}.".Red());
+          Terminal.WriteErrorLine($"verify-samples: {relative} did not write expected output {expected}.".Red());
           SetExitCode(1);
           return false;
         }
@@ -236,9 +209,9 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
       Environment.ExitCode = exitCode;
     }
 
-    private static List<string> BuildArguments(SampleEntry sampleEntry, string? framework, string artifactsPath)
+    private static List<string> BuildArguments(SampleEntry sampleEntry, string artifactsPath)
     {
-      List<string> arguments =
+      return
       [
         "build", sampleEntry.EntryPath,
         "-c", "Release",
@@ -246,23 +219,20 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
         "-p:GeneratePackageOnBuild=false",
         "-v", "q"
       ];
-      AppendFramework(arguments, framework);
-      return arguments;
     }
 
-    private static List<string> RunArguments(SampleEntry sampleEntry, string? framework, string artifactsPath, string[] applicationArguments)
+    private static List<string> RunArguments(SampleEntry sampleEntry, string artifactsPath, string[] applicationArguments)
     {
       List<string> arguments =
       [
         "run",
-        sampleEntry.IsRunfile ? "--file" : "--project",
+        "--file",
         sampleEntry.EntryPath,
         "-c", "Release",
         "--artifacts-path", artifactsPath,
         "--no-build",
         "--no-launch-profile"
       ];
-      AppendFramework(arguments, framework);
       if (applicationArguments.Length > 0)
       {
         arguments.Add("--");
@@ -270,17 +240,6 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
       }
 
       return arguments;
-    }
-
-    private static void AppendFramework(List<string> arguments, string? framework)
-    {
-      if (framework is null)
-      {
-        return;
-      }
-
-      arguments.Add("-f");
-      arguments.Add(framework);
     }
   }
 }

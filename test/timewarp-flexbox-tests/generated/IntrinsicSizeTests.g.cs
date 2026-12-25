@@ -538,7 +538,7 @@ public class IntrinsicSizeTests
     FlexNode rootNode = new(config);
     rootNode.Style.PositionType = PositionType.Absolute;
     rootNode.Style.FlexDirection = FlexDirection.Row;
-    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.MaxContent);
+    rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Auto);
     rootNode.Style.FlexWrap = Wrap.Wrap;
 
     FlexNode rootChild0Node = new(config);
@@ -610,7 +610,7 @@ public class IntrinsicSizeTests
 
     FlexNode rootChild0Node = new(config);
     rootChild0Node.Style.FlexDirection = FlexDirection.Row;
-    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Stretch);
+    rootChild0Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Auto);
     rootChild0Node.Style.FlexWrap = Wrap.Wrap;
     rootNode.InsertChild(rootChild0Node, 0);
 
@@ -689,7 +689,7 @@ public class IntrinsicSizeTests
 
     FlexNode rootNode = new(config);
     rootNode.Style.PositionType = PositionType.Absolute;
-    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.MaxContent);
+    rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Auto);
     rootNode.Style.FlexWrap = Wrap.Wrap;
 
     FlexNode rootChild0Node = new(config);
@@ -757,7 +757,7 @@ public class IntrinsicSizeTests
 
     FlexNode rootNode = new(config);
     rootNode.Style.PositionType = PositionType.Absolute;
-    rootNode.Style.FlexBasis = StyleSizeLength.MaxContent;
+    rootNode.Style.FlexBasis = StyleSizeLength.Auto;
     rootNode.Style.FlexWrap = Wrap.Wrap;
 
     FlexNode rootChild0Node = new(config);
@@ -828,7 +828,7 @@ public class IntrinsicSizeTests
     rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
 
     FlexNode rootChild0Node = new(config);
-    rootChild0Node.Style.FlexBasis = StyleSizeLength.Stretch;
+    rootChild0Node.Style.FlexBasis = StyleSizeLength.Auto;
     rootChild0Node.Style.FlexWrap = Wrap.Wrap;
     rootNode.InsertChild(rootChild0Node, 0);
 

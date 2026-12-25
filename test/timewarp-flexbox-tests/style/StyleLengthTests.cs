@@ -185,24 +185,6 @@ public class StyleSizeLengthTests
     styleSizeLength.IsAuto.ShouldBeTrue();
   }
 
-  public void MaxContentCreatesMaxContentValue()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.MaxContent;
-    styleSizeLength.IsMaxContent.ShouldBeTrue();
-  }
-
-  public void FitContentCreatesFitContentValue()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.FitContent;
-    styleSizeLength.IsFitContent.ShouldBeTrue();
-  }
-
-  public void StretchCreatesStretchValue()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.Stretch;
-    styleSizeLength.IsStretch.ShouldBeTrue();
-  }
-
   public void UndefinedCreatesUndefinedValue()
   {
     StyleSizeLength styleSizeLength = StyleSizeLength.Undefined;
@@ -227,27 +209,6 @@ public class StyleSizeLengthTests
     floatOptional.Unwrap().ShouldBe(100f);
   }
 
-  public void ResolveMaxContentReturnsUndefined()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.MaxContent;
-    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
-    floatOptional.IsUndefined.ShouldBeTrue();
-  }
-
-  public void ResolveFitContentReturnsUndefined()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.FitContent;
-    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
-    floatOptional.IsUndefined.ShouldBeTrue();
-  }
-
-  public void ResolveStretchReturnsUndefined()
-  {
-    StyleSizeLength styleSizeLength = StyleSizeLength.Stretch;
-    FloatOptional floatOptional = styleSizeLength.Resolve(200f);
-    floatOptional.IsUndefined.ShouldBeTrue();
-  }
-
   #endregion
 
   #region Equality
@@ -264,25 +225,6 @@ public class StyleSizeLengthTests
     StyleSizeLength aStyleSizeLength = StyleSizeLength.Points(100f);
     StyleSizeLength bStyleSizeLength = StyleSizeLength.Points(100.00005f);
     aStyleSizeLength.InexactEquals(bStyleSizeLength).ShouldBeTrue();
-  }
-
-  #endregion
-
-  #region ToString
-
-  public void ToStringMaxContentReturnsCorrectFormat()
-  {
-    StyleSizeLength.MaxContent.ToString().ShouldBe("max-content");
-  }
-
-  public void ToStringFitContentReturnsCorrectFormat()
-  {
-    StyleSizeLength.FitContent.ToString().ShouldBe("fit-content");
-  }
-
-  public void ToStringStretchReturnsCorrectFormat()
-  {
-    StyleSizeLength.Stretch.ToString().ShouldBe("stretch");
   }
 
   #endregion

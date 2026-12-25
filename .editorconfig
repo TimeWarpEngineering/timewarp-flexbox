@@ -61,9 +61,6 @@ dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:sil
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:silent
 
 # Expression-level preferences
-csharp_style_deconstructed_variable_declaration = true:suggestion
-csharp_style_inlined_variable_declaration = true:suggestion
-csharp_style_throw_expression = true:suggestion
 dotnet_style_coalesce_expression = true:suggestion
 dotnet_style_collection_initializer = true:suggestion
 dotnet_style_explicit_tuple_names = true:suggestion
@@ -124,7 +121,6 @@ csharp_style_prefer_switch_expression = true
 
 # "Null" checking preferences
 csharp_style_conditional_delegate_call = true:suggestion
-csharp_style_prefer_null_check_over_type_check = true:warning
 dotnet_style_prefer_null_check_over_type_check = true:warning
 
 # Roslynator specific rules
@@ -146,7 +142,6 @@ csharp_style_prefer_primary_constructors = false
 csharp_style_prefer_top_level_statements = false
 
 # Expression-level preferences
-csharp_prefer_simple_default_expression = true
 csharp_prefer_simple_default_expression = true:suggestion
 csharp_style_deconstructed_variable_declaration = true
 csharp_style_implicit_object_creation_when_type_is_apparent = true:warning
@@ -411,15 +406,6 @@ dotnet_diagnostic.RCS9001.severity = none # Use predefined type
 dotnet_diagnostic.RCS9002.severity = none # Use property instead of field.name
 dotnet_diagnostic.RCS9003.severity = none # Unnecessary conditional access
 
-# Global Usings Analyzer
-
-dotnet_diagnostic.globalusingsanalyzer0001.filename = GlobalUsings.cs
-dotnet_diagnostic.globalusingsanalyzer0002.enabled = true
-dotnet_diagnostic.globalusingsanalyzer0003.severity = warning
-
-# TWA002: Move XML documentation to markdown file
-dotnet_diagnostic.TWA002.severity = silent
-
 # IDE0290: Use primary constructor - disabled per project preference
 dotnet_diagnostic.IDE0290.severity = none
 # TW0007 file-level usings (TimeWarp.SourceGenerators)
@@ -439,9 +425,9 @@ package-pin-currency.ceiling = Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-rosly
 # splitting them invents boundaries the port does not have. max_lines is the recorded
 # count, so the build fails if a baselined file grows. Every other file keeps 500.
 [source/timewarp-flexbox/algorithm/AbsoluteLayout.cs]
-dotnet_diagnostic.TWA0038.max_lines = 550
+dotnet_diagnostic.TWA0038.max_lines = 531
 [source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs]
-dotnet_diagnostic.TWA0038.max_lines = 720
+dotnet_diagnostic.TWA0038.max_lines = 689
 [source/timewarp-flexbox/node/Node.cs]
 dotnet_diagnostic.TWA0038.max_lines = 861
 [source/timewarp-flexbox/style/Style.cs]
@@ -451,10 +437,10 @@ dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 857
 [test/timewarp-flexbox-tests/algorithm/FlexBasisTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 689
+dotnet_diagnostic.TWA0038.max_lines = 568
 [test/timewarp-flexbox-tests/algorithm/JustifyContentTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 560
+dotnet_diagnostic.TWA0038.max_lines = 514
 [test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 575
+dotnet_diagnostic.TWA0038.max_lines = 533
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 936

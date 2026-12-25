@@ -40,9 +40,6 @@ internal static class JustifyContent
       float availableInnerWidth,
       bool performLayout)
   {
-    ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(flexLine);
-
     Style style = node.Style;
 
     float leadingPaddingAndBorderMain = style.ComputeFlexStartPaddingAndBorder(
@@ -70,23 +67,17 @@ internal static class JustifyContent
           float occupiedSpaceByChildNodes =
               availableInnerMainDim - flexLine.FlexLineRunningLayout.RemainingFreeSpace;
 
-          FlexLineRunningLayout updatedFlexLineRunningLayout = flexLine.FlexLineRunningLayout;
-          updatedFlexLineRunningLayout.RemainingFreeSpace = Comparison.MaxOrDefined(
+          flexLine.FlexLineRunningLayout.RemainingFreeSpace = Comparison.MaxOrDefined(
               0.0f, minAvailableMainDim - occupiedSpaceByChildNodes);
-          flexLine.FlexLineRunningLayout = updatedFlexLineRunningLayout;
         }
         else
         {
-          FlexLineRunningLayout updatedFlexLineRunningLayout = flexLine.FlexLineRunningLayout;
-          updatedFlexLineRunningLayout.RemainingFreeSpace = 0;
-          flexLine.FlexLineRunningLayout = updatedFlexLineRunningLayout;
+          flexLine.FlexLineRunningLayout.RemainingFreeSpace = 0;
         }
       }
       else
       {
-        FlexLineRunningLayout updatedFlexLineRunningLayout = flexLine.FlexLineRunningLayout;
-        updatedFlexLineRunningLayout.RemainingFreeSpace = 0;
-        flexLine.FlexLineRunningLayout = updatedFlexLineRunningLayout;
+        flexLine.FlexLineRunningLayout.RemainingFreeSpace = 0;
       }
     }
 
@@ -108,21 +99,21 @@ internal static class JustifyContent
           leadingMainDim = flexLine.FlexLineRunningLayout.RemainingFreeSpace;
           break;
         case Justify.SpaceBetween:
-          if (flexLine.ItemsInFlowReadOnlyCollection.Count > 1)
+          if (flexLine.ItemsInFlow.Count > 1)
           {
             betweenMainDim += flexLine.FlexLineRunningLayout.RemainingFreeSpace /
-                (flexLine.ItemsInFlowReadOnlyCollection.Count - 1);
+                (flexLine.ItemsInFlow.Count - 1);
           }
 
           break;
         case Justify.SpaceEvenly:
           leadingMainDim = flexLine.FlexLineRunningLayout.RemainingFreeSpace /
-              (flexLine.ItemsInFlowReadOnlyCollection.Count + 1);
+              (flexLine.ItemsInFlow.Count + 1);
           betweenMainDim += leadingMainDim;
           break;
         case Justify.SpaceAround:
           leadingMainDim = 0.5f * flexLine.FlexLineRunningLayout.RemainingFreeSpace /
-              flexLine.ItemsInFlowReadOnlyCollection.Count;
+              flexLine.ItemsInFlow.Count;
           betweenMainDim += leadingMainDim * 2;
           break;
         case Justify.FlexStart:
@@ -131,27 +122,24 @@ internal static class JustifyContent
       }
     }
 
-    FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
+    ref FlexLineRunningLayout flexLineRunningLayout = ref flexLine.FlexLineRunningLayout;
     flexLineRunningLayout.MainDim = leadingPaddingAndBorderMain + leadingMainDim;
     flexLineRunningLayout.CrossDim = 0;
-    flexLine.FlexLineRunningLayout = flexLineRunningLayout;
 
     float maxAscentForCurrentLine = 0;
     float maxDescentForCurrentLine = 0;
     bool isNodeBaselineLayout = Baseline.IsBaselineLayout(node);
 
-    for (int i = 0; i < flexLine.ItemsInFlowReadOnlyCollection.Count; i++)
+    for (int i = 0; i < flexLine.ItemsInFlow.Count; i++)
     {
-      Node childNode = flexLine.ItemsInFlowReadOnlyCollection[i];
+      Node childNode = flexLine.ItemsInFlow[i];
       LayoutResults childLayoutResults = childNode.Layout;
 
       if (childNode.Style.FlexStartMarginIsAuto(mainAxisFlexDirection, direction) &&
           flexLine.FlexLineRunningLayout.RemainingFreeSpace > 0.0f)
       {
-        flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim += flexLine.FlexLineRunningLayout.RemainingFreeSpace /
             flexLine.NumberOfAutoMargins;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       if (performLayout)
@@ -162,26 +150,21 @@ internal static class JustifyContent
                 flexLine.FlexLineRunningLayout.MainDim);
       }
 
-      if (i != flexLine.ItemsInFlowReadOnlyCollection.Count - 1)
+      if (i != flexLine.ItemsInFlow.Count - 1)
       {
-        flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim += betweenMainDim;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       if (childNode.Style.FlexEndMarginIsAuto(mainAxisFlexDirection, direction) &&
           flexLine.FlexLineRunningLayout.RemainingFreeSpace > 0.0f)
       {
-        flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim += flexLine.FlexLineRunningLayout.RemainingFreeSpace /
             flexLine.NumberOfAutoMargins;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       bool canSkipFlex = !performLayout && crossDimSizingMode == SizingMode.StretchFit;
       if (canSkipFlex)
       {
-        flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim +=
             childNode.Style.ComputeMarginForAxis(mainAxisFlexDirection, availableInnerWidth) +
             BoundAxis.BoundAxisWithinMinAndMax(
@@ -192,11 +175,9 @@ internal static class JustifyContent
                 mainAxisOwnerSize,
                 ownerWidth).Unwrap();
         flexLineRunningLayout.CrossDim = availableInnerCrossDim;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
       else
       {
-        flexLineRunningLayout = flexLine.FlexLineRunningLayout;
         flexLineRunningLayout.MainDim +=
             childNode.DimensionWithMargin(mainAxisFlexDirection, availableInnerWidth);
 
@@ -221,11 +202,9 @@ internal static class JustifyContent
               childNode.DimensionWithMargin(crossAxisFlexDirection, availableInnerWidth));
         }
 
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
     }
 
-    flexLineRunningLayout = flexLine.FlexLineRunningLayout;
     flexLineRunningLayout.MainDim += trailingPaddingAndBorderMain;
 
     if (isNodeBaselineLayout)
@@ -233,6 +212,5 @@ internal static class JustifyContent
       flexLineRunningLayout.CrossDim = maxAscentForCurrentLine + maxDescentForCurrentLine;
     }
 
-    flexLine.FlexLineRunningLayout = flexLineRunningLayout;
   }
 }

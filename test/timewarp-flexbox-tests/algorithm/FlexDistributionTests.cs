@@ -10,124 +10,18 @@ using FlexNode = TimeWarp.Flexbox.Node;
 
 public class FlexDistributionTests
 {
-  #region DistributeFreeSpaceFirstPass - Null Argument Handling
-
-  public void DistributeFreeSpaceFirstPassShouldThrowOnNullFlexLine()
+  public void DistributingFreeSpaceLaysOutTheGrowingChild()
   {
-    Should.Throw<ArgumentNullException>(() =>
-        FlexDistribution.DistributeFreeSpaceFirstPass(
-            null!,
-            Direction.LTR,
-            FlexDirection.Row,
-            100f,
-            100f,
-            100f,
-            100f));
+    FlexNode rootNode = new();
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+    FlexNode childNode = new();
+    childNode.Style.FlexGrow = new FloatOptional(1f);
+    childNode.Style.FlexBasis = StyleSizeLength.Points(20f);
+    rootNode.InsertChild(childNode, 0);
+
+    CalculateLayout.Calculate(rootNode, 120f, 40f, Direction.LTR);
+
+    childNode.Layout.GetDimension(Dimension.Width).ShouldBe(120f);
+    childNode.Layout.GetDimension(Dimension.Height).ShouldBe(40f);
   }
-
-  #endregion
-
-  #region DistributeFreeSpaceSecondPass - Null Argument Handling
-
-  public void DistributeFreeSpaceSecondPassShouldThrowOnNullFlexLine()
-  {
-    FlexNode node = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexDistribution.DistributeFreeSpaceSecondPass(
-            null!,
-            node,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false,
-            SizingMode.StretchFit,
-            false,
-            0,
-            1));
-  }
-
-  public void DistributeFreeSpaceSecondPassShouldThrowOnNullNode()
-  {
-    FlexLine flexLine = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexDistribution.DistributeFreeSpaceSecondPass(
-            flexLine,
-            null!,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false,
-            SizingMode.StretchFit,
-            false,
-            0,
-            1));
-  }
-
-  #endregion
-
-  #region ResolveFlexibleLength - Null Argument Handling
-
-  public void ResolveFlexibleLengthShouldThrowOnNullNode()
-  {
-    FlexLine flexLine = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexDistribution.ResolveFlexibleLength(
-            null!,
-            flexLine,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false,
-            SizingMode.StretchFit,
-            false,
-            0,
-            1));
-  }
-
-  public void ResolveFlexibleLengthShouldThrowOnNullFlexLine()
-  {
-    FlexNode node = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexDistribution.ResolveFlexibleLength(
-            node,
-            null!,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false,
-            SizingMode.StretchFit,
-            false,
-            0,
-            1));
-  }
-
-  #endregion
 }
