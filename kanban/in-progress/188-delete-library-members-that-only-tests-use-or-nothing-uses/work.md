@@ -27,7 +27,7 @@ Delete library members that only tests use, or nothing uses.
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Checked task 174 recommendation T16 and findings RR-style-02, RR-style-05, RR-style-09 and RR-node-10 against this checkout. At Yoga d0396793b301, yoga/node/LayoutableChildren.h reads each child's style directly and backtracks after traversing display:contents. The C# iterator keeps those steps. Yoga's Style.h, LayoutResults.cpp and YGValue.h retain equality for upstream uses. This port drops the unused comparisons per T16. FloatOptional.h defaults to NaN.
@@ -69,3 +69,9 @@ The test command has no files parameter and none of these files has a standalone
 - `./bin/dev build` passed with zero warnings and zero errors.
 - `ComparisonTests.cs` has no standalone JARIBU_MULTI guard. `./bin/dev test --filter 'ComparisonTests.*'` passed all 18 cases, including tolerance and NaN comparisons.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.
+
+### Review disposition
+
+- Disposition: clean after 2 rounds, with one general reviewer (effort 3 in round 1, effort 2 in round 2).
+- Final counts: 0 bugs, 2 suggestions fixed (M1, M2), 0 nits, 0 open, 0 wontfix.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
