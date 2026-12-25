@@ -428,6 +428,47 @@ public class CalculateLayoutTests
   #endregion
 
   #region Generation Counter Tests
+
+  public void ParallelLayoutsOfSeparateTreesShouldMatchSerialLayouts()
+  {
+    const int TreeCount = 256;
+    FlexNode[] serial = [.. Enumerable.Range(0, TreeCount).Select(LayoutTree)];
+    FlexNode[] parallel = new FlexNode[TreeCount];
+    Parallel.For(0, TreeCount, index => parallel[index] = LayoutTree(index));
+
+    for (int index = 0; index < TreeCount; index++)
+    {
+      CompareLayout(serial[index], parallel[index]);
+      CompareLayout(serial[index].GetChild(0), parallel[index].GetChild(0));
+      CompareLayout(serial[index].GetChild(1), parallel[index].GetChild(1));
+    }
+
+    parallel.Select(node => node.Layout.GenerationCount).Distinct().Count().ShouldBe(TreeCount);
+
+    static FlexNode LayoutTree(int index)
+    {
+      FlexNode rootNode = new();
+      rootNode.Style.FlexDirection = FlexDirection.Row;
+      FlexNode fixedNode = new();
+      fixedNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(10 + index % 31));
+      FlexNode growingNode = new();
+      growingNode.Style.FlexGrow = new FloatOptional(1f);
+      rootNode.InsertChild(fixedNode, 0);
+      rootNode.InsertChild(growingNode, 1);
+
+      Direction direction = index % 2 == 0 ? Direction.LTR : Direction.RTL;
+      CalculateLayout.Calculate(rootNode, 100 + index, 50 + index % 17, direction);
+      return rootNode;
+    }
+
+    static void CompareLayout(FlexNode expectedNode, FlexNode actualNode)
+    {
+      actualNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(expectedNode.Layout.GetPosition(PhysicalEdge.Left));
+      actualNode.Layout.GetPosition(PhysicalEdge.Top).ShouldBe(expectedNode.Layout.GetPosition(PhysicalEdge.Top));
+      actualNode.Layout.GetDimension(Dimension.Width).ShouldBe(expectedNode.Layout.GetDimension(Dimension.Width));
+      actualNode.Layout.GetDimension(Dimension.Height).ShouldBe(expectedNode.Layout.GetDimension(Dimension.Height));
+    }
+  }
   public void CalculateLayoutShouldWorkWithMultipleCallsUpdatingGenerationCount()
   {
     FlexNode rootNode = new();
