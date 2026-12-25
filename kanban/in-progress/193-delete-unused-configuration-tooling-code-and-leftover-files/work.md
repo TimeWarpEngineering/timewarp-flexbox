@@ -8,6 +8,7 @@
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:58:48Z
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae27-a6a5-7861-afae-36d051cae4d1, max-turns 500, Done — 2026-12-25T17:15:42Z
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae3a-a018-7640-81e0-b09106c2eff1, max-turns 500, Done — 2026-12-25T17:45:24Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:56:19Z
 
 ## Goal (implementer restatement)
 
