@@ -15,11 +15,11 @@ Many members of the layout engine are public by accident.
 
 ## Checklist
 
-- [ ] **Change:** make the listed members of `Node`, `LayoutResults`, and `Style` internal, including the 38 layout
+- [x] **Change:** make the listed members of `Node`, `LayoutResults`, and `Style` internal, including the 38 layout
       queries on `Style`. `MarkDirtyAndPropagate` stays public, because a node whose measured content changes has no
       other way to ask for a new layout.
-- [ ] **Keep public:** the computed results that callers read. `timewarp-tui` reads them through `Node.Layout`.
-- [ ] **Check:** add a public API baseline, so that each new public member is a deliberate choice.
+- [x] **Keep public:** the computed results that callers read. `timewarp-tui` reads them through `Node.Layout`.
+- [x] **Check:** add a public API baseline, so that each new public member is a deliberate choice.
 
 ## Constraints
 
