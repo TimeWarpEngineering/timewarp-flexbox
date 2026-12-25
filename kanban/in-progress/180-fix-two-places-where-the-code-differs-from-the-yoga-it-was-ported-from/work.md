@@ -23,6 +23,9 @@ The first build reported TWA0038 because LayoutHelpersTests.cs was already at it
 - 2026-12-26, implement-fix: verify failed because the line-cap baseline had grown against current origin/master. Merged origin/master and kept only shrinks. The WebFlexBasis regression test now sets the immutable config from task 184.
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae29-3f1a-7111-a7de-3667a809bda7, max-turns 500, Done — 2026-12-25T17:17:57Z
 
+- 2026-12-26, resumed verification at ca0c96e. Both fixes match Yoga d0396793b301. The only line-cap difference from origin/master removes LayoutHelpersTests.cs. No further product edits were needed.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:31:38Z
+
 ## Results
 
 The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes current origin/master, and the line-cap baseline only shrinks. LayoutHelpersTests.cs is 389 lines and stays out of the baseline. Node.cs stays at master's 866, NodeTests.cs at 647, ConfigTests.cs at 329, and LayoutResultsTests.cs at 498.
@@ -96,6 +99,16 @@ Verify failed because the baseline had grown against origin/master: ConfigTests.
 - LayoutResultsTests.cs — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 37 tests.
 - `ganda repo audit --fix` on the product merge passed 45 checks with 0 failures and 1 warning: task 193 is a live walk and is off origin-home. It changed nothing.
 - `ganda repo audit --fix` after the kitchen-only lands passed 46 checks with 0 failures and 0 warnings. It changed nothing.
+
+### Resumed verification on 2026-12-26
+
+The three Fixie files lack standalone runfile guards. The CLI supports class filters and CI runs the full suite.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed all 8 tests.
+- LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed all 23 tests.
+- RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed all 5 tests.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one warning about the separate live walk for task 191. It changed nothing.
 
 ## Review
 
