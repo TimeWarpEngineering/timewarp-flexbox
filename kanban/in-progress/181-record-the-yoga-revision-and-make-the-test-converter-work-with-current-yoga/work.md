@@ -12,6 +12,7 @@
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:38:43Z
 - Implement oracle: implementer-grok merged origin/master through the event-system removal and kept the PortRevision link — 2026-12-25
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae15-2352-7d80-a605-e72bfdb6ec7d, max-turns 500, Done — 2026-12-25T17:12:20Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:49Z
 
 ## Goal (implementer restatement)
 
@@ -26,6 +27,10 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Run the tests that cover the merged files, commit and push.
 - The findings of the earlier reviews are fixed, so do not reopen them unless the merge brings one back.
 
+- First merge origin/master into the task branch and resolve those two files: keep the lower limits of origin/master, keep this task's removal of the limits for the old generated .cs files, and add no new or higher limits.
+- Run the tests that cover the merged files, commit and push.
+- The earlier review findings are fixed and approved, so do not reopen them unless the merge brings one back.
+
 ## Constraints
 
 - Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
@@ -38,6 +43,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 4: Blocked — open M5, M6
 - Round 5: Done
 - Round 6: Done
+- Round 7: Blocked — open M6, M7
 ## Notes
 
 Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
@@ -70,12 +76,15 @@ Round 5, roster `general`, effort 3, reviewed 01c52ab: clean, 0 open. Final coun
 
 Round 6, roster `general`, effort 1, reviewed d4f131a: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The three later merges of origin/master brought no finding back. The goal restatement matches the task, so there is no misread. Details are in `review/round-6/`.
 
+Round 7, roster `general`, effort 1, reviewed ac0b5ae: fix pass needed for M6 and M7. The merges of origin/master caused both. Counts are 5 fixed and 2 open (1 bug, 1 nit). The goal restatement matches the task, so there is no misread. Details are in `review/round-7/`.
+
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, fixed): the converter says task 175's fixes are ported. PR #37 merged as fe05826, so this is now true.
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 - M5 (suggestion, fixed): AGENTS.md links to the converter and names PortRevision.
-- M6 (nit, fixed): removed both stale algorithm test overrides from .editorconfig.
+- M6 (nit, open again): both stale algorithm test overrides were removed from .editorconfig, and merge 3284054 put them back.
+- M7 (bug, open): the converter emits `config.SetErrata` and `config.SetExperimentalFeatureEnabled`, which task 184 deleted, so suites generated from current Yoga do not compile.
 
 ### How to validate
 
@@ -163,8 +172,34 @@ Merged origin/master at 190759d into task 181. Preserved task 177’s porting gu
 - The line-cap baseline matches origin/master on every shared path and omits the generated `*.cs` limits. Node.cs is 866 lines. NodeTests.cs is 647. ConfigTests.cs is 329 and LayoutResultsTests.cs is 498, both under the default 500, so they are not in the baseline. FlexDistributionTests.cs stays at 133 lines with no override.
 - `ganda repo audit --fix` passed 45 checks, with zero failures and one informational warning that task 188’s live walk is off origin-home.
 
+### Resume after task 188
+
+Merged origin/master at edafd87. Smoke by comparing the line limits in both files against that commit. Expect only the same 16 generated paths removed and no increased limits. Verified. The CLI has no test files parameter and these Fixie files lack the standalone guard. CI runs them. The focused filters below ran sequentially and may also match other classes with the same suffix.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `BaselineTests.cs` — `./bin/dev test --filter 'BaselineTests.*'` passed 30.
+- `FlexFreeSpaceTests.cs` — `./bin/dev test --filter 'FlexFreeSpaceTests.*'` passed 12.
+- `OrdinalsTests.cs` — `./bin/dev test --filter 'OrdinalsTests.*'` passed 4.
+- `YGEnumsTests.cs` — `./bin/dev test --filter 'YGEnumsTests.*'` passed 29.
+- `CloneNodeTests.cs` — `./bin/dev test --filter 'CloneNodeTests.*'` passed 3.
+- `DefaultValuesTests.cs` — `./bin/dev test --filter 'DefaultValuesTests.*'` passed 4.
+- `LayoutResultsTests.cs` — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 24.
+- `LayoutableChildrenTests.cs` — `./bin/dev test --filter 'LayoutableChildrenTests.*'` passed 13.
+- `NodeTests.cs` — `./bin/dev test --filter 'NodeTests.*'` passed 66.
+- `PersistenceTests.cs` — `./bin/dev test --filter 'PersistenceTests.*'` passed 4.
+- `ComparisonTests.cs` — `./bin/dev test --filter 'ComparisonTests.*'` passed 18.
+- `StyleLengthTests.cs` — `./bin/dev test --filter 'StyleLengthTests.*'` passed 20 and `./bin/dev test --filter 'StyleSizeLengthTests.*'` passed 18.
+- `StyleTests.cs` — `./bin/dev test --filter 'StyleTests.*'` passed 19.
+- Task 188 deleted YGValueTests.cs. Its replacement StyleLengthTests filter passed above.
+- `./bin/dev test --filter 'Generated.*'` passed all 542 tests across the 25 files listed above.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one informational warning about active walks for tasks 191 and 192.
+
 ## Parked
 
 2026-12-25 at verify: The task branch still conflicts with origin/master (75d45694e) in .editorconfig, .tools/timewarp/ganda/audit/line-cap-baseline.json, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
 
 No failing command output.
+
+## Blocked
+
+2026-12-25: 7 rounds, M6, M7 still open (raise --review-rounds or mark findings fixed or wontfix in review/round-7/verdict.json)
