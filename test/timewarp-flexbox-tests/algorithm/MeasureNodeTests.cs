@@ -19,14 +19,12 @@ public class MeasureNodeTests
   public void MeasureNodeWithMeasureFuncShouldCallMeasureFunction()
   {
     FlexNode node = new();
-    bool measureCalled = false;
+    int measureCalls = 0;
     node.SetMeasureFunc((_, _, _, _, _) =>
     {
-      measureCalled = true;
+      measureCalls++;
       return new YGSize(50f, 30f);
     });
-
-    LayoutData layoutData = new();
 
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
@@ -36,12 +34,9 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
-    measureCalled.ShouldBeTrue();
-    layoutData.MeasureCallbacks.ShouldBe(1);
+    measureCalls.ShouldBe(1);
   }
 
   public void MeasureNodeWithMeasureFuncShouldSetMeasuredDimensions()
@@ -50,8 +45,6 @@ public class MeasureNodeTests
     node.SetMeasureFunc((_, _, _, _, _) =>
         new YGSize(50f, 30f));
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -60,9 +53,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(50f);
     node.Layout.GetMeasuredDimension(Dimension.Height).ShouldBe(30f);
@@ -87,8 +78,6 @@ public class MeasureNodeTests
       return new YGSize(50f, 30f);
     });
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -97,9 +86,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
     receivedWidth.ShouldBe(80f);
     receivedHeight.ShouldBe(80f);
@@ -123,8 +110,6 @@ public class MeasureNodeTests
     node.SetMeasureFunc((_, _, _, _, _) =>
         new YGSize(50f, 30f));
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -133,9 +118,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 200f,
-        ownerHeight: 200f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 200f);
 
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(80f);
     node.Layout.GetMeasuredDimension(Dimension.Height).ShouldBe(60f);
@@ -158,8 +141,6 @@ public class MeasureNodeTests
       return new YGSize(50f, 30f);
     });
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -168,9 +149,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.MaxContent,
         heightSizingMode: SizingMode.MaxContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
     Comparison.IsUndefined(receivedWidth).ShouldBeTrue();
     Comparison.IsUndefined(receivedHeight).ShouldBeTrue();
@@ -191,8 +170,6 @@ public class MeasureNodeTests
       return new YGSize(50f, 30f);
     });
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -201,9 +178,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.StretchFit,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
     receivedWidthMeasureMode.ShouldBe(MeasureMode.Exactly);
     receivedHeightMeasureMode.ShouldBe(MeasureMode.AtMost);
@@ -218,8 +193,6 @@ public class MeasureNodeTests
     node.SetMeasureFunc((_, _, _, _, _) =>
         new YGSize(50f, 50f));
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.LTR,
@@ -228,42 +201,14 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 200f,
-        ownerHeight: 200f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 200f);
 
     node.Layout.GetMeasuredDimension(Dimension.Width).ShouldBe(100f);
     node.Layout.GetMeasuredDimension(Dimension.Height).ShouldBe(20f);
   }
 
-  public void MeasureNodeWithMeasureFuncShouldTrackLayoutPassReason()
-  {
-    FlexNode node = new();
-    node.SetMeasureFunc((_, _, _, _, _) =>
-        new YGSize(50f, 30f));
-
-    LayoutData layoutData = new();
-
-    MeasureNode.MeasureNodeWithMeasureFunc(
-        node,
-        Direction.LTR,
-        availableWidth: 100f,
-        availableHeight: 100f,
-        widthSizingMode: SizingMode.FitContent,
-        heightSizingMode: SizingMode.FitContent,
-        ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.FlexMeasure);
-
-    layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.FlexMeasure).ShouldBe(1);
-    layoutData.GetMeasureCallbackReasonCount(LayoutPassReason.Initial).ShouldBe(0);
-  }
-
   public void MeasureNodeWithMeasureFuncShouldThrowForNullNode()
   {
-    LayoutData layoutData = new();
-
     Should.Throw<ArgumentNullException>(() =>
         MeasureNode.MeasureNodeWithMeasureFunc(
             null!,
@@ -273,29 +218,7 @@ public class MeasureNodeTests
             widthSizingMode: SizingMode.FitContent,
             heightSizingMode: SizingMode.FitContent,
             ownerWidth: 100f,
-            ownerHeight: 100f,
-            layoutMarkerLayoutData: layoutData,
-            layoutPassReason: LayoutPassReason.Initial));
-  }
-
-  public void MeasureNodeWithMeasureFuncShouldThrowForNullLayoutData()
-  {
-    FlexNode node = new();
-    node.SetMeasureFunc((_, _, _, _, _) =>
-        new YGSize(50f, 30f));
-
-    Should.Throw<ArgumentNullException>(() =>
-        MeasureNode.MeasureNodeWithMeasureFunc(
-            node,
-            Direction.LTR,
-            availableWidth: 100f,
-            availableHeight: 100f,
-            widthSizingMode: SizingMode.FitContent,
-            heightSizingMode: SizingMode.FitContent,
-            ownerWidth: 100f,
-            ownerHeight: 100f,
-            layoutMarkerLayoutData: null!,
-            layoutPassReason: LayoutPassReason.Initial));
+            ownerHeight: 100f));
   }
 
   #endregion
@@ -598,8 +521,6 @@ public class MeasureNodeTests
       return new YGSize(50f, 30f);
     });
 
-    LayoutData layoutData = new();
-
     MeasureNode.MeasureNodeWithMeasureFunc(
         node,
         Direction.RTL,
@@ -608,9 +529,7 @@ public class MeasureNodeTests
         widthSizingMode: SizingMode.FitContent,
         heightSizingMode: SizingMode.FitContent,
         ownerWidth: 100f,
-        ownerHeight: 100f,
-        layoutMarkerLayoutData: layoutData,
-        layoutPassReason: LayoutPassReason.Initial);
+        ownerHeight: 100f);
 
     receivedWidth.ShouldBe(70f);
   }

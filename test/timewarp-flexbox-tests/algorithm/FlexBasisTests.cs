@@ -17,7 +17,9 @@ using FlexNode = TimeWarp.Flexbox.Node;
 
 public sealed class FlexBasisTests : IDisposable
 {
-  private static bool MockCalculateLayoutInternal(
+  private int MeasureCalls;
+
+  private bool MockCalculateLayoutInternal(
       FlexNode node,
       float availableWidth,
       float availableHeight,
@@ -27,11 +29,10 @@ public sealed class FlexBasisTests : IDisposable
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason layoutPassReason,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
+    MeasureCalls++;
     float width = widthSizingMode == SizingMode.StretchFit ? availableWidth : 50;
     float height = heightSizingMode == SizingMode.StretchFit ? availableHeight : 50;
 
@@ -48,7 +49,6 @@ public sealed class FlexBasisTests : IDisposable
     node.SetLayoutMeasuredDimension(width, Dimension.Width);
     node.SetLayoutMeasuredDimension(height, Dimension.Height);
 
-    layoutMarkerLayoutData.Measures++;
     return true;
   }
 
@@ -68,7 +68,6 @@ public sealed class FlexBasisTests : IDisposable
   public void ComputeFlexBasisForChildShouldThrowForNullNode()
   {
     FlexNode childNode = new();
-    LayoutData layoutData = new();
 
     Should.Throw<ArgumentNullException>(() =>
         FlexBasis.ComputeFlexBasisForChild(
@@ -81,7 +80,6 @@ public sealed class FlexBasisTests : IDisposable
             100,
             SizingMode.StretchFit,
             Direction.LTR,
-            layoutData,
             0,
             1));
   }
@@ -89,7 +87,6 @@ public sealed class FlexBasisTests : IDisposable
   public void ComputeFlexBasisForChildShouldThrowForNullChild()
   {
     FlexNode node = new();
-    LayoutData layoutData = new();
 
     Should.Throw<ArgumentNullException>(() =>
         FlexBasis.ComputeFlexBasisForChild(
@@ -102,28 +99,6 @@ public sealed class FlexBasisTests : IDisposable
             100,
             SizingMode.StretchFit,
             Direction.LTR,
-            layoutData,
-            0,
-            1));
-  }
-
-  public void ComputeFlexBasisForChildShouldThrowForNullLayoutData()
-  {
-    FlexNode node = new();
-    FlexNode childNode = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexBasis.ComputeFlexBasisForChild(
-            node,
-            childNode,
-            100,
-            SizingMode.StretchFit,
-            100,
-            100,
-            100,
-            SizingMode.StretchFit,
-            Direction.LTR,
-            null!,
             0,
             1));
   }
@@ -138,8 +113,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -150,7 +123,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
@@ -169,8 +141,6 @@ public sealed class FlexBasisTests : IDisposable
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -181,7 +151,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
@@ -200,8 +169,6 @@ public sealed class FlexBasisTests : IDisposable
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -212,7 +179,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
@@ -230,8 +196,6 @@ public sealed class FlexBasisTests : IDisposable
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -242,13 +206,12 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.MaxContent,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
     childNode.Layout.ComputedFlexBasis.IsDefined.ShouldBeTrue();
     childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(50);
-    layoutData.Measures.ShouldBe(1);
+    MeasureCalls.ShouldBe(1);
   }
 
   public void ComputeFlexBasisForChildShouldSetGenerationCount()
@@ -261,7 +224,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
     uint generationCount = 42;
 
     FlexBasis.ComputeFlexBasisForChild(
@@ -274,7 +236,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         generationCount);
 
@@ -291,8 +252,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -303,7 +262,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
@@ -325,8 +283,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -337,7 +293,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
@@ -351,8 +306,6 @@ public sealed class FlexBasisTests : IDisposable
 
   public void ComputeFlexBasisForChildrenShouldThrowForNullNode()
   {
-    LayoutData layoutData = new();
-
     Should.Throw<ArgumentNullException>(() =>
         FlexBasis.ComputeFlexBasisForChildren(
             null!,
@@ -363,26 +316,6 @@ public sealed class FlexBasisTests : IDisposable
             Direction.LTR,
             FlexDirection.Row,
             false,
-            layoutData,
-            0,
-            1));
-  }
-
-  public void ComputeFlexBasisForChildrenShouldThrowForNullLayoutData()
-  {
-    FlexNode node = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        FlexBasis.ComputeFlexBasisForChildren(
-            node,
-            200,
-            100,
-            SizingMode.StretchFit,
-            SizingMode.StretchFit,
-            Direction.LTR,
-            FlexDirection.Row,
-            false,
-            null!,
             0,
             1));
   }
@@ -390,7 +323,6 @@ public sealed class FlexBasisTests : IDisposable
   public void ComputeFlexBasisForChildrenShouldReturnZeroForNodeWithNoChildren()
   {
     FlexNode node = new();
-    LayoutData layoutData = new();
 
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
@@ -401,7 +333,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -428,8 +359,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(child3Node, 2);
     child3Node.Owner = node;
 
-    LayoutData layoutData = new();
-
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -439,7 +368,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -467,8 +395,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(child2Node, 2);
     child2Node.Owner = node;
 
-    LayoutData layoutData = new();
-
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -478,7 +404,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -506,8 +431,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(child2Node, 2);
     child2Node.Owner = node;
 
-    LayoutData layoutData = new();
-
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -517,7 +440,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -536,8 +458,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(flexChildNode, 0);
     flexChildNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -547,7 +467,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -574,8 +493,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(flexChild2Node, 1);
     flexChild2Node.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -585,7 +502,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -605,8 +521,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -616,7 +530,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         false,
-        layoutData,
         0,
         1);
 
@@ -637,8 +550,6 @@ public sealed class FlexBasisTests : IDisposable
     hiddenChildNode.SetLayoutMeasuredDimension(500, Dimension.Width);
     hiddenChildNode.SetLayoutMeasuredDimension(500, Dimension.Height);
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChildren(
         node,
         300,
@@ -648,7 +559,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Row,
         true,
-        layoutData,
         0,
         1);
 
@@ -674,8 +584,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(child2Node, 1);
     child2Node.Owner = node;
 
-    LayoutData layoutData = new();
-
     float result = FlexBasis.ComputeFlexBasisForChildren(
         node,
         100,
@@ -685,7 +593,6 @@ public sealed class FlexBasisTests : IDisposable
         Direction.LTR,
         FlexDirection.Column,
         false,
-        layoutData,
         0,
         1);
 
@@ -708,8 +615,6 @@ public sealed class FlexBasisTests : IDisposable
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
-    LayoutData layoutData = new();
-
     Should.Throw<YogaAssertException>(() =>
         FlexBasis.ComputeFlexBasisForChild(
             node,
@@ -721,7 +626,6 @@ public sealed class FlexBasisTests : IDisposable
             100,
             SizingMode.MaxContent,
             Direction.LTR,
-            layoutData,
             0,
             1));
   }
@@ -736,8 +640,6 @@ public sealed class FlexBasisTests : IDisposable
     node.InsertChild(childNode, 0);
     childNode.Owner = node;
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -748,7 +650,6 @@ public sealed class FlexBasisTests : IDisposable
         100,
         SizingMode.StretchFit,
         Direction.RTL,
-        layoutData,
         0,
         1);
 
@@ -768,8 +669,6 @@ public sealed class FlexBasisTests : IDisposable
     childNode.Owner = node;
     childNode.ProcessDimensions();
 
-    LayoutData layoutData = new();
-
     FlexBasis.ComputeFlexBasisForChild(
         node,
         childNode,
@@ -780,7 +679,6 @@ public sealed class FlexBasisTests : IDisposable
         300,
         SizingMode.StretchFit,
         Direction.LTR,
-        layoutData,
         0,
         1);
 
