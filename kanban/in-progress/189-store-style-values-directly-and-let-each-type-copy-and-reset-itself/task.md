@@ -12,13 +12,13 @@ Style values go through a pool, handles and a small buffer. Storing them directl
 
 ## Checklist
 
-- [ ] **First:** give `StyleLength` and `StyleSizeLength` one rule for equality and formatting. The setters use that
+- [x] **First:** give `StyleLength` and `StyleSizeLength` one rule for equality and formatting. The setters use that
       equality to decide whether a value changed.
-- [ ] **Then:** store the values directly in `Style`, and delete `SmallValueBuffer`, `StyleValueHandle`,
+- [x] **Then:** store the values directly in `Style`, and delete `SmallValueBuffer`, `StyleValueHandle`,
       `StyleValuePool`, and their tests. Record the choice in the Design region of `Style.cs`.
-- [ ] **Then:** replace the enum count attribute with constants. Move copy and reset into `Style` and `LayoutResults`.
+- [x] **Then:** replace the enum count attribute with constants. Move copy and reset into `Style` and `LayoutResults`.
       Use one helper for the eleven enum setters.
-- [ ] **Tests:** set every property to a non-default value, then check that the node became dirty and that clone and
+- [x] **Tests:** set every property to a non-default value, then check that the node became dirty and that clone and
       reset are correct.
 
 ## Constraints
