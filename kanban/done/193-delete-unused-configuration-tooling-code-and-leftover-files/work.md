@@ -96,9 +96,3 @@ The merged baseline passed the line-cap check. No further product edits were nee
 - Outcome: `clean` after 5 rounds. Reviewer roster was `general` (effort 3, then 1 for each later round).
 - Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised. Rounds 2, 3, 4 and 5 found no new findings. Round 4 (reviewer-claude) also reread the full task diff against `5602d79`, because the round 3 reviewer was not independent of the fix author. Round 5 (reviewer-claude) checked the `d494a6d` merge of origin/master, which brought in task 181.
 - Record: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/merged.md`, `review/round-4/merged.md`, and `review/round-5/merged.md`.
-
-## Parked
-
-2026-12-25 at verify: budget exhausted on verify--Fail-->implement
-
-No failing command output.
