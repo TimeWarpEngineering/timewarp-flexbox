@@ -37,9 +37,11 @@ Round 2 fix pass repeated the converter smoke runs after switching to Amuru. No 
 
 Fix pass 4 resolved both line-cap findings. PR #37 merged as fe05826 after this branch diverged. Applied the product, tests and baseline changes from 2b0b106 together to keep coverage intact. This also resolves the timing concern in M3.
 
+Fix pass 5 brought over the root instructions from origin/master without merging.
+
 ## Results
 
-Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. Link the porting instructions to PortRevision and restore the 500-line limit for two algorithm test files. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
 
 ### Review disposition
 
@@ -55,15 +57,17 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, fixed): the converter says task 175's fixes are ported. PR #37 merged as fe05826, so this is now true.
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
-- M5 (suggestion, open): `AGENTS.md` on master tells task 181 to replace its temporary Yoga revision link, and this branch does not.
-- M6 (nit, open): `.editorconfig` still allows 622 and 554 lines for two test files whose baseline entries this branch removes.
+- M5 (suggestion, fixed): AGENTS.md links to the converter and names PortRevision.
+- M6 (nit, fixed): removed both stale algorithm test overrides from .editorconfig.
 
 ### How to validate
 
+- Smoke by following the relative link in AGENTS.md. Expect the converter to define PortRevision. Verified.
+
 - Smoke with `git diff --exit-code fe05826 -- source test/timewarp-flexbox-tests/algorithm`. Expect no differences. Verified against origin/master at 0e5dea4.
-- Fix pass 4 repeated the build below with zero warnings and errors. These Fixie tests compiled and lack the standalone `#if !JARIBU_MULTI` guard. Expect CI to run each.
-  - `CalculateLayoutTests.cs` — compiled, CI execution pending.
-  - `FlexDistributionTests.cs` — compiled, CI execution pending.
+- These Fixie tests lack the standalone guard. Fix pass 5 used separate filters from test/timewarp-flexbox-tests because Fixie rejected repeated --tests arguments.
+  - `CalculateLayoutTests.cs` — `dotnet fixie --tests "CalculateLayoutTests.*"` passed 22 tests.
+  - `FlexDistributionTests.cs` — `dotnet fixie --tests "FlexDistributionTests.*"` passed 5 tests.
   - `FlexFreeSpaceTests.cs` — compiled, CI execution pending.
 
 - Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- /nonexistent-yoga` and repeat with `--check` before the path. Expect Git's fatal diagnostic and the converter's HEAD error with exit 1. Both passed.
@@ -72,7 +76,7 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 
 - Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- --check "$YOGA"` at the recorded baseline. Expect exit 0 with 542 converted and 47 skipped. Passed.
 - Smoke with `--check "$YOGA" "$YOGA"/tests/generated/*.cpp` on Yoga 314274dac769. Expect exit 1 for drift without rewriting files. Observed 707 converted including AndroidNewsFeed and 477 skipped including unsupported grid enums. This exercised conversion only.
-- `./bin/dev build` passed with zero warnings and errors.
+- `./bin/dev build` passed on fix pass 5 with zero warnings and errors.
 - `dotnet vstest test/timewarp-flexbox-tests/bin/Release/net11.0/timewarp-flexbox-tests.dll --TestCaseFilter:FullyQualifiedName~TimeWarp.Flexbox.Tests.Generated.` passed. Fixie ran all 1,468 tests in the assembly despite the filter. These generated files lack the JARIBU_MULTI guard and run through Fixie in CI. Expect all 542 generated tests to pass.
 
 - `AbsolutePositionTests.g.cs` — 34 passed.
@@ -101,4 +105,4 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - `SizeOverflowTests.g.cs` — 3 passed.
 - `StaticPositionTests.g.cs` — 62 passed.
 
-- `ganda repo audit --fix` passed on fix pass 4 with 45 passes, zero failures and one informational warning about task 179’s live walk. Only the 16 generated suite entries are removed relative to origin/master.
+- `ganda repo audit --fix` passed on fix pass 5 with 46 passes, zero failures and zero warnings.
