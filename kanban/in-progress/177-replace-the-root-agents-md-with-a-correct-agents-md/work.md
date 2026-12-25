@@ -21,16 +21,18 @@
 
 ## Notes
 
+Round 1 M1 identified the frozen checklist link as temporary. Task 181 will record the revision beside the converter. Verified the linked checklist and its Record item with git show. The fix pass repeated the build and audit. No test files changed or were named in M1, so the Fixie results below are from the initial implementation.
+
 Checked T3 and RR-consumer-02 against the root file, dev capabilities, test project and testing standard. Searched Flow and Flexbox for existing guidance. This change moves the existing porting and Fixie guidance into the discoverable root file. Neither audit baseline counts the old file. Task 181 is still in to-do, so the link targets its checklist at a fixed commit to survive board moves. Verified that path with git cat-file.
 
 ## Results
 
-Replaced lowercase agents.md with AGENTS.md and imported it from CLAUDE.md. The guide links to the Yoga revision in task 181, explains how to preserve Yoga behavior and names, and gives working dev commands and Fixie examples for YGValueTests.
+Replaced lowercase agents.md with AGENTS.md and imported it from CLAUDE.md. The guide identifies task 181’s checklist as a temporary reference for the Yoga revision, explains how to preserve Yoga behavior and names, and gives working dev commands and Fixie examples for YGValueTests.
 
 ### How to validate
 
 - Smoke — Check that CLAUDE.md imports AGENTS.md and follow the revision link. Run the three filters from test/timewarp-flexbox-tests after restoring tools.
-- Expect — The link opens task 181's checklist. The filters select one method, the whole class and one wildcard match respectively.
+- Expect — The link opens task 181's checklist. The guide tells task 181 to replace that link with a relative link to the revision beside the converter. The filters select one method, the whole class and one wildcard match respectively.
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet tool restore` restored Fixie.Console.
 - `dotnet fixie --tests 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'` passed one test.
