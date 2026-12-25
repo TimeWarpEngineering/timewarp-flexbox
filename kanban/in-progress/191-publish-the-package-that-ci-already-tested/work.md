@@ -4,6 +4,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:25Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f1bffa72-b631-4410-ac9f-47615c5ad944, max-turns 120, artifacts verdict.json — 2026-12-25T17:30:33Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Blocked — 2026-12-25T17:38:09Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T17:43:39Z
 
 ## Goal (implementer restatement)
 
@@ -17,7 +18,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 176 supplies master push runs. The Release build generates the package. Round 1 M1 found that verify-samples repacked the library from a temporary build. Both sample builds and AOT publish now disable package generation. The repository token reads Actions artifacts and the optional app token only dispatches the site rebuild.
@@ -43,6 +44,25 @@ Releases now validate the tag and promote the verified package from successful m
 - `./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'` passed one Release test. The package SHA-256 stayed unchanged. No test file references VerifySamplesCommand or WorkflowCommand. CI runs the full suite.
 - Smoke — Compare the package entry `lib/net11.0/TimeWarp.Flexbox.dll` with `source/timewarp-flexbox/bin/Release/net11.0/TimeWarp.Flexbox.dll` and the DLL in the test output after those steps. Expect identical SHA-256 values. All three were `8a62e16b3859c3d67bd765f786a35e42b91761e94fe3d7022fafe4c28edf005f`. The workflow shell check passed and rejected a mismatched test DLL in a temporary fixture.
 - `ganda repo audit --fix` blocked on source-file-line-cap. The workflow passed after converting the hash check to PowerShell and repeating both fixtures. Master removed the LayoutHelpersTests.cs baseline with task 180 in PR #43. Trying the smaller baseline alone left the branch's 509-line file above the 500-line cap. Restored the original baseline pending a branch update with task 180's split and associated Yoga fix.
+
+### Resumed M1 validation after the master update
+
+No product change: commit 0dc6126 already fixes M1 and 18c1a11 brings in the task 180 split.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `./bin/dev verify-samples` passed for layout-demo.
+- `./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'` passed one test. M1 names no test file.
+- Smoke — Compare SHA-256 values after sample verification and the focused test. Expect the package to stay unchanged and the packaged DLL to match the Release and test copies. Both package checks passed and all three DLLs hashed to `f62420d1f4f5676204d094999d5d4949b0c3a9ae06623b84e32287b381cdbf69`.
+
+- `ganda repo audit --fix` passed 45 checks with zero failures and one warning about the active task 181 walk. The line cap blocker is resolved.
+
+### Review disposition
+
+- Two rounds, effort 3, roster `general`. Reviewed through bc7625f.
+- Final counts: 1 bug fixed (M1), 0 open, 0 wontfix. Disposition: clean.
+- Round 2 ran only the new workflow hash check in PowerShell. It passed on the local package and exited 1 on a mismatched test DLL.
+- Not yet observed: the hash check after a full test run with coverage. The pull request's CI runs that sequence first.
+- Records: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
 
 ## Blocked
 
