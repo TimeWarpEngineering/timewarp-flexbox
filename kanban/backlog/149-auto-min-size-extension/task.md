@@ -29,3 +29,9 @@ excluded in release notes alongside task 148 (FixFlexBasisFitContent).
 ## Results
 
 (Add after completion)
+
+## Notes
+
+Steven, 2026-12-25: match Yoga feature by feature, including features we do not use yet. Lack of demand is no longer a reason to leave this out.
+
+Yoga changed this feature a lot after this card was written. Also port `3b372324f`, `cc937d5bf`, `7fc393780`, `8d20739cf`, `191298ac2`, `4da9f8e32`, `65d4d6cce`, `f0e5125d7`, `a94a3b553`, `c9dba147f`, `a0655f896` and `d2023f775`, or port the current code in one go. Check for newer ones first.
