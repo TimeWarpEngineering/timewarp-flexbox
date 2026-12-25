@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-25
 **Outcome:** accepted-exceptions
-**Rounds:** 1
+**Rounds:** 2
 **Final open count:** 0
 
 ## Summary
