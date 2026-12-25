@@ -2,6 +2,8 @@
 
 - Implementer: Codex session 01a2ae1d-a717-7c10-b678-938ea09669e4 (2026-12-25)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:58:48Z
 
 ## Goal (implementer restatement)
 
@@ -27,6 +29,10 @@ Delete unused configuration, tooling code, and leftover files
   `.editorconfig:150-161`.
 - **Do not** rename the `TWA002` key to `TW0002`, and do not add `:warning` to line 157 as part of this cleanup.
 
+## Review
+
+- Round 1: Blocked — open M1
+
 ## Notes
 
 Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
@@ -35,10 +41,13 @@ Checked task 174's T21 recommendation, dispositions and linked findings against 
 
 Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty.
 
+Round 1 M1 fixed. Removed both links to the deleted spikes folder and the guidance describing it from `.agents/overview.md`. Kept the kanban link. No test files changed or were named in the finding.
+
 ### How to validate
 
 - Smoke with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed.
-- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed with zero warnings and errors.
+- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed on implementation and the M1 fix with zero warnings and errors.
 - Run `./bin/dev verify-samples`. Expect layout-demo to build and run with one checked HTML output. Passed.
 - Temporarily replace the argument file contents with just `{out}` and repeat the sample command. Expect exit 1 for missing output. Confirmed and restored the file.
-- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings.
+- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings on implementation and the M1 fix.
+- Check `.agents/overview.md` for spikes references and follow `../kanban/`. Confirmed no references remain and the directory exists.
