@@ -165,6 +165,6 @@ Merged origin/master at 190759d into task 181. Preserved task 177’s porting gu
 
 ## Parked
 
-2026-12-25 at review: author 'xai' is not independent at review
+2026-12-25 at verify: The task branch still conflicts with origin/master (75d45694e) in .editorconfig, .tools/timewarp/ganda/audit/line-cap-baseline.json, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
 
 No failing command output.
