@@ -8,7 +8,7 @@
 
 #region Design
 // - Ports yoga/numeric/FloatOptional.h. Undefined is NaN.
-// - C++ defaults to NaN but default(FloatOptional) in C# is 0 and a struct cannot define a parameterless constructor, so callers use FloatOptional.Undefined or new FloatOptional(float.NaN).
+// - C++ defaults to NaN. C# default(FloatOptional) bypasses constructors and yields zero. Use FloatOptional.Undefined for NaN.
 // - Two undefined values are equal and hash alike, unlike raw NaN comparison.
 #endregion
 
@@ -19,9 +19,6 @@ public readonly struct FloatOptional : IEquatable<FloatOptional>, IComparable<Fl
 {
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static FloatOptional Undefined => new(float.NaN);
-
-  [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static readonly FloatOptional Zero = new(0f);
 
   private readonly float Value;
 

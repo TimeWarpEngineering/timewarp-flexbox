@@ -5,7 +5,7 @@
 
 #region Design
 // The library keeps the public member names of the Yoga API it ports (Style.FlexGrow,
-// FloatOptional.Undefined, YGValue.Auto, Node.Layout). Renaming those to end with their type
+// FloatOptional.Undefined, Node.Layout). Renaming those to end with their type
 // stem would break every consumer, so each such public property or field carries this attribute
 // with its reason. Internal names, locals, and parameters follow the rule instead.
 // The type is internal: the analyzer reads the attribute from source, so no consumer sees it.
