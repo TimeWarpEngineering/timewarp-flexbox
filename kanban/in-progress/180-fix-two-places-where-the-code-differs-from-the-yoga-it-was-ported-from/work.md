@@ -72,16 +72,7 @@ Verify failed because the branch conflicted with origin/master (cf0f275, now 7e2
 - NodeChildTests.cs — `./bin/dev test --filter 'NodeChildTests.*'` passed 6 tests.
 - `ganda repo audit --fix` passed 46 checks with 0 failures and 0 warnings. It changed nothing.
 
-#### Resumed verification on 2026-12-26
-
-The three Fixie files lack standalone runfile guards. The CLI supports class filters and CI runs the full suite.
-
-- `./bin/dev build` passed with zero warnings and errors.
-- AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed all 8 tests.
-- LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed all 23 tests.
-- RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed all 5 tests.
-
-## Review
+### Review
 
 Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d0396793b301. Both product fixes match upstream. It raised two findings: M1 (suggestion), the leftover `LayoutHelpersTests.cs` line limit in `.editorconfig`, and M2 (nit), the constraint order in the `LayoutHelpers.cs` Design region. Details are under `review/round-1/`.
 
