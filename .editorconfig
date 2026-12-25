@@ -445,7 +445,7 @@ dotnet_diagnostic.TWA0038.max_lines = 720
 [source/timewarp-flexbox/enums/YGEnums.cs]
 dotnet_diagnostic.TWA0038.max_lines = 506
 [source/timewarp-flexbox/node/Node.cs]
-dotnet_diagnostic.TWA0038.max_lines = 950
+dotnet_diagnostic.TWA0038.max_lines = 866
 [source/timewarp-flexbox/style/Style.cs]
 dotnet_diagnostic.TWA0038.max_lines = 838
 [test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs]
@@ -462,11 +462,7 @@ dotnet_diagnostic.TWA0038.max_lines = 509
 dotnet_diagnostic.TWA0038.max_lines = 575
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 936
-[test/timewarp-flexbox-tests/config/ConfigTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 528
 [test/timewarp-flexbox-tests/enums/YGEnumsTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 518
-[test/timewarp-flexbox-tests/node/LayoutResultsTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 508
 [test/timewarp-flexbox-tests/node/NodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 698
+dotnet_diagnostic.TWA0038.max_lines = 647

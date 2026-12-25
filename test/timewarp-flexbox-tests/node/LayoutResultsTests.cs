@@ -21,7 +21,6 @@ public class LayoutResultsTests
     layoutResults.ComputedFlexBasisGeneration.ShouldBe(0u);
     layoutResults.ComputedFlexBasis.IsUndefined.ShouldBeTrue();
     layoutResults.GenerationCount.ShouldBe(0u);
-    layoutResults.ConfigVersion.ShouldBe(0u);
     layoutResults.LastOwnerDirection.ShouldBe(Direction.Inherit);
     layoutResults.NextCachedMeasurementsIndex.ShouldBe(0u);
 
@@ -86,15 +85,6 @@ public class LayoutResultsTests
     layoutResults.GenerationCount = 123;
 
     layoutResults.GenerationCount.ShouldBe(123u);
-  }
-
-  public void ConfigVersionShouldGetSet()
-  {
-    LayoutResults layoutResults = new();
-
-    layoutResults.ConfigVersion = 456;
-
-    layoutResults.ConfigVersion.ShouldBe(456u);
   }
 
   public void LastOwnerDirectionShouldGetSet()

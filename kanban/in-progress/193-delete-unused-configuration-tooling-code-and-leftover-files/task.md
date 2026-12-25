@@ -6,12 +6,12 @@ The repository carries configuration, tooling code and files that nothing uses.
 
 ## Checklist
 
-- [ ] **Configuration:** follow the exact delete and keep lists under RR-tooling-05 in `disposition.md`. Remove the
+- [x] **Configuration:** follow the exact delete and keep lists under RR-tooling-05 in `disposition.md`. Remove the
       `TWA002` entry from the suppression baseline in the same change.
-- [ ] **Release notes:** delete `PackageReleaseNotes`, or point it at the GitHub releases page.
-- [ ] **`verify-samples`:** delete the parts for sample projects, `{outdir}`, and reading the framework. Keep runfile
+- [x] **Release notes:** delete `PackageReleaseNotes`, or point it at the GitHub releases page.
+- [x] **`verify-samples`:** delete the parts for sample projects, `{outdir}`, and reading the framework. Keep runfile
       discovery, timeouts, the argument file, and the output check.
-- [ ] **Leftover files:** `.opencode/agent/`, `.opencode/command/`, `.opencode/themes/`, `spikes/`, the
+- [x] **Leftover files:** `.opencode/agent/`, `.opencode/command/`, `.opencode/themes/`, `spikes/`, the
       `oracle-ci-fix-1` prompt file, and `tests/.gitkeep`. If task 193 lands before task 192, it also removes
       `spikes/overview.md`.
 

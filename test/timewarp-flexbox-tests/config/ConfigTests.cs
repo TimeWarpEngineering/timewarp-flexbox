@@ -9,6 +9,8 @@
 
 namespace TimeWarp.Flexbox.Tests.Config;
 
+using FlexNode = TimeWarp.Flexbox.Node;
+
 public class ConfigTests
 {
   #region Default Values Tests
@@ -31,12 +33,6 @@ public class ConfigTests
     config.UseWebDefaults.ShouldBeFalse();
   }
 
-  public void NewConfigShouldHaveVersionZero()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.Version.ShouldBe(0u);
-  }
-
   public void NewConfigShouldHaveNullContext()
   {
     TimeWarp.Flexbox.Config config = new();
@@ -49,17 +45,8 @@ public class ConfigTests
 
   public void SetUseWebDefaultsShouldUpdateValue()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.UseWebDefaults = true;
+    TimeWarp.Flexbox.Config config = new() { UseWebDefaults = true };
     config.UseWebDefaults.ShouldBeTrue();
-  }
-
-  public void SetUseWebDefaultsFalseShouldUpdateValue()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.UseWebDefaults = true;
-    config.UseWebDefaults = false;
-    config.UseWebDefaults.ShouldBeFalse();
   }
 
   #endregion
@@ -68,100 +55,25 @@ public class ConfigTests
 
   public void SetErrataShouldUpdateValue()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
+    TimeWarp.Flexbox.Config config = new() { Errata = Errata.StretchFlexBasis };
     config.Errata.ShouldBe(Errata.StretchFlexBasis);
-  }
-
-  public void SetErrataShouldIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    uint initialVersion = config.Version;
-    config.SetErrata(Errata.StretchFlexBasis);
-    config.Version.ShouldBe(initialVersion + 1);
-  }
-
-  public void SetErrataSameValueShouldNotIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
-    uint versionAfterFirst = config.Version;
-    config.SetErrata(Errata.StretchFlexBasis);
-    config.Version.ShouldBe(versionAfterFirst);
-  }
-
-  public void AddErrataShouldAddFlags()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
-    config.AddErrata(Errata.AbsolutePercentAgainstInnerSize);
-    config.HasErrata(Errata.StretchFlexBasis).ShouldBeTrue();
-    config.HasErrata(Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
-  }
-
-  public void AddErrataShouldIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
-    uint versionAfterSet = config.Version;
-    config.AddErrata(Errata.AbsolutePercentAgainstInnerSize);
-    config.Version.ShouldBe(versionAfterSet + 1);
-  }
-
-  public void AddErrataSameValueShouldNotIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
-    uint versionAfterSet = config.Version;
-    config.AddErrata(Errata.StretchFlexBasis);
-    config.Version.ShouldBe(versionAfterSet);
-  }
-
-  public void RemoveErrataShouldRemoveFlags()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize);
-    config.RemoveErrata(Errata.StretchFlexBasis);
-    config.HasErrata(Errata.StretchFlexBasis).ShouldBeFalse();
-    config.HasErrata(Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
-  }
-
-  public void RemoveErrataShouldIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize);
-    uint versionAfterSet = config.Version;
-    config.RemoveErrata(Errata.StretchFlexBasis);
-    config.Version.ShouldBe(versionAfterSet + 1);
-  }
-
-  public void RemoveErrataNotPresentShouldNotIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
-    uint versionAfterSet = config.Version;
-    config.RemoveErrata(Errata.AbsolutePercentAgainstInnerSize);
-    config.Version.ShouldBe(versionAfterSet);
   }
 
   public void HasErrataShouldReturnTrueWhenFlagIsSet()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
+    TimeWarp.Flexbox.Config config = new() { Errata = Errata.StretchFlexBasis };
     config.HasErrata(Errata.StretchFlexBasis).ShouldBeTrue();
   }
 
   public void HasErrataShouldReturnFalseWhenFlagIsNotSet()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
+    TimeWarp.Flexbox.Config config = new() { Errata = Errata.StretchFlexBasis };
     config.HasErrata(Errata.AbsolutePercentAgainstInnerSize).ShouldBeFalse();
   }
 
   public void HasErrataShouldWorkWithMultipleFlags()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize);
+    TimeWarp.Flexbox.Config config = new() { Errata = Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize };
     config.HasErrata(Errata.StretchFlexBasis | Errata.AbsolutePercentAgainstInnerSize).ShouldBeTrue();
   }
 
@@ -171,39 +83,19 @@ public class ConfigTests
 
   public void SetPointScaleFactorShouldUpdateValue()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.PointScaleFactor = 2.0f;
+    TimeWarp.Flexbox.Config config = new() { PointScaleFactor = 2.0f };
     config.PointScaleFactor.ShouldBe(2.0f);
-  }
-
-  public void SetPointScaleFactorShouldIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    uint initialVersion = config.Version;
-    config.PointScaleFactor = 2.0f;
-    config.Version.ShouldBe(initialVersion + 1);
-  }
-
-  public void SetPointScaleFactorSameValueShouldNotIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.PointScaleFactor = 2.0f;
-    uint versionAfterFirst = config.Version;
-    config.PointScaleFactor = 2.0f;
-    config.Version.ShouldBe(versionAfterFirst);
   }
 
   public void SetPointScaleFactorZeroShouldBeAllowed()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.PointScaleFactor = 0.0f;
+    TimeWarp.Flexbox.Config config = new() { PointScaleFactor = 0.0f };
     config.PointScaleFactor.ShouldBe(0.0f);
   }
 
   public void SetPointScaleFactorNegativeShouldThrow()
   {
-    TimeWarp.Flexbox.Config config = new();
-    Should.Throw<YogaAssertException>(() => config.PointScaleFactor = -1.0f);
+    Should.Throw<YogaAssertException>(() => new TimeWarp.Flexbox.Config { PointScaleFactor = -1.0f });
   }
 
   #endregion
@@ -218,40 +110,13 @@ public class ConfigTests
 
   public void SetExperimentalFeatureEnabledShouldEnableFeature()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    TimeWarp.Flexbox.Config config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
     config.IsExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
-  }
-
-  public void SetExperimentalFeatureDisabledShouldDisableFeature()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, false);
-    config.IsExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis).ShouldBeFalse();
-  }
-
-  public void SetExperimentalFeatureShouldIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    uint initialVersion = config.Version;
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
-    config.Version.ShouldBe(initialVersion + 1);
-  }
-
-  public void SetExperimentalFeatureSameValueShouldNotIncrementVersion()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
-    uint versionAfterFirst = config.Version;
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
-    config.Version.ShouldBe(versionAfterFirst);
   }
 
   public void EnabledExperimentsShouldReturnCorrectSet()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    TimeWarp.Flexbox.Config config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
     ExperimentalFeatureSet experimentalFeatureSet = config.EnabledExperiments;
     experimentalFeatureSet.Test(ExperimentalFeature.WebFlexBasis).ShouldBeTrue();
   }
@@ -262,78 +127,44 @@ public class ConfigTests
 
   public void SetContextShouldStoreValue()
   {
-    TimeWarp.Flexbox.Config config = new();
     object context = new();
-    config.Context = context;
+    TimeWarp.Flexbox.Config config = new() { Context = context };
     config.Context.ShouldBeSameAs(context);
-  }
-
-  public void SetContextNullShouldClearValue()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    config.Context = new object();
-    config.Context = null;
-    config.Context.ShouldBeNull();
   }
 
   #endregion
 
   #region Clone Node Callback Tests
 
-  public void CloneNodeShouldUseCallbackWhenProvided()
+  public void CloneNodeShouldPassCorrectParameters()
   {
-    TimeWarp.Flexbox.Config config = new();
-    object clonedNode = new();
-    config.SetCloneNodeCallback((_, _, _) => clonedNode);
+    FlexNode originalNode = new();
+    FlexNode ownerNode = new();
+    FlexNode clonedNode = new();
+    TimeWarp.Flexbox.Config config = new()
+    {
+      CloneNodeFunc = (node, parentNode, index) =>
+      {
+        node.ShouldBeSameAs(originalNode);
+        parentNode.ShouldBeSameAs(ownerNode);
+        index.ShouldBe(5);
+        return clonedNode;
+      }
+    };
 
-    object originalNode = new();
-    object? result = config.CloneNode(originalNode, null, 0);
-
-    result.ShouldBeSameAs(clonedNode);
+    config.CloneNode(originalNode, ownerNode, 5).ShouldBeSameAs(clonedNode);
   }
 
   public void CloneNodeShouldReturnNullWhenCallbackReturnsNull()
   {
-    TimeWarp.Flexbox.Config config = new();
-    config.SetCloneNodeCallback((_, _, _) => null);
-
-    object originalNode = new();
-    object? result = config.CloneNode(originalNode, null, 0);
-
-    result.ShouldBeNull();
-  }
-
-  public void CloneNodeShouldPassCorrectParameters()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    object? receivedNode = null;
-    object? receivedOwner = null;
-    int receivedIndex = -1;
-
-    config.SetCloneNodeCallback((node, owner, index) =>
-    {
-      receivedNode = node;
-      receivedOwner = owner;
-      receivedIndex = index;
-      return new object();
-    });
-
-    object originalNode = new();
-    object ownerNode = new();
-    config.CloneNode(originalNode, ownerNode, 5);
-
-    receivedNode.ShouldBeSameAs(originalNode);
-    receivedOwner.ShouldBeSameAs(ownerNode);
-    receivedIndex.ShouldBe(5);
+    TimeWarp.Flexbox.Config config = new() { CloneNodeFunc = (_, _, _) => null };
+    config.CloneNode(new FlexNode(), null, 0).ShouldBeNull();
   }
 
   public void CloneNodeWithoutCallbackShouldReturnNull()
   {
     TimeWarp.Flexbox.Config config = new();
-    object originalNode = new();
-    object? result = config.CloneNode(originalNode, null, 0);
-
-    result.ShouldBeNull();
+    config.CloneNode(new FlexNode(), null, 0).ShouldBeNull();
   }
 
   #endregion
@@ -351,8 +182,7 @@ public class ConfigTests
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenErrataChanges()
   {
     TimeWarp.Flexbox.Config firstConfig = new();
-    TimeWarp.Flexbox.Config secondConfig = new();
-    secondConfig.SetErrata(Errata.StretchFlexBasis);
+    TimeWarp.Flexbox.Config secondConfig = new() { Errata = Errata.StretchFlexBasis };
 
     TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
@@ -360,8 +190,7 @@ public class ConfigTests
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenExperimentalFeaturesChange()
   {
     TimeWarp.Flexbox.Config firstConfig = new();
-    TimeWarp.Flexbox.Config secondConfig = new();
-    secondConfig.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    TimeWarp.Flexbox.Config secondConfig = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
 
     TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
@@ -369,8 +198,7 @@ public class ConfigTests
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenPointScaleFactorChanges()
   {
     TimeWarp.Flexbox.Config firstConfig = new();
-    TimeWarp.Flexbox.Config secondConfig = new();
-    secondConfig.PointScaleFactor = 2.0f;
+    TimeWarp.Flexbox.Config secondConfig = new() { PointScaleFactor = 2.0f };
 
     TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
@@ -378,8 +206,7 @@ public class ConfigTests
   public void ConfigUpdateInvalidatesLayoutShouldReturnTrueWhenUseWebDefaultsChanges()
   {
     TimeWarp.Flexbox.Config firstConfig = new();
-    TimeWarp.Flexbox.Config secondConfig = new();
-    secondConfig.UseWebDefaults = true;
+    TimeWarp.Flexbox.Config secondConfig = new() { UseWebDefaults = true };
 
     TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeTrue();
   }
@@ -387,8 +214,7 @@ public class ConfigTests
   public void ConfigUpdateInvalidatesLayoutShouldIgnoreContextChanges()
   {
     TimeWarp.Flexbox.Config firstConfig = new();
-    TimeWarp.Flexbox.Config secondConfig = new();
-    secondConfig.Context = new object();
+    TimeWarp.Flexbox.Config secondConfig = new() { Context = new object() };
 
     TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(firstConfig, secondConfig).ShouldBeFalse();
   }
@@ -413,56 +239,31 @@ public class ConfigTests
 
   #region Logger Tests
 
-  public void LogShouldUseCustomLoggerWhenSet()
+  public void ReplacingConfigShouldRouteLogsToNewLogger()
   {
-    TimeWarp.Flexbox.Config config = new();
-    bool loggerCalled = false;
-    LogLevel receivedLogLevel = LogLevel.Debug;
-    string receivedMessage = "";
-
-    config.SetLogger((_, logLevel, message) =>
+    FlexNode node = new();
+    TimeWarp.Flexbox.Config? receivedConfig = null;
+    FlexNode? receivedNode = null;
+    TimeWarp.Flexbox.Config config = new()
     {
-      loggerCalled = true;
-      receivedLogLevel = logLevel;
-      receivedMessage = message;
-    });
+      YogaLogHandler = (sourceConfig, sourceNode, logLevel, message) =>
+      {
+        receivedConfig = sourceConfig;
+        receivedNode = sourceNode;
+        logLevel.ShouldBe(LogLevel.Info);
+        message.ShouldBe("test");
+      }
+    };
 
-    config.Log(null, LogLevel.Info, "test message");
+    node.SetConfig(config);
+    node.Config.Log(node, LogLevel.Info, "test");
+    receivedConfig.ShouldBeSameAs(config);
+    receivedNode.ShouldBeSameAs(node);
 
-    loggerCalled.ShouldBeTrue();
-    receivedLogLevel.ShouldBe(LogLevel.Info);
-    receivedMessage.ShouldBe("test message");
-  }
-
-  public void LogShouldPassNodeAsContext()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    object? receivedContext = null;
-
-    config.SetLogger((context, _, _) =>
-    {
-      receivedContext = context;
-    });
-
-    object node = new();
-    config.Log(node, LogLevel.Info, "test");
-
-    receivedContext.ShouldBeSameAs(node);
-  }
-
-  public void LogShouldPassConfigAsContextWhenNodeIsNull()
-  {
-    TimeWarp.Flexbox.Config config = new();
-    object? receivedContext = null;
-
-    config.SetLogger((context, _, _) =>
-    {
-      receivedContext = context;
-    });
-
+    receivedConfig = null;
     config.Log(null, LogLevel.Info, "test");
-
-    receivedContext.ShouldBeSameAs(config);
+    receivedConfig.ShouldBeSameAs(config);
+    receivedNode.ShouldBeNull();
   }
 
   #endregion

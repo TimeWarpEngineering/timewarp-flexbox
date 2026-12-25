@@ -15,7 +15,6 @@
 // - Clone: a clone starts detached (owner cleared, as YGNodeClone does); callers re-parent it. Children of
 //   display:contents nodes are cloned too, since they are laid out as children of the contents node's parent.
 // - Attaching the dirtied callback happens after construction or cloning so neither dirties the node.
-// - When a config is functionally the same, configVersion is aligned so the layout cache is reused.
 // - No ChildCount property: it would conflict (CA1721) with GetChildCount from ILayoutableNode.
 #endregion
 
@@ -304,11 +303,6 @@ public sealed class Node : ILayoutableNode
     if (Config.ConfigUpdateInvalidatesLayout(Config, config))
     {
       MarkDirtyAndPropagate();
-      Layout.ConfigVersion = 0;
-    }
-    else
-    {
-      Layout.ConfigVersion = config.Version;
     }
 
     Config = config;
@@ -640,7 +634,7 @@ public sealed class Node : ILayoutableNode
       Node childNode = ChildrenInternal[i];
       if (childNode.Owner != this)
       {
-        Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
+        Node? clonedChildNode = Config.CloneNode(childNode, this, i);
         clonedChildNode ??= childNode.Clone();
         AttachChild(clonedChildNode);
 
@@ -665,7 +659,7 @@ public sealed class Node : ILayoutableNode
       Node childNode = ChildrenInternal[i];
       if (childNode.Style.Display == Display.Contents && childNode.Owner != this)
       {
-        Node? clonedChildNode = Config.CloneNode(childNode, this, i) as Node;
+        Node? clonedChildNode = Config.CloneNode(childNode, this, i);
         clonedChildNode ??= childNode.Clone();
         AttachChild(clonedChildNode);
         clonedChildNode.CloneChildrenIfNeeded();
@@ -770,7 +764,6 @@ public sealed class Node : ILayoutableNode
     Layout.SetDirection(otherLayoutResults.Direction);
     Layout.SetHadOverflow(otherLayoutResults.HadOverflow);
     Layout.LastOwnerDirection = otherLayoutResults.LastOwnerDirection;
-    Layout.ConfigVersion = otherLayoutResults.ConfigVersion;
     Layout.ComputedFlexBasis = otherLayoutResults.ComputedFlexBasis;
     Layout.ComputedFlexBasisGeneration = otherLayoutResults.ComputedFlexBasisGeneration;
     Layout.GenerationCount = otherLayoutResults.GenerationCount;
@@ -843,7 +836,6 @@ public sealed class Node : ILayoutableNode
     Layout.SetDirection(Direction.Inherit);
     Layout.SetHadOverflow(false);
     Layout.LastOwnerDirection = Direction.Inherit;
-    Layout.ConfigVersion = 0;
     Layout.ComputedFlexBasis = FloatOptional.Undefined;
     Layout.ComputedFlexBasisGeneration = 0;
     Layout.GenerationCount = 0;

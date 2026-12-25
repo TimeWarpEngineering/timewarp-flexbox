@@ -25,8 +25,6 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
 
   public uint GenerationCount { get; set; }
 
-  public uint ConfigVersion { get; set; }
-
   public Direction LastOwnerDirection { get; set; } = Direction.Inherit;
 
   public uint NextCachedMeasurementsIndex { get; set; }
@@ -123,7 +121,6 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
                    Direction == other.Direction &&
                    HadOverflow == other.HadOverflow &&
                    LastOwnerDirection == other.LastOwnerDirection &&
-                   ConfigVersion == other.ConfigVersion &&
                    NextCachedMeasurementsIndex == other.NextCachedMeasurementsIndex &&
                    CachedLayoutCachedMeasurement == other.CachedLayoutCachedMeasurement &&
                    ComputedFlexBasis == other.ComputedFlexBasis;
@@ -156,7 +153,6 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
     hashCode.Add(Direction);
     hashCode.Add(HadOverflow);
     hashCode.Add(LastOwnerDirection);
-    hashCode.Add(ConfigVersion);
     hashCode.Add(NextCachedMeasurementsIndex);
     hashCode.Add(CachedLayoutCachedMeasurement);
     hashCode.Add(ComputedFlexBasis);
