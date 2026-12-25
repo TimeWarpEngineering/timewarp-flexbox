@@ -17,4 +17,14 @@
     <!-- TargetFramework (net11.0) comes from the root Directory.Build.props. -->
   </PropertyGroup>
 
+  <!-- PublicApiAnalyzers identifies baselines by filename. Keep tracked paths in kebab case. -->
+  <Target Name="PreparePublicApiBaselines" BeforeTargets="CoreCompile">
+    <Copy SourceFiles="public-api-shipped.txt;public-api-unshipped.txt"
+          DestinationFiles="$(IntermediateOutputPath)PublicAPI.Shipped.txt;$(IntermediateOutputPath)PublicAPI.Unshipped.txt"
+          SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="AdditionalFiles" />
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
+
 </Project>
