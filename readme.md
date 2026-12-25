@@ -6,24 +6,20 @@ TimeWarp.Flexbox is a from-scratch C# port of the algorithm behind Facebook's
 [Yoga](https://github.com/facebook/yoga) layout engine. It computes CSS-flexbox
 layouts (positions and sizes) for a tree of nodes — no UI framework required —
 and its behavior is verified against Yoga's own generated conformance suite
-(530 tests, LTR and RTL).
+in both LTR and RTL layouts.
 
 The library has zero runtime dependencies and is fully **Native AOT and
-trimming compatible** (`IsAotCompatible`): no reflection, no dynamic code. A
+trimming compatible** (`IsAotCompatible`). A
 PublishAot smoke test runs in CI on every build.
 
 ## Installation
 
-2.0.0-beta.2 is a prerelease. It targets `net11.0` only.
-`1.0.0` stays the stable line (`dotnet add package TimeWarp.Flexbox` with no
-`--prerelease`). 1.x is the net10.0 line; stay on it for net10.0.
+Install the stable package from [NuGet](https://www.nuget.org/packages/TimeWarp.Flexbox/).
+Add `--prerelease` to include preview releases. Check the package's supported
+frameworks when choosing a release for your project.
 
 ```bash
-dotnet add package TimeWarp.Flexbox --prerelease
-```
-
-```xml
-<PackageReference Include="TimeWarp.Flexbox" Version="2.0.0-beta.2" />
+dotnet add package TimeWarp.Flexbox
 ```
 
 ## Usage
@@ -73,7 +69,9 @@ Results are read from `Node.Layout` after calling `CalculateLayout.Calculate`
 
 Defaults match Yoga (not web CSS): `flex-direction: column`, `flex-shrink: 0`,
 `align-content: flex-start`, and `box-sizing: border-box`. Construct nodes with
-`new Node(new Config { UseWebDefaults = true })` for web-style defaults.
+`new Node(new Config { UseWebDefaults = true })` to switch to a row,
+shrink of 1, and stretched align-content. Position stays relative and
+box-sizing stays border-box.
 
 ### Demo
 
