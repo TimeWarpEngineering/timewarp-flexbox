@@ -1,0 +1,359 @@
+const TimeWarp.Flexbox.Comparison.Tolerance = 0.0001 -> float
+const TimeWarp.Flexbox.LayoutResults.MaxCachedMeasurements = 8 -> int
+const TimeWarp.Flexbox.Style.DefaultFlexGrow = 0 -> float
+const TimeWarp.Flexbox.Style.DefaultFlexShrink = 0 -> float
+const TimeWarp.Flexbox.Style.WebDefaultFlexShrink = 1 -> float
+override TimeWarp.Flexbox.ExperimentalFeatureSet.Equals(object? obj) -> bool
+override TimeWarp.Flexbox.ExperimentalFeatureSet.GetHashCode() -> int
+override TimeWarp.Flexbox.FloatOptional.Equals(object? obj) -> bool
+override TimeWarp.Flexbox.FloatOptional.GetHashCode() -> int
+override TimeWarp.Flexbox.FloatOptional.ToString() -> string!
+override TimeWarp.Flexbox.StyleLength.Equals(object? obj) -> bool
+override TimeWarp.Flexbox.StyleLength.GetHashCode() -> int
+override TimeWarp.Flexbox.StyleLength.ToString() -> string!
+override TimeWarp.Flexbox.StyleSizeLength.Equals(object? obj) -> bool
+override TimeWarp.Flexbox.StyleSizeLength.GetHashCode() -> int
+override TimeWarp.Flexbox.StyleSizeLength.ToString() -> string!
+override TimeWarp.Flexbox.YGSize.Equals(object? obj) -> bool
+override TimeWarp.Flexbox.YGSize.GetHashCode() -> int
+static TimeWarp.Flexbox.CalculateLayout.Calculate(TimeWarp.Flexbox.Node! node, float ownerWidth, float ownerHeight, TimeWarp.Flexbox.Direction ownerDirection) -> void
+static TimeWarp.Flexbox.Comparison.InexactEquals(double a, double b) -> bool
+static TimeWarp.Flexbox.Comparison.InexactEquals(float a, float b) -> bool
+static TimeWarp.Flexbox.Comparison.IsDefined(double value) -> bool
+static TimeWarp.Flexbox.Comparison.IsDefined(float value) -> bool
+static TimeWarp.Flexbox.Comparison.IsInfinity(double value) -> bool
+static TimeWarp.Flexbox.Comparison.IsInfinity(float value) -> bool
+static TimeWarp.Flexbox.Comparison.IsUndefined(double value) -> bool
+static TimeWarp.Flexbox.Comparison.IsUndefined(float value) -> bool
+static TimeWarp.Flexbox.Comparison.MaxOrDefined(double a, double b) -> double
+static TimeWarp.Flexbox.Comparison.MaxOrDefined(float a, float b) -> float
+static TimeWarp.Flexbox.Comparison.MinOrDefined(double a, double b) -> double
+static TimeWarp.Flexbox.Comparison.MinOrDefined(float a, float b) -> float
+static TimeWarp.Flexbox.Config.ConfigUpdateInvalidatesLayout(TimeWarp.Flexbox.Config! oldConfig, TimeWarp.Flexbox.Config! newConfig) -> bool
+static TimeWarp.Flexbox.Config.Default.get -> TimeWarp.Flexbox.Config!
+static TimeWarp.Flexbox.ExperimentalFeatureSet.operator !=(TimeWarp.Flexbox.ExperimentalFeatureSet leftExperimentalFeatureSet, TimeWarp.Flexbox.ExperimentalFeatureSet rightExperimentalFeatureSet) -> bool
+static TimeWarp.Flexbox.ExperimentalFeatureSet.operator ==(TimeWarp.Flexbox.ExperimentalFeatureSet leftExperimentalFeatureSet, TimeWarp.Flexbox.ExperimentalFeatureSet rightExperimentalFeatureSet) -> bool
+static TimeWarp.Flexbox.FloatOptional.Add(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> TimeWarp.Flexbox.FloatOptional
+static TimeWarp.Flexbox.FloatOptional.FromSingle(float value) -> TimeWarp.Flexbox.FloatOptional
+static TimeWarp.Flexbox.FloatOptional.implicit operator TimeWarp.Flexbox.FloatOptional(float value) -> TimeWarp.Flexbox.FloatOptional
+static TimeWarp.Flexbox.FloatOptional.operator !=(float left, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator !=(TimeWarp.Flexbox.FloatOptional leftFloatOptional, float right) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator !=(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator +(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> TimeWarp.Flexbox.FloatOptional
+static TimeWarp.Flexbox.FloatOptional.operator <(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator <=(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator ==(float left, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator ==(TimeWarp.Flexbox.FloatOptional leftFloatOptional, float right) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator ==(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator >(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.operator >=(TimeWarp.Flexbox.FloatOptional leftFloatOptional, TimeWarp.Flexbox.FloatOptional rightFloatOptional) -> bool
+static TimeWarp.Flexbox.FloatOptional.Undefined.get -> TimeWarp.Flexbox.FloatOptional
+static TimeWarp.Flexbox.StyleLength.Auto.get -> TimeWarp.Flexbox.StyleLength
+static TimeWarp.Flexbox.StyleLength.operator !=(TimeWarp.Flexbox.StyleLength leftStyleLength, TimeWarp.Flexbox.StyleLength rightStyleLength) -> bool
+static TimeWarp.Flexbox.StyleLength.operator ==(TimeWarp.Flexbox.StyleLength leftStyleLength, TimeWarp.Flexbox.StyleLength rightStyleLength) -> bool
+static TimeWarp.Flexbox.StyleLength.Percent(float value) -> TimeWarp.Flexbox.StyleLength
+static TimeWarp.Flexbox.StyleLength.Points(float value) -> TimeWarp.Flexbox.StyleLength
+static TimeWarp.Flexbox.StyleLength.Undefined.get -> TimeWarp.Flexbox.StyleLength
+static TimeWarp.Flexbox.StyleSizeLength.Auto.get -> TimeWarp.Flexbox.StyleSizeLength
+static TimeWarp.Flexbox.StyleSizeLength.operator !=(TimeWarp.Flexbox.StyleSizeLength leftStyleSizeLength, TimeWarp.Flexbox.StyleSizeLength rightStyleSizeLength) -> bool
+static TimeWarp.Flexbox.StyleSizeLength.operator ==(TimeWarp.Flexbox.StyleSizeLength leftStyleSizeLength, TimeWarp.Flexbox.StyleSizeLength rightStyleSizeLength) -> bool
+static TimeWarp.Flexbox.StyleSizeLength.Percent(float value) -> TimeWarp.Flexbox.StyleSizeLength
+static TimeWarp.Flexbox.StyleSizeLength.Points(float value) -> TimeWarp.Flexbox.StyleSizeLength
+static TimeWarp.Flexbox.StyleSizeLength.Undefined.get -> TimeWarp.Flexbox.StyleSizeLength
+static TimeWarp.Flexbox.YGSize.operator !=(TimeWarp.Flexbox.YGSize leftYGSize, TimeWarp.Flexbox.YGSize rightYGSize) -> bool
+static TimeWarp.Flexbox.YGSize.operator ==(TimeWarp.Flexbox.YGSize leftYGSize, TimeWarp.Flexbox.YGSize rightYGSize) -> bool
+TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.Auto = 0 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.Baseline = 5 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.Center = 2 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.FlexEnd = 3 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.FlexStart = 1 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.SpaceAround = 7 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.SpaceBetween = 6 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.SpaceEvenly = 8 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Align.Stretch = 4 -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.BaselineFunc
+TimeWarp.Flexbox.BoxSizing
+TimeWarp.Flexbox.BoxSizing.BorderBox = 0 -> TimeWarp.Flexbox.BoxSizing
+TimeWarp.Flexbox.BoxSizing.ContentBox = 1 -> TimeWarp.Flexbox.BoxSizing
+TimeWarp.Flexbox.CalculateLayout
+TimeWarp.Flexbox.CloneNodeFunc
+TimeWarp.Flexbox.Comparison
+TimeWarp.Flexbox.Config
+TimeWarp.Flexbox.Config.CloneNode(TimeWarp.Flexbox.Node! node, TimeWarp.Flexbox.Node? ownerNode, int childIndex) -> TimeWarp.Flexbox.Node?
+TimeWarp.Flexbox.Config.CloneNodeFunc.get -> TimeWarp.Flexbox.CloneNodeFunc?
+TimeWarp.Flexbox.Config.CloneNodeFunc.init -> void
+TimeWarp.Flexbox.Config.Config() -> void
+TimeWarp.Flexbox.Config.Config(TimeWarp.Flexbox.YogaLogHandler? yogaLogHandler) -> void
+TimeWarp.Flexbox.Config.Context.get -> object?
+TimeWarp.Flexbox.Config.Context.init -> void
+TimeWarp.Flexbox.Config.EnabledExperiments.get -> TimeWarp.Flexbox.ExperimentalFeatureSet
+TimeWarp.Flexbox.Config.EnabledExperiments.init -> void
+TimeWarp.Flexbox.Config.Errata.get -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Config.Errata.init -> void
+TimeWarp.Flexbox.Config.HasErrata(TimeWarp.Flexbox.Errata errata) -> bool
+TimeWarp.Flexbox.Config.IsExperimentalFeatureEnabled(TimeWarp.Flexbox.ExperimentalFeature experimentalFeature) -> bool
+TimeWarp.Flexbox.Config.Log(TimeWarp.Flexbox.Node? node, TimeWarp.Flexbox.LogLevel logLevel, string! message) -> void
+TimeWarp.Flexbox.Config.PointScaleFactor.get -> float
+TimeWarp.Flexbox.Config.PointScaleFactor.init -> void
+TimeWarp.Flexbox.Config.UseWebDefaults.get -> bool
+TimeWarp.Flexbox.Config.UseWebDefaults.init -> void
+TimeWarp.Flexbox.Config.YogaLogHandler.get -> TimeWarp.Flexbox.YogaLogHandler?
+TimeWarp.Flexbox.Config.YogaLogHandler.init -> void
+TimeWarp.Flexbox.Dimension
+TimeWarp.Flexbox.Dimension.Height = 1 -> TimeWarp.Flexbox.Dimension
+TimeWarp.Flexbox.Dimension.Width = 0 -> TimeWarp.Flexbox.Dimension
+TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.Direction.Inherit = 0 -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.Direction.LTR = 1 -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.Direction.RTL = 2 -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.DirtiedFunc
+TimeWarp.Flexbox.Display
+TimeWarp.Flexbox.Display.Contents = 2 -> TimeWarp.Flexbox.Display
+TimeWarp.Flexbox.Display.Flex = 0 -> TimeWarp.Flexbox.Display
+TimeWarp.Flexbox.Display.None = 1 -> TimeWarp.Flexbox.Display
+TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.All = 8 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Bottom = 3 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.End = 5 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Horizontal = 6 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Left = 0 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Right = 2 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Start = 4 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Top = 1 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Edge.Vertical = 7 -> TimeWarp.Flexbox.Edge
+TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.AbsolutePercentAgainstInnerSize = 4 -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.AbsolutePositionWithoutInsetsExcludesPadding = 2 -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.All = TimeWarp.Flexbox.Errata.StretchFlexBasis | TimeWarp.Flexbox.Errata.Classic -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.Classic = 2147483646 -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.None = 0 -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.Errata.StretchFlexBasis = 1 -> TimeWarp.Flexbox.Errata
+TimeWarp.Flexbox.ExperimentalFeature
+TimeWarp.Flexbox.ExperimentalFeature.WebFlexBasis = 0 -> TimeWarp.Flexbox.ExperimentalFeature
+TimeWarp.Flexbox.ExperimentalFeatureSet
+TimeWarp.Flexbox.ExperimentalFeatureSet.Equals(TimeWarp.Flexbox.ExperimentalFeatureSet other) -> bool
+TimeWarp.Flexbox.ExperimentalFeatureSet.ExperimentalFeatureSet() -> void
+TimeWarp.Flexbox.ExperimentalFeatureSet.Set(TimeWarp.Flexbox.ExperimentalFeature experimentalFeature, bool value) -> TimeWarp.Flexbox.ExperimentalFeatureSet
+TimeWarp.Flexbox.ExperimentalFeatureSet.Test(TimeWarp.Flexbox.ExperimentalFeature experimentalFeature) -> bool
+TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.FlexDirection.Column = 0 -> TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.FlexDirection.ColumnReverse = 1 -> TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.FlexDirection.Row = 2 -> TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.FlexDirection.RowReverse = 3 -> TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.FloatOptional.CompareTo(TimeWarp.Flexbox.FloatOptional other) -> int
+TimeWarp.Flexbox.FloatOptional.Equals(TimeWarp.Flexbox.FloatOptional other) -> bool
+TimeWarp.Flexbox.FloatOptional.FloatOptional() -> void
+TimeWarp.Flexbox.FloatOptional.FloatOptional(float value) -> void
+TimeWarp.Flexbox.FloatOptional.IsDefined.get -> bool
+TimeWarp.Flexbox.FloatOptional.IsUndefined.get -> bool
+TimeWarp.Flexbox.FloatOptional.Unwrap() -> float
+TimeWarp.Flexbox.FloatOptional.UnwrapOrDefault(float defaultValue) -> float
+TimeWarp.Flexbox.Gutter
+TimeWarp.Flexbox.Gutter.All = 2 -> TimeWarp.Flexbox.Gutter
+TimeWarp.Flexbox.Gutter.Column = 0 -> TimeWarp.Flexbox.Gutter
+TimeWarp.Flexbox.Gutter.Row = 1 -> TimeWarp.Flexbox.Gutter
+TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.Center = 1 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.FlexEnd = 2 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.FlexStart = 0 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.SpaceAround = 4 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.SpaceBetween = 3 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Justify.SpaceEvenly = 5 -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.LayoutResults
+TimeWarp.Flexbox.LayoutResults.ComputedFlexBasis.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.LayoutResults.ComputedFlexBasisGeneration.get -> uint
+TimeWarp.Flexbox.LayoutResults.Direction.get -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.LayoutResults.GenerationCount.get -> uint
+TimeWarp.Flexbox.LayoutResults.GetBorder(TimeWarp.Flexbox.PhysicalEdge physicalEdge) -> float
+TimeWarp.Flexbox.LayoutResults.GetDimension(TimeWarp.Flexbox.Dimension dimension) -> float
+TimeWarp.Flexbox.LayoutResults.GetMargin(TimeWarp.Flexbox.PhysicalEdge physicalEdge) -> float
+TimeWarp.Flexbox.LayoutResults.GetMeasuredDimension(TimeWarp.Flexbox.Dimension dimension) -> float
+TimeWarp.Flexbox.LayoutResults.GetPadding(TimeWarp.Flexbox.PhysicalEdge physicalEdge) -> float
+TimeWarp.Flexbox.LayoutResults.GetPosition(TimeWarp.Flexbox.PhysicalEdge physicalEdge) -> float
+TimeWarp.Flexbox.LayoutResults.GetRawDimension(TimeWarp.Flexbox.Dimension dimension) -> float
+TimeWarp.Flexbox.LayoutResults.HadOverflow.get -> bool
+TimeWarp.Flexbox.LayoutResults.LastOwnerDirection.get -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.LayoutResults.LayoutResults() -> void
+TimeWarp.Flexbox.LayoutResults.NextCachedMeasurementsIndex.get -> uint
+TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Debug = 3 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Error = 0 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Fatal = 5 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Info = 2 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Verbose = 4 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.LogLevel.Warn = 1 -> TimeWarp.Flexbox.LogLevel
+TimeWarp.Flexbox.MeasureFunc
+TimeWarp.Flexbox.MeasureMode
+TimeWarp.Flexbox.MeasureMode.AtMost = 2 -> TimeWarp.Flexbox.MeasureMode
+TimeWarp.Flexbox.MeasureMode.Exactly = 1 -> TimeWarp.Flexbox.MeasureMode
+TimeWarp.Flexbox.MeasureMode.Undefined = 0 -> TimeWarp.Flexbox.MeasureMode
+TimeWarp.Flexbox.Node
+TimeWarp.Flexbox.Node.AlwaysFormsContainingBlock.get -> bool
+TimeWarp.Flexbox.Node.AlwaysFormsContainingBlock.set -> void
+TimeWarp.Flexbox.Node.Baseline(float width, float height) -> float
+TimeWarp.Flexbox.Node.BaselineFunc.get -> TimeWarp.Flexbox.BaselineFunc?
+TimeWarp.Flexbox.Node.BaselineFunc.set -> void
+TimeWarp.Flexbox.Node.CalculateLayout(float availableWidth = NaN, float availableHeight = NaN, TimeWarp.Flexbox.Direction ownerDirection = TimeWarp.Flexbox.Direction.LTR) -> void
+TimeWarp.Flexbox.Node.ChildCount.get -> int
+TimeWarp.Flexbox.Node.Children.get -> System.Collections.Generic.IReadOnlyList<TimeWarp.Flexbox.Node!>!
+TimeWarp.Flexbox.Node.ClearChildren() -> void
+TimeWarp.Flexbox.Node.Clone() -> TimeWarp.Flexbox.Node!
+TimeWarp.Flexbox.Node.Config.get -> TimeWarp.Flexbox.Config!
+TimeWarp.Flexbox.Node.Context.get -> object?
+TimeWarp.Flexbox.Node.Context.set -> void
+TimeWarp.Flexbox.Node.DimensionWithMargin(TimeWarp.Flexbox.FlexDirection flexDirection, float widthSize) -> float
+TimeWarp.Flexbox.Node.DirtiedFunc.get -> TimeWarp.Flexbox.DirtiedFunc?
+TimeWarp.Flexbox.Node.DirtiedFunc.set -> void
+TimeWarp.Flexbox.Node.GetChild(int index) -> TimeWarp.Flexbox.Node!
+TimeWarp.Flexbox.Node.GetProcessedDimension(TimeWarp.Flexbox.Dimension dimension) -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Node.GetResolvedDimension(TimeWarp.Flexbox.Direction direction, TimeWarp.Flexbox.Dimension dimension, float referenceLength, float ownerWidth) -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Node.HasBaselineFunc.get -> bool
+TimeWarp.Flexbox.Node.HasContentsChildren.get -> bool
+TimeWarp.Flexbox.Node.HasDefiniteLength(TimeWarp.Flexbox.Dimension dimension, float ownerSize) -> bool
+TimeWarp.Flexbox.Node.HasErrata(TimeWarp.Flexbox.Errata errata) -> bool
+TimeWarp.Flexbox.Node.HasMeasureFunc.get -> bool
+TimeWarp.Flexbox.Node.HasNewLayout.get -> bool
+TimeWarp.Flexbox.Node.HasNewLayout.set -> void
+TimeWarp.Flexbox.Node.InsertChild(TimeWarp.Flexbox.Node! childNode, int index) -> void
+TimeWarp.Flexbox.Node.IsDirty.get -> bool
+TimeWarp.Flexbox.Node.IsLayoutDimensionDefined(TimeWarp.Flexbox.FlexDirection flexDirection) -> bool
+TimeWarp.Flexbox.Node.IsNodeFlexible() -> bool
+TimeWarp.Flexbox.Node.IsReferenceBaseline.get -> bool
+TimeWarp.Flexbox.Node.IsReferenceBaseline.set -> void
+TimeWarp.Flexbox.Node.Layout.get -> TimeWarp.Flexbox.LayoutResults!
+TimeWarp.Flexbox.Node.LayoutChildCount.get -> int
+TimeWarp.Flexbox.Node.MarkDirtyAndPropagate() -> void
+TimeWarp.Flexbox.Node.Measure(float availableWidth, TimeWarp.Flexbox.MeasureMode widthMeasureMode, float availableHeight, TimeWarp.Flexbox.MeasureMode heightMeasureMode) -> TimeWarp.Flexbox.YGSize
+TimeWarp.Flexbox.Node.Node() -> void
+TimeWarp.Flexbox.Node.Node(TimeWarp.Flexbox.Config! config) -> void
+TimeWarp.Flexbox.Node.NodeType.get -> TimeWarp.Flexbox.NodeType
+TimeWarp.Flexbox.Node.NodeType.set -> void
+TimeWarp.Flexbox.Node.Owner.get -> TimeWarp.Flexbox.Node?
+TimeWarp.Flexbox.Node.ProcessFlexBasis() -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Node.RemoveChild(int index) -> void
+TimeWarp.Flexbox.Node.RemoveChild(TimeWarp.Flexbox.Node! childNode) -> bool
+TimeWarp.Flexbox.Node.Reset() -> void
+TimeWarp.Flexbox.Node.ResolveDirection(TimeWarp.Flexbox.Direction ownerDirection) -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.Node.ResolveFlexBasis(TimeWarp.Flexbox.Direction direction, TimeWarp.Flexbox.FlexDirection flexDirection, float referenceLength, float ownerWidth) -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Node.ResolveFlexGrow() -> float
+TimeWarp.Flexbox.Node.ResolveFlexShrink() -> float
+TimeWarp.Flexbox.Node.SetConfig(TimeWarp.Flexbox.Config! config) -> void
+TimeWarp.Flexbox.Node.SetMeasureFunc(TimeWarp.Flexbox.MeasureFunc? measureFunc) -> void
+TimeWarp.Flexbox.Node.SetStyle(TimeWarp.Flexbox.Style! style) -> void
+TimeWarp.Flexbox.Node.Style.get -> TimeWarp.Flexbox.Style!
+TimeWarp.Flexbox.NodeType
+TimeWarp.Flexbox.NodeType.Default = 0 -> TimeWarp.Flexbox.NodeType
+TimeWarp.Flexbox.NodeType.Text = 1 -> TimeWarp.Flexbox.NodeType
+TimeWarp.Flexbox.Overflow
+TimeWarp.Flexbox.Overflow.Hidden = 1 -> TimeWarp.Flexbox.Overflow
+TimeWarp.Flexbox.Overflow.Scroll = 2 -> TimeWarp.Flexbox.Overflow
+TimeWarp.Flexbox.Overflow.Visible = 0 -> TimeWarp.Flexbox.Overflow
+TimeWarp.Flexbox.PhysicalEdge
+TimeWarp.Flexbox.PhysicalEdge.Bottom = 3 -> TimeWarp.Flexbox.PhysicalEdge
+TimeWarp.Flexbox.PhysicalEdge.Left = 0 -> TimeWarp.Flexbox.PhysicalEdge
+TimeWarp.Flexbox.PhysicalEdge.Right = 2 -> TimeWarp.Flexbox.PhysicalEdge
+TimeWarp.Flexbox.PhysicalEdge.Top = 1 -> TimeWarp.Flexbox.PhysicalEdge
+TimeWarp.Flexbox.PositionType
+TimeWarp.Flexbox.PositionType.Absolute = 2 -> TimeWarp.Flexbox.PositionType
+TimeWarp.Flexbox.PositionType.Relative = 1 -> TimeWarp.Flexbox.PositionType
+TimeWarp.Flexbox.PositionType.Static = 0 -> TimeWarp.Flexbox.PositionType
+TimeWarp.Flexbox.Style
+TimeWarp.Flexbox.Style.AlignContent.get -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Style.AlignContent.set -> void
+TimeWarp.Flexbox.Style.AlignItems.get -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Style.AlignItems.set -> void
+TimeWarp.Flexbox.Style.AlignSelf.get -> TimeWarp.Flexbox.Align
+TimeWarp.Flexbox.Style.AlignSelf.set -> void
+TimeWarp.Flexbox.Style.AspectRatio.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Style.AspectRatio.set -> void
+TimeWarp.Flexbox.Style.BoxSizing.get -> TimeWarp.Flexbox.BoxSizing
+TimeWarp.Flexbox.Style.BoxSizing.set -> void
+TimeWarp.Flexbox.Style.Direction.get -> TimeWarp.Flexbox.Direction
+TimeWarp.Flexbox.Style.Direction.set -> void
+TimeWarp.Flexbox.Style.Display.get -> TimeWarp.Flexbox.Display
+TimeWarp.Flexbox.Style.Display.set -> void
+TimeWarp.Flexbox.Style.Flex.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Style.Flex.set -> void
+TimeWarp.Flexbox.Style.FlexBasis.get -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Style.FlexBasis.set -> void
+TimeWarp.Flexbox.Style.FlexDirection.get -> TimeWarp.Flexbox.FlexDirection
+TimeWarp.Flexbox.Style.FlexDirection.set -> void
+TimeWarp.Flexbox.Style.FlexGrow.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Style.FlexGrow.set -> void
+TimeWarp.Flexbox.Style.FlexShrink.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Style.FlexShrink.set -> void
+TimeWarp.Flexbox.Style.FlexWrap.get -> TimeWarp.Flexbox.Wrap
+TimeWarp.Flexbox.Style.FlexWrap.set -> void
+TimeWarp.Flexbox.Style.GetBorder(TimeWarp.Flexbox.Edge edge) -> TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.Style.GetDimension(TimeWarp.Flexbox.Dimension dimension) -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Style.GetGap(TimeWarp.Flexbox.Gutter gutter) -> TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.Style.GetMargin(TimeWarp.Flexbox.Edge edge) -> TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.Style.GetMaxDimension(TimeWarp.Flexbox.Dimension dimension) -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Style.GetMinDimension(TimeWarp.Flexbox.Dimension dimension) -> TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.Style.GetPadding(TimeWarp.Flexbox.Edge edge) -> TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.Style.GetPosition(TimeWarp.Flexbox.Edge edge) -> TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.Style.JustifyContent.get -> TimeWarp.Flexbox.Justify
+TimeWarp.Flexbox.Style.JustifyContent.set -> void
+TimeWarp.Flexbox.Style.Overflow.get -> TimeWarp.Flexbox.Overflow
+TimeWarp.Flexbox.Style.Overflow.set -> void
+TimeWarp.Flexbox.Style.PositionType.get -> TimeWarp.Flexbox.PositionType
+TimeWarp.Flexbox.Style.PositionType.set -> void
+TimeWarp.Flexbox.Style.SetBorder(TimeWarp.Flexbox.Edge edge, TimeWarp.Flexbox.StyleLength styleLength) -> void
+TimeWarp.Flexbox.Style.SetDimension(TimeWarp.Flexbox.Dimension dimension, TimeWarp.Flexbox.StyleSizeLength styleSizeLength) -> void
+TimeWarp.Flexbox.Style.SetGap(TimeWarp.Flexbox.Gutter gutter, TimeWarp.Flexbox.StyleLength styleLength) -> void
+TimeWarp.Flexbox.Style.SetMargin(TimeWarp.Flexbox.Edge edge, TimeWarp.Flexbox.StyleLength styleLength) -> void
+TimeWarp.Flexbox.Style.SetMaxDimension(TimeWarp.Flexbox.Dimension dimension, TimeWarp.Flexbox.StyleSizeLength styleSizeLength) -> void
+TimeWarp.Flexbox.Style.SetMinDimension(TimeWarp.Flexbox.Dimension dimension, TimeWarp.Flexbox.StyleSizeLength styleSizeLength) -> void
+TimeWarp.Flexbox.Style.SetPadding(TimeWarp.Flexbox.Edge edge, TimeWarp.Flexbox.StyleLength styleLength) -> void
+TimeWarp.Flexbox.Style.SetPosition(TimeWarp.Flexbox.Edge edge, TimeWarp.Flexbox.StyleLength styleLength) -> void
+TimeWarp.Flexbox.Style.Style() -> void
+TimeWarp.Flexbox.StyleLength
+TimeWarp.Flexbox.StyleLength.Equals(TimeWarp.Flexbox.StyleLength other) -> bool
+TimeWarp.Flexbox.StyleLength.IsAuto.get -> bool
+TimeWarp.Flexbox.StyleLength.IsDefined.get -> bool
+TimeWarp.Flexbox.StyleLength.IsPercent.get -> bool
+TimeWarp.Flexbox.StyleLength.IsPoints.get -> bool
+TimeWarp.Flexbox.StyleLength.IsUndefined.get -> bool
+TimeWarp.Flexbox.StyleLength.Resolve(float referenceLength) -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.StyleLength.StyleLength() -> void
+TimeWarp.Flexbox.StyleLength.Value.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.StyleSizeLength
+TimeWarp.Flexbox.StyleSizeLength.Equals(TimeWarp.Flexbox.StyleSizeLength other) -> bool
+TimeWarp.Flexbox.StyleSizeLength.InexactEquals(TimeWarp.Flexbox.StyleSizeLength otherStyleSizeLength) -> bool
+TimeWarp.Flexbox.StyleSizeLength.IsAuto.get -> bool
+TimeWarp.Flexbox.StyleSizeLength.IsDefined.get -> bool
+TimeWarp.Flexbox.StyleSizeLength.IsPercent.get -> bool
+TimeWarp.Flexbox.StyleSizeLength.IsPoints.get -> bool
+TimeWarp.Flexbox.StyleSizeLength.IsUndefined.get -> bool
+TimeWarp.Flexbox.StyleSizeLength.Resolve(float referenceLength) -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.StyleSizeLength.StyleSizeLength() -> void
+TimeWarp.Flexbox.StyleSizeLength.Value.get -> TimeWarp.Flexbox.FloatOptional
+TimeWarp.Flexbox.Unit
+TimeWarp.Flexbox.Unit.Auto = 3 -> TimeWarp.Flexbox.Unit
+TimeWarp.Flexbox.Unit.Percent = 2 -> TimeWarp.Flexbox.Unit
+TimeWarp.Flexbox.Unit.Point = 1 -> TimeWarp.Flexbox.Unit
+TimeWarp.Flexbox.Unit.Undefined = 0 -> TimeWarp.Flexbox.Unit
+TimeWarp.Flexbox.Wrap
+TimeWarp.Flexbox.Wrap.NoWrap = 0 -> TimeWarp.Flexbox.Wrap
+TimeWarp.Flexbox.Wrap.Wrap = 1 -> TimeWarp.Flexbox.Wrap
+TimeWarp.Flexbox.Wrap.WrapReverse = 2 -> TimeWarp.Flexbox.Wrap
+TimeWarp.Flexbox.YGSize
+TimeWarp.Flexbox.YGSize.Equals(TimeWarp.Flexbox.YGSize other) -> bool
+TimeWarp.Flexbox.YGSize.Height.get -> float
+TimeWarp.Flexbox.YGSize.Height.init -> void
+TimeWarp.Flexbox.YGSize.Width.get -> float
+TimeWarp.Flexbox.YGSize.Width.init -> void
+TimeWarp.Flexbox.YGSize.YGSize() -> void
+TimeWarp.Flexbox.YGSize.YGSize(float width, float height) -> void
+TimeWarp.Flexbox.YogaAssertException
+TimeWarp.Flexbox.YogaAssertException.YogaAssertException() -> void
+TimeWarp.Flexbox.YogaAssertException.YogaAssertException(string! message) -> void
+TimeWarp.Flexbox.YogaAssertException.YogaAssertException(string! message, System.Exception! innerException) -> void
+TimeWarp.Flexbox.YogaLogHandler
+virtual TimeWarp.Flexbox.BaselineFunc.Invoke(TimeWarp.Flexbox.Node! node, float width, float height) -> float
+virtual TimeWarp.Flexbox.CloneNodeFunc.Invoke(TimeWarp.Flexbox.Node! oldNode, TimeWarp.Flexbox.Node? ownerNode, int childIndex) -> TimeWarp.Flexbox.Node?
+virtual TimeWarp.Flexbox.DirtiedFunc.Invoke(TimeWarp.Flexbox.Node! node) -> void
+virtual TimeWarp.Flexbox.MeasureFunc.Invoke(TimeWarp.Flexbox.Node! node, float width, TimeWarp.Flexbox.MeasureMode widthMeasureMode, float height, TimeWarp.Flexbox.MeasureMode heightMeasureMode) -> TimeWarp.Flexbox.YGSize
+virtual TimeWarp.Flexbox.YogaLogHandler.Invoke(TimeWarp.Flexbox.Config! config, TimeWarp.Flexbox.Node? node, TimeWarp.Flexbox.LogLevel logLevel, string! message) -> void

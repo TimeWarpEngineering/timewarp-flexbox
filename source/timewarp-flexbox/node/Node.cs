@@ -141,7 +141,7 @@ public sealed class Node
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public LayoutResults Layout { get; } = new();
 
-  public int LineIndex { get; set; }
+  internal int LineIndex { get; set; }
 
   public bool IsReferenceBaseline
   {
@@ -157,7 +157,7 @@ public sealed class Node
   }
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public Node? Owner { get; set; }
+  public Node? Owner { get; internal set; }
 
   public IReadOnlyList<Node> Children => ChildrenInternal;
 
@@ -283,7 +283,7 @@ public sealed class Node
     Style.CopyFrom(style);
   }
 
-  public void SetLayout(LayoutResults layoutResults)
+  internal void SetLayout(LayoutResults layoutResults)
   {
     ArgumentNullException.ThrowIfNull(layoutResults);
     Layout.CopyFrom(layoutResults);
@@ -303,7 +303,7 @@ public sealed class Node
     Config = config;
   }
 
-  public void SetDirty(bool isDirty)
+  internal void SetDirty(bool isDirty)
   {
     if (isDirty == IsDirty)
     {
@@ -323,58 +323,58 @@ public sealed class Node
     ChildrenInternal.AddRange(children);
   }
 
-  public void SetLayoutLastOwnerDirection(Direction direction)
+  internal void SetLayoutLastOwnerDirection(Direction direction)
   {
     Layout.LastOwnerDirection = direction;
   }
 
-  public void SetLayoutComputedFlexBasis(FloatOptional computedFlexBasisFloatOptional)
+  internal void SetLayoutComputedFlexBasis(FloatOptional computedFlexBasisFloatOptional)
   {
     Layout.ComputedFlexBasis = computedFlexBasisFloatOptional;
   }
 
-  public void SetLayoutComputedFlexBasisGeneration(uint generation)
+  internal void SetLayoutComputedFlexBasisGeneration(uint generation)
   {
     Layout.ComputedFlexBasisGeneration = generation;
   }
 
-  public void SetLayoutMeasuredDimension(float measuredDimension, Dimension dimension)
+  internal void SetLayoutMeasuredDimension(float measuredDimension, Dimension dimension)
   {
     Layout.SetMeasuredDimension(dimension, measuredDimension);
   }
 
-  public void SetLayoutHadOverflow(bool hadOverflow)
+  internal void SetLayoutHadOverflow(bool hadOverflow)
   {
     Layout.SetHadOverflow(hadOverflow);
   }
 
-  public void SetLayoutDimension(float lengthValue, Dimension dimension)
+  internal void SetLayoutDimension(float lengthValue, Dimension dimension)
   {
     Layout.SetDimension(dimension, lengthValue);
     Layout.SetRawDimension(dimension, lengthValue);
   }
 
-  public void SetLayoutDirection(Direction direction)
+  internal void SetLayoutDirection(Direction direction)
   {
     Layout.SetDirection(direction);
   }
 
-  public void SetLayoutMargin(float margin, PhysicalEdge physicalEdge)
+  internal void SetLayoutMargin(float margin, PhysicalEdge physicalEdge)
   {
     Layout.SetMargin(physicalEdge, margin);
   }
 
-  public void SetLayoutBorder(float border, PhysicalEdge physicalEdge)
+  internal void SetLayoutBorder(float border, PhysicalEdge physicalEdge)
   {
     Layout.SetBorder(physicalEdge, border);
   }
 
-  public void SetLayoutPadding(float padding, PhysicalEdge physicalEdge)
+  internal void SetLayoutPadding(float padding, PhysicalEdge physicalEdge)
   {
     Layout.SetPadding(physicalEdge, padding);
   }
 
-  public void SetLayoutPosition(float position, PhysicalEdge physicalEdge)
+  internal void SetLayoutPosition(float position, PhysicalEdge physicalEdge)
   {
     Layout.SetPosition(physicalEdge, position);
   }
@@ -441,7 +441,7 @@ public sealed class Node
   #endregion
 
   #region Position Calculation
-  public void SetPosition(Direction direction, float ownerWidth, float ownerHeight)
+  internal void SetPosition(Direction direction, float ownerWidth, float ownerHeight)
   {
     Direction respectingRootDirection = Owner is not null ? direction : Direction.LTR;
     FlexDirection mainAxisFlexDirection = Style.FlexDirection.ResolveDirection(respectingRootDirection);
@@ -530,7 +530,7 @@ public sealed class Node
     return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
-  public void ProcessDimensions()
+  internal void ProcessDimensions()
   {
     foreach (Dimension dimension in new[] { Dimension.Width, Dimension.Height })
     {
@@ -622,7 +622,7 @@ public sealed class Node
   #endregion
 
   #region Cloning
-  public void CloneChildrenIfNeeded()
+  internal void CloneChildrenIfNeeded()
   {
     for (int i = 0; i < ChildrenInternal.Count; i++)
     {
@@ -647,7 +647,7 @@ public sealed class Node
     }
   }
 
-  public void CloneContentsChildrenIfNeeded()
+  internal void CloneContentsChildrenIfNeeded()
   {
     for (int i = 0; i < ChildrenInternal.Count; i++)
     {

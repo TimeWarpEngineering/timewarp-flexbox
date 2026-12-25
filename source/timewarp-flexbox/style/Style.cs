@@ -187,7 +187,7 @@ public sealed class Style
 
   public void SetMaxDimension(Dimension dimension, StyleSizeLength styleSizeLength) => Store(ref MaxDimensionValues[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  public FloatOptional ResolvedMinDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
+  internal FloatOptional ResolvedMinDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
   {
     FloatOptional floatOptional = GetMinDimension(dimension).Resolve(referenceLength);
     if (BoxSizing == BoxSizing.BorderBox)
@@ -199,7 +199,7 @@ public sealed class Style
     return floatOptional + (dimensionPaddingAndBorderFloatOptional.IsDefined ? dimensionPaddingAndBorderFloatOptional : new FloatOptional(0.0f));
   }
 
-  public FloatOptional ResolvedMaxDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
+  internal FloatOptional ResolvedMaxDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
   {
     FloatOptional floatOptional = GetMaxDimension(dimension).Resolve(referenceLength);
     if (BoxSizing == BoxSizing.BorderBox)
@@ -285,7 +285,7 @@ public sealed class Style
 
   #region Inset Query Methods
 
-  public bool HorizontalInsetsDefined()
+  internal bool HorizontalInsetsDefined()
   {
     return PositionValues[YogaEnums.ToUnderlying(Edge.Left)].IsDefined ||
            PositionValues[YogaEnums.ToUnderlying(Edge.Right)].IsDefined ||
@@ -295,7 +295,7 @@ public sealed class Style
            PositionValues[YogaEnums.ToUnderlying(Edge.End)].IsDefined;
   }
 
-  public bool VerticalInsetsDefined()
+  internal bool VerticalInsetsDefined()
   {
     return PositionValues[YogaEnums.ToUnderlying(Edge.Top)].IsDefined ||
            PositionValues[YogaEnums.ToUnderlying(Edge.Bottom)].IsDefined ||
@@ -303,42 +303,42 @@ public sealed class Style
            PositionValues[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined;
   }
 
-  public bool IsFlexStartPositionDefined(FlexDirection flexDirection, Direction direction)
+  internal bool IsFlexStartPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction).IsDefined;
   }
 
-  public bool IsFlexStartPositionAuto(FlexDirection flexDirection, Direction direction)
+  internal bool IsFlexStartPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction).IsAuto;
   }
 
-  public bool IsInlineStartPositionDefined(FlexDirection flexDirection, Direction direction)
+  internal bool IsInlineStartPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction).IsDefined;
   }
 
-  public bool IsInlineStartPositionAuto(FlexDirection flexDirection, Direction direction)
+  internal bool IsInlineStartPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction).IsAuto;
   }
 
-  public bool IsFlexEndPositionDefined(FlexDirection flexDirection, Direction direction)
+  internal bool IsFlexEndPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction).IsDefined;
   }
 
-  public bool IsFlexEndPositionAuto(FlexDirection flexDirection, Direction direction)
+  internal bool IsFlexEndPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction).IsAuto;
   }
 
-  public bool IsInlineEndPositionDefined(FlexDirection flexDirection, Direction direction)
+  internal bool IsInlineEndPositionDefined(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction).IsDefined;
   }
 
-  public bool IsInlineEndPositionAuto(FlexDirection flexDirection, Direction direction)
+  internal bool IsInlineEndPositionAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction).IsAuto;
   }
@@ -347,28 +347,28 @@ public sealed class Style
 
   #region Compute Position Methods
 
-  public float ComputeFlexStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
+  internal float ComputeFlexStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.FlexStartEdge(), direction)
         .Resolve(axisSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeInlineStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
+  internal float ComputeInlineStartPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.InlineStartEdge(direction), direction)
         .Resolve(axisSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeFlexEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
+  internal float ComputeFlexEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.FlexEndEdge(), direction)
         .Resolve(axisSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeInlineEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
+  internal float ComputeInlineEndPosition(FlexDirection flexDirection, Direction direction, float axisSize)
   {
     return ComputePosition(flexDirection.InlineEndEdge(direction), direction)
         .Resolve(axisSize)
@@ -379,40 +379,40 @@ public sealed class Style
 
   #region Compute Margin Methods
 
-  public float ComputeFlexStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.FlexStartEdge(), direction)
         .Resolve(widthSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeInlineStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineStartMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.InlineStartEdge(direction), direction)
         .Resolve(widthSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeFlexEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.FlexEndEdge(), direction)
         .Resolve(widthSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public float ComputeInlineEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineEndMargin(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeMargin(flexDirection.InlineEndEdge(direction), direction)
         .Resolve(widthSize)
         .UnwrapOrDefault(0.0f);
   }
 
-  public bool FlexStartMarginIsAuto(FlexDirection flexDirection, Direction direction)
+  internal bool FlexStartMarginIsAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputeMargin(flexDirection.FlexStartEdge(), direction).IsAuto;
   }
 
-  public bool FlexEndMarginIsAuto(FlexDirection flexDirection, Direction direction)
+  internal bool FlexEndMarginIsAuto(FlexDirection flexDirection, Direction direction)
   {
     return ComputeMargin(flexDirection.FlexEndEdge(), direction).IsAuto;
   }
@@ -421,28 +421,28 @@ public sealed class Style
 
   #region Compute Border Methods
 
-  public float ComputeFlexStartBorder(FlexDirection flexDirection, Direction direction)
+  internal float ComputeFlexStartBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
         ComputeBorder(flexDirection.FlexStartEdge(), direction).Resolve(0.0f).Unwrap(),
         0.0f);
   }
 
-  public float ComputeInlineStartBorder(FlexDirection flexDirection, Direction direction)
+  internal float ComputeInlineStartBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
         ComputeBorder(flexDirection.InlineStartEdge(direction), direction).Resolve(0.0f).Unwrap(),
         0.0f);
   }
 
-  public float ComputeFlexEndBorder(FlexDirection flexDirection, Direction direction)
+  internal float ComputeFlexEndBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
         ComputeBorder(flexDirection.FlexEndEdge(), direction).Resolve(0.0f).Unwrap(),
         0.0f);
   }
 
-  public float ComputeInlineEndBorder(FlexDirection flexDirection, Direction direction)
+  internal float ComputeInlineEndBorder(FlexDirection flexDirection, Direction direction)
   {
     return Comparison.MaxOrDefined(
         ComputeBorder(flexDirection.InlineEndEdge(direction), direction).Resolve(0.0f).Unwrap(),
@@ -453,28 +453,28 @@ public sealed class Style
 
   #region Compute Padding Methods
 
-  public float ComputeFlexStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
         ComputePadding(flexDirection.FlexStartEdge(), direction).Resolve(widthSize).Unwrap(),
         0.0f);
   }
 
-  public float ComputeInlineStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineStartPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
         ComputePadding(flexDirection.InlineStartEdge(direction), direction).Resolve(widthSize).Unwrap(),
         0.0f);
   }
 
-  public float ComputeFlexEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
         ComputePadding(flexDirection.FlexEndEdge(), direction).Resolve(widthSize).Unwrap(),
         0.0f);
   }
 
-  public float ComputeInlineEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineEndPadding(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return Comparison.MaxOrDefined(
         ComputePadding(flexDirection.InlineEndEdge(direction), direction).Resolve(widthSize).Unwrap(),
@@ -485,31 +485,31 @@ public sealed class Style
 
   #region Compute Padding+Border Methods
 
-  public float ComputeInlineStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeInlineStartPadding(flexDirection, direction, widthSize) +
            ComputeInlineStartBorder(flexDirection, direction);
   }
 
-  public float ComputeFlexStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexStartPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeFlexStartPadding(flexDirection, direction, widthSize) +
            ComputeFlexStartBorder(flexDirection, direction);
   }
 
-  public float ComputeInlineEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeInlineEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeInlineEndPadding(flexDirection, direction, widthSize) +
            ComputeInlineEndBorder(flexDirection, direction);
   }
 
-  public float ComputeFlexEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
+  internal float ComputeFlexEndPaddingAndBorder(FlexDirection flexDirection, Direction direction, float widthSize)
   {
     return ComputeFlexEndPadding(flexDirection, direction, widthSize) +
            ComputeFlexEndBorder(flexDirection, direction);
   }
 
-  public float ComputePaddingAndBorderForDimension(Direction direction, Dimension dimension, float widthSize)
+  internal float ComputePaddingAndBorderForDimension(Direction direction, Dimension dimension, float widthSize)
   {
     FlexDirection forDimensionFlexDirection = dimension == Dimension.Width
         ? FlexDirection.Row
@@ -519,19 +519,19 @@ public sealed class Style
            ComputeFlexEndPaddingAndBorder(forDimensionFlexDirection, direction, widthSize);
   }
 
-  public float ComputeBorderForAxis(FlexDirection flexDirection)
+  internal float ComputeBorderForAxis(FlexDirection flexDirection)
   {
     return ComputeInlineStartBorder(flexDirection, Direction.LTR) +
            ComputeInlineEndBorder(flexDirection, Direction.LTR);
   }
 
-  public float ComputeMarginForAxis(FlexDirection flexDirection, float widthSize)
+  internal float ComputeMarginForAxis(FlexDirection flexDirection, float widthSize)
   {
     return ComputeInlineStartMargin(flexDirection, Direction.LTR, widthSize) +
            ComputeInlineEndMargin(flexDirection, Direction.LTR, widthSize);
   }
 
-  public float ComputeGapForAxis(FlexDirection flexDirection, float ownerSize)
+  internal float ComputeGapForAxis(FlexDirection flexDirection, float ownerSize)
   {
     StyleLength gapStyleLength = flexDirection.IsRow() ? ComputeColumnGap() : ComputeRowGap();
     return Comparison.MaxOrDefined(gapStyleLength.Resolve(ownerSize).Unwrap(), 0.0f);

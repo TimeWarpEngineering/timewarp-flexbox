@@ -4,6 +4,7 @@
     <!-- The unit tests exercise the internal algorithm machinery directly
          (they are ported Yoga unit tests) -->
     <InternalsVisibleTo Include="timewarp-flexbox-tests" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
   <PropertyGroup>

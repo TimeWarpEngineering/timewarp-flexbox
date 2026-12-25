@@ -18,16 +18,16 @@ public sealed class LayoutResults
   public const int MaxCachedMeasurements = 8;
 
   #region Cache Fields
-  public uint ComputedFlexBasisGeneration { get; set; }
+  public uint ComputedFlexBasisGeneration { get; internal set; }
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public FloatOptional ComputedFlexBasis { get; set; } = FloatOptional.Undefined;
+  public FloatOptional ComputedFlexBasis { get; internal set; } = FloatOptional.Undefined;
 
-  public uint GenerationCount { get; set; }
+  public uint GenerationCount { get; internal set; }
 
-  public Direction LastOwnerDirection { get; set; } = Direction.Inherit;
+  public Direction LastOwnerDirection { get; internal set; } = Direction.Inherit;
 
-  public uint NextCachedMeasurementsIndex { get; set; }
+  public uint NextCachedMeasurementsIndex { get; internal set; }
 
   private readonly CachedMeasurement[] CachedMeasurements = new CachedMeasurement[MaxCachedMeasurements];
 
@@ -41,13 +41,13 @@ public sealed class LayoutResults
   #region Layout Direction
   public Direction Direction { get; private set; } = Direction.Inherit;
 
-  public void SetDirection(Direction direction) => Direction = direction;
+  internal void SetDirection(Direction direction) => Direction = direction;
   #endregion
 
   #region Overflow Flag
   public bool HadOverflow { get; private set; }
 
-  public void SetHadOverflow(bool hadOverflow) => HadOverflow = hadOverflow;
+  internal void SetHadOverflow(bool hadOverflow) => HadOverflow = hadOverflow;
   #endregion
 
   #region Dimensions
@@ -57,15 +57,15 @@ public sealed class LayoutResults
 
   public float GetDimension(Dimension dimension) => Dimensions[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetDimension(Dimension dimension, float value) => Dimensions[YogaEnums.ToUnderlying(dimension)] = value;
+  internal void SetDimension(Dimension dimension, float value) => Dimensions[YogaEnums.ToUnderlying(dimension)] = value;
 
   public float GetMeasuredDimension(Dimension dimension) => MeasuredDimensions[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetMeasuredDimension(Dimension dimension, float value) => MeasuredDimensions[YogaEnums.ToUnderlying(dimension)] = value;
+  internal void SetMeasuredDimension(Dimension dimension, float value) => MeasuredDimensions[YogaEnums.ToUnderlying(dimension)] = value;
 
   public float GetRawDimension(Dimension dimension) => RawDimensions[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetRawDimension(Dimension dimension, float value) => RawDimensions[YogaEnums.ToUnderlying(dimension)] = value;
+  internal void SetRawDimension(Dimension dimension, float value) => RawDimensions[YogaEnums.ToUnderlying(dimension)] = value;
   #endregion
 
   #region Position
@@ -73,7 +73,7 @@ public sealed class LayoutResults
 
   public float GetPosition(PhysicalEdge physicalEdge) => Position[YogaEnums.ToUnderlying(physicalEdge)];
 
-  public void SetPosition(PhysicalEdge physicalEdge, float dimension) => Position[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
+  internal void SetPosition(PhysicalEdge physicalEdge, float dimension) => Position[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
   #endregion
 
   #region Margin
@@ -81,7 +81,7 @@ public sealed class LayoutResults
 
   public float GetMargin(PhysicalEdge physicalEdge) => Margin[YogaEnums.ToUnderlying(physicalEdge)];
 
-  public void SetMargin(PhysicalEdge physicalEdge, float dimension) => Margin[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
+  internal void SetMargin(PhysicalEdge physicalEdge, float dimension) => Margin[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
   #endregion
 
   #region Border
@@ -89,7 +89,7 @@ public sealed class LayoutResults
 
   public float GetBorder(PhysicalEdge physicalEdge) => Border[YogaEnums.ToUnderlying(physicalEdge)];
 
-  public void SetBorder(PhysicalEdge physicalEdge, float dimension) => Border[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
+  internal void SetBorder(PhysicalEdge physicalEdge, float dimension) => Border[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
   #endregion
 
   #region Padding
@@ -97,7 +97,7 @@ public sealed class LayoutResults
 
   public float GetPadding(PhysicalEdge physicalEdge) => Padding[YogaEnums.ToUnderlying(physicalEdge)];
 
-  public void SetPadding(PhysicalEdge physicalEdge, float dimension) => Padding[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
+  internal void SetPadding(PhysicalEdge physicalEdge, float dimension) => Padding[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
   #endregion
 
   private static readonly LayoutResults DefaultLayoutResults = new();
