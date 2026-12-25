@@ -548,7 +548,7 @@ public class MeasureTests
     rootNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10));
 
     FlexNode rootChild0Node = new();
-    Should.Throw<Exception>(() => rootNode.InsertChild(rootChild0Node, 0));
+    Should.Throw<YogaAssertException>(() => rootNode.InsertChild(rootChild0Node, 0));
   }
 
   public void cannot_add_nonnull_measure_func_to_non_leaf_node()
@@ -556,7 +556,7 @@ public class MeasureTests
     FlexNode rootNode = new();
     FlexNode rootChild0Node = new();
     rootNode.InsertChild(rootChild0Node, 0);
-    Should.Throw<Exception>(() =>
+    Should.Throw<YogaAssertException>(() =>
         rootNode.SetMeasureFunc((node, width, widthMeasureMode, height, heightMeasureMode) => new YGSize(10, 10)));
   }
 

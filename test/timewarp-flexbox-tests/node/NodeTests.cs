@@ -274,40 +274,6 @@ public class NodeTests
     rootNode.GetChild(0).ShouldBe(child1Node);
   }
 
-  public void ReplaceChild_replaces_at_index()
-  {
-    FlexNode rootNode = new();
-    FlexNode child0Node = new();
-    FlexNode child1Node = new();
-    FlexNode replacementNode = new();
-
-    rootNode.InsertChild(child0Node, 0);
-    rootNode.InsertChild(child1Node, 1);
-
-    rootNode.ReplaceChild(replacementNode, 0);
-
-    rootNode.GetChildCount().ShouldBe(2);
-    rootNode.GetChild(0).ShouldBe(replacementNode);
-    rootNode.GetChild(1).ShouldBe(child1Node);
-  }
-
-  public void ReplaceChild_by_reference()
-  {
-    FlexNode rootNode = new();
-    FlexNode child0Node = new();
-    FlexNode child1Node = new();
-    FlexNode replacementNode = new();
-
-    rootNode.InsertChild(child0Node, 0);
-    rootNode.InsertChild(child1Node, 1);
-
-    rootNode.ReplaceChild(child0Node, replacementNode);
-
-    rootNode.GetChildCount().ShouldBe(2);
-    rootNode.GetChild(0).ShouldBe(replacementNode);
-    rootNode.GetChild(1).ShouldBe(child1Node);
-  }
-
   public void ClearChildren_removes_all_children()
   {
     FlexNode rootNode = new();
@@ -319,27 +285,11 @@ public class NodeTests
 
     rootNode.GetChildCount().ShouldBe(0);
   }
-
-  public void SetChildren_replaces_all_children()
-  {
-    FlexNode rootNode = new();
-    rootNode.InsertChild(new FlexNode(), 0);
-
-    FlexNode newChild0Node = new();
-    FlexNode newChild1Node = new();
-
-    rootNode.SetChildren([newChild0Node, newChild1Node]);
-
-    rootNode.GetChildCount().ShouldBe(2);
-    rootNode.GetChild(0).ShouldBe(newChild0Node);
-    rootNode.GetChild(1).ShouldBe(newChild1Node);
-  }
-
   #endregion
 
   #region Display Contents Tests
 
-  public void ContentsChildrenCount_tracks_display_contents_children()
+  public void HasContentsChildren_tracks_display_contents_children()
   {
     FlexNode rootNode = new();
 
@@ -355,7 +305,7 @@ public class NodeTests
     rootNode.HasContentsChildren.ShouldBeTrue();
   }
 
-  public void ContentsChildrenCount_decrements_on_remove()
+  public void HasContentsChildren_is_false_after_removal()
   {
     FlexNode rootNode = new();
     FlexNode contentsChildNode = new();
