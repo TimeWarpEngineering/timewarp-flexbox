@@ -2,6 +2,7 @@
 
 - Implementer: Codex session 01a2ae1d-a717-7c10-b678-938ea09669e4 (2026-12-25)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
 
 ## Goal (implementer restatement)
 
@@ -26,6 +27,10 @@ Delete unused configuration, tooling code, and leftover files
   `msbuild/repository.props`; `PackageOutputPath` in the root `Directory.Build.props:10`; and
   `.editorconfig:150-161`.
 - **Do not** rename the `TWA002` key to `TW0002`, and do not add `:warning` to line 157 as part of this cleanup.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
