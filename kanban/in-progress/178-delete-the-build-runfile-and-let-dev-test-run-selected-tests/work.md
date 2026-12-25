@@ -24,6 +24,8 @@
 - Task 177 [PR #36](https://github.com/TimeWarpEngineering/timewarp-flexbox/pull/36) was open and AGENTS.md absent on master. The second task to land needs the root-level examples from documentation/developer/standards/testing.md in AGENTS.md, without tool restore.
 - No test file references TestCommand. YGValueTests.cs is a Fixie class without a standalone Jaribu guard. Used it through the new CLI filter. CI runs the full suite.
 
+- Fix pass 2 pulled the two algorithm files, three test files and reduced line-cap baseline verbatim from origin/master at 0e5dea4 (task 175). Task 177 merged in PR #36, so this pass updated its AGENTS.md examples.
+
 ## Results
 
 Removed the build script that printed success after failures. Use `./bin/dev build` and `./bin/dev test --filter` from the repository root. Filtered runs use Fixie's built-in pattern matching without a local tool manifest. Full runs keep the existing coverage check.
@@ -34,6 +36,15 @@ Removed the build script that printed success after failures. Use `./bin/dev bui
 - Smoke with `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`, `./bin/dev test --filter 'YGValueTests.*'` and `./bin/dev test --filter '*SamePercent*'`. Expect 1, 37 and 1 passing tests in YGValueTests.cs. All three counts matched.
 - Smoke with `./bin/dev test --filter 'NoSuchTest178.*'`. Expect no matches and exit 1. Confirmed.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.
+
+### Verification fix 2
+
+- `./bin/dev build` passed with zero warnings and errors.
+- These Fixie classes have no standalone Jaribu guard. CI runs the full suite.
+- CalculateLayoutTests.cs — `./bin/dev test --filter 'CalculateLayoutTests.*'` passed 22 tests.
+- FlexDistributionTests.cs — `./bin/dev test --filter 'FlexDistributionTests.*'` passed 5 tests.
+- FlexFreeSpaceTests.cs — `./bin/dev test --filter 'FlexFreeSpaceTests.*'` passed 12 tests.
+- `ganda repo audit --fix` passed with 45 checks, zero failures and one warning for the live task 181 kitchen. Both line-cap findings cleared.
 
 ### Review disposition
 
