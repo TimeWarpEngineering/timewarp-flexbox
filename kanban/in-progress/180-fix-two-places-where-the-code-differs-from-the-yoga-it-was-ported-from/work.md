@@ -28,7 +28,7 @@ The first build reported TWA0038 because LayoutHelpersTests.cs was already at it
 
 ## Results
 
-The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes current origin/master, and the line-cap baseline only shrinks. LayoutHelpersTests.cs is 389 lines and stays out of the baseline. Node.cs stays at master's 866, NodeTests.cs at 647, ConfigTests.cs at 329, and LayoutResultsTests.cs at 498.
+The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes origin/master up to 7dd27cd. Against that master, the only line-cap baseline change removes LayoutHelpersTests.cs, which is now 389 lines.
 
 ### How to validate
 
@@ -81,7 +81,9 @@ Round 2 (effort 2, `general`; claude-opus-5-6) reviewed the fix commits up to ad
 
 Round 3 (effort 1, `general`) reviewed ad34d5d..e8171c8. The product tree after that point is the line-cap merge with origin/master. Against that master, the only product difference is still this task: maximum then minimum in `LayoutHelpers.cs`, the generation record in `FlexBasis.cs` (now line 325, before the zero basis), the two regression tests, and the removed `LayoutHelpersTests.cs` line cap. M1 and M2 stay fixed. No new findings. The restatement matches the task, so there is no misread. The host writes `review/round-3/`.
 
-Disposition: `clean` after 3 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix. Paths: `review/review-framework.md`, `review/round-3/` (host-written), prior rounds under `review/round-1/` and `review/round-2/`.
+Round 4 (effort 1, `general`; claude-opus-5-6) reviewed e8171c8..6d186b5: the clean merge of origin/master (7dd27cd), the resume note and the resumed verification record. Neither fix nor its tests changed, and both still work with the code from task 188. M1 and M2 stay fixed. No new findings. The reviewer replaced outdated line counts in the first paragraph of Results. Later origin/master commits, up to 8b5d77a, merge without conflicts.
+
+Disposition: `clean` after 4 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix. Paths: `review/review-framework.md`, `review/round-4/` (host-written), prior rounds under `review/round-1/` to `review/round-3/`.
 
 Outside this task: the port floors the available size and both bounds at zero before comparing them, and ignores negative bounds. Yoga does neither, so it can return a negative inner size when padding and border exceed both the available size and a defined minimum. This was there before the task and has no finding.
 
@@ -115,7 +117,7 @@ The three Fixie files lack standalone runfile guards. The CLI supports class fil
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
 - Round 3: Done
-
+- Round 4: Done
 ## Parked
 
 2026-12-25 at verify: budget exhausted on verify--Fail-->implement
