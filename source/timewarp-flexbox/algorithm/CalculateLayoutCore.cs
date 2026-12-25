@@ -34,13 +34,10 @@ internal static class CalculateLayoutCore
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason layoutPassReason,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     YogaAssert.Assert(
         node,
@@ -50,15 +47,6 @@ internal static class CalculateLayoutCore
         node,
         !float.IsNaN(availableHeight) || heightSizingMode == SizingMode.MaxContent,
         "availableHeight is indefinite so heightSizingMode must be SizingMode.MaxContent");
-
-    if (performLayout)
-    {
-      layoutMarkerLayoutData.Layouts++;
-    }
-    else
-    {
-      layoutMarkerLayoutData.Measures++;
-    }
 
     Direction direction = node.ResolveDirection(ownerDirection);
     node.Layout.SetDirection(direction);
@@ -101,9 +89,7 @@ internal static class CalculateLayoutCore
           widthSizingMode,
           heightSizingMode,
           ownerWidth,
-          ownerHeight,
-          layoutMarkerLayoutData,
-          layoutPassReason);
+          ownerHeight);
 
       LayoutHelpers.CleanupContentsNodesRecursively(node, performLayout);
       return;
@@ -181,7 +167,7 @@ internal static class CalculateLayoutCore
         node, availableInnerWidth, availableInnerHeight,
         widthSizingMode, heightSizingMode,
         direction, mainAxisFlexDirection, performLayout,
-        layoutMarkerLayoutData, depth, (uint)generationCount);
+        depth, (uint)generationCount);
 
     if (childCount > 1)
     {
@@ -275,7 +261,7 @@ internal static class CalculateLayoutCore
             node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction,
             ownerWidth, mainAxisOwnerSize, availableInnerMainDim, availableInnerCrossDim,
             availableInnerWidth, availableInnerHeight, mainAxisOverflows, crossDimSizingMode,
-            performLayout, layoutMarkerLayoutData, depth, (uint)generationCount);
+            performLayout, depth, (uint)generationCount);
       }
 
       node.Layout.SetHadOverflow(node.Layout.HadOverflow || flexLine.FlexLineRunningLayout.RemainingFreeSpace < 0);
@@ -313,7 +299,7 @@ internal static class CalculateLayoutCore
             node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction, isMainAxisRow, isNodeFlexWrap,
             availableInnerMainDim, availableInnerCrossDim, availableInnerWidth, availableInnerHeight,
             containerCrossAxis, leadingPaddingAndBorderCross, totalLineCrossDim,
-            layoutMarkerLayoutData, depth, generationCount);
+            depth, generationCount);
       }
 
       float appliedCrossGap = lineCount != 0 ? crossAxisGap : 0.0f;
@@ -331,7 +317,7 @@ internal static class CalculateLayoutCore
           crossDimSizingMode, availableInnerWidth, availableInnerHeight, availableInnerCrossDim,
           paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth,
           leadingPaddingAndBorderCross, crossAxisGap, totalLineCrossDim, lineCount,
-          layoutMarkerLayoutData, depth, generationCount);
+          depth, generationCount);
     }
 
     node.Layout.SetMeasuredDimension(Dimension.Width,
@@ -423,7 +409,7 @@ internal static class CalculateLayoutCore
         AbsoluteLayout.LayoutAbsoluteDescendants(
             node, node,
             isMainAxisRow ? mainDimSizingMode : crossDimSizingMode,
-            direction, layoutMarkerLayoutData, depth, generationCount,
+            direction, depth, generationCount,
             0.0f, 0.0f, availableInnerWidth, availableInnerHeight);
       }
     }
@@ -436,7 +422,7 @@ internal static class CalculateLayoutCore
       float availableInnerMainDim, float availableInnerCrossDim,
       float availableInnerWidth, float availableInnerHeight,
       float containerCrossAxis, float leadingPaddingAndBorderCross, float totalLineCrossDim,
-      LayoutData layoutMarkerLayoutData, int depth, int generationCount)
+      int depth, int generationCount)
   {
     for (int i = 0; i < flexLine.ItemsInFlowReadOnlyCollection.Count; i++)
     {
@@ -482,8 +468,8 @@ internal static class CalculateLayoutCore
 
           CalculateLayoutInternal(childNode, childWidth, childHeight, direction,
               childWidthSizingMode, childHeightSizingMode,
-              availableInnerWidth, availableInnerHeight, true, LayoutPassReason.Stretch,
-              layoutMarkerLayoutData, depth, generationCount);
+              availableInnerWidth, availableInnerHeight, true,
+              depth, generationCount);
         }
       }
       else
@@ -527,7 +513,7 @@ internal static class CalculateLayoutCore
       float availableInnerWidth, float availableInnerHeight, float availableInnerCrossDim,
       float paddingAndBorderAxisCross, float crossAxisOwnerSize, float ownerWidth,
       float leadingPaddingAndBorderCross, float crossAxisGap, float totalLineCrossDim, int lineCount,
-      LayoutData layoutMarkerLayoutData, int depth, int generationCount)
+      int depth, int generationCount)
   {
     float leadPerLine = 0;
     float currentLead = leadingPaddingAndBorderCross;
@@ -684,8 +670,8 @@ internal static class CalculateLayoutCore
                 {
                   CalculateLayoutInternal(childNode, stretchChildWidth, stretchChildHeight, direction,
                       SizingMode.StretchFit, SizingMode.StretchFit,
-                      availableInnerWidth, availableInnerHeight, true, LayoutPassReason.MultilineStretch,
-                      layoutMarkerLayoutData, depth, generationCount);
+                      availableInnerWidth, availableInnerHeight, true,
+                      depth, generationCount);
                 }
               }
 
@@ -721,17 +707,14 @@ internal static class CalculateLayoutCore
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason layoutPassReason,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     return CalculateLayout.CalculateLayoutInternal(
         node, availableWidth, availableHeight, ownerDirection,
         widthSizingMode, heightSizingMode, ownerWidth, ownerHeight,
-        performLayout, layoutPassReason, layoutMarkerLayoutData, depth, generationCount);
+        performLayout, depth, generationCount);
   }
 }

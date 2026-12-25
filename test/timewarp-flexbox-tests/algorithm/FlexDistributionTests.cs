@@ -49,7 +49,6 @@ public class FlexDistributionTests
             false,
             SizingMode.StretchFit,
             false,
-            new LayoutData(),
             0,
             1));
   }
@@ -74,7 +73,6 @@ public class FlexDistributionTests
             false,
             SizingMode.StretchFit,
             false,
-            new LayoutData(),
             0,
             1));
   }
@@ -103,7 +101,6 @@ public class FlexDistributionTests
             false,
             SizingMode.StretchFit,
             false,
-            new LayoutData(),
             0,
             1));
   }
@@ -128,7 +125,6 @@ public class FlexDistributionTests
             false,
             SizingMode.StretchFit,
             false,
-            new LayoutData(),
             0,
             1));
   }

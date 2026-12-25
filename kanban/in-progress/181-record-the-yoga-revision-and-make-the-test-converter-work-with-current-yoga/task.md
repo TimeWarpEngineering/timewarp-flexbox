@@ -28,3 +28,11 @@ Nothing records which Yoga revision this port came from, and the test converter 
 ## Notes
 
 Steven approved filing this on 2026-12-25. It is recommendation T8 of the repository review in task 174. Read `repo-review/recommendations.md` there, and the findings RR-algorithm-05 (part 1), RR-conformance-02, RR-conformance-03 in `repo-review/disposition.md` and the files that `repo-review/findings.md` links, first. Library paths are relative to `source/timewarp-flexbox/`. The review looked at the code of 2026-12-23, so check that each place still looks the same.
+
+## Resume note
+
+2026-12-25
+
+```text
+The branch only conflicts with origin/master in AGENTS.md, because task 178 merged in between. First merge origin/master into the task branch and resolve AGENTS.md so that both changes stand: the text from tasks 177 and 178, and this task's link to PortRevision. Run the tests that cover the merged files, commit and push. The findings of the earlier reviews are fixed, so do not reopen them unless the merge brings one back.
+```

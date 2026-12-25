@@ -23,13 +23,9 @@ internal static class Baseline
 
     if (node.HasBaselineFunc)
     {
-      YogaEvent.PublishNodeBaselineStart(node);
-
       float baseline = node.Baseline(
           node.Layout.GetMeasuredDimension(Dimension.Width),
           node.Layout.GetMeasuredDimension(Dimension.Height));
-
-      YogaEvent.PublishNodeBaselineEnd(node);
 
       YogaAssert.Assert(
           node,

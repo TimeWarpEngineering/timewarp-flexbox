@@ -80,8 +80,6 @@ public sealed class Node : ILayoutableNode
     }
 
     Style.OwnerNode = this;
-
-    YogaEvent.PublishNodeAllocation(this, Config);
   }
 
   private Node(Node otherNode)
@@ -108,8 +106,6 @@ public sealed class Node : ILayoutableNode
     ChildrenInternal.AddRange(otherNode.ChildrenInternal);
 
     Style.OwnerNode = this;
-
-    YogaEvent.PublishNodeAllocation(this, Config);
   }
   #endregion
 
