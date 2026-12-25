@@ -45,7 +45,6 @@ When agent work is ready for production:
 
 - Agent folders: lowercase (e.g., `claude/`, `grok/`)
 - Inside folders: any structure works
-- Similar to human [spikes](../spikes/) folder but for AI agents
 
 ## Git Policy
 
@@ -54,10 +53,4 @@ When agent work is ready for production:
 - Clean up regularly to avoid clutter
 - Archive interesting experiments if valuable
 
-## Relationship to Human Spikes
-
-This is the AI equivalent of the [spikes](../spikes/) folder:
-- **spikes/**: Human developers experiment here
-- **.agents/workspace/**: AI agents experiment here
-- Both provide isolated sandbox for exploration
-- Both feed into proper implementation via [kanban](../kanban/) tasks
+Track implementation work in [kanban](../kanban/) tasks.

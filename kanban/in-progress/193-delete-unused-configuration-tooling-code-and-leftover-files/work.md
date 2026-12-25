@@ -40,10 +40,13 @@ Checked task 174's T21 recommendation, dispositions and linked findings against 
 
 Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty.
 
+Round 1 M1 fixed. Removed both links to the deleted spikes folder and the guidance describing it from `.agents/overview.md`. Kept the kanban link. No test files changed or were named in the finding.
+
 ### How to validate
 
 - Smoke with `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the updated CLI in bin. Passed.
-- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed with zero warnings and errors.
+- Run `./bin/dev build`. Expect a package under artifacts/packages. Passed on implementation and the M1 fix with zero warnings and errors.
 - Run `./bin/dev verify-samples`. Expect layout-demo to build and run with one checked HTML output. Passed.
 - Temporarily replace the argument file contents with just `{out}` and repeat the sample command. Expect exit 1 for missing output. Confirmed and restored the file.
-- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings.
+- Run `ganda repo audit --fix`. Expect a clean audit. All 46 checks passed with no warnings on implementation and the M1 fix.
+- Check `.agents/overview.md` for spikes references and follow `../kanban/`. Confirmed no references remain and the directory exists.
