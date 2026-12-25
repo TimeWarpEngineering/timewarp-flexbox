@@ -33,6 +33,8 @@ Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevis
 
 Round 2 fix pass repeated the converter smoke runs after switching to Amuru. No test files changed or were named for rerun. The standalone compiler flagged CA1849 after the new await, so stderr and file I/O in the entry point now use async calls.
 
+Fix pass 4 resolved both line-cap findings. PR #37 merged as fe05826 after this branch diverged. Applied the product, tests and baseline changes from 2b0b106 together to keep coverage intact. This also resolves the timing concern in M3.
+
 ## Results
 
 Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
@@ -51,6 +53,12 @@ Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 op
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
 
 ### How to validate
+
+- Smoke with `git diff --exit-code fe05826 -- source test/timewarp-flexbox-tests/algorithm`. Expect no differences. Verified against origin/master at 0e5dea4.
+- Fix pass 4 repeated the build below with zero warnings and errors. These Fixie tests compiled and lack the standalone `#if !JARIBU_MULTI` guard. Expect CI to run each.
+  - `CalculateLayoutTests.cs` — compiled, CI execution pending.
+  - `FlexDistributionTests.cs` — compiled, CI execution pending.
+  - `FlexFreeSpaceTests.cs` — compiled, CI execution pending.
 
 - Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- /nonexistent-yoga` and repeat with `--check` before the path. Expect Git's fatal diagnostic and the converter's HEAD error with exit 1. Both passed.
 - Smoke the converter with `dotnet run --file runfiles/port-generated-tests.cs -- "$YOGA" FlexDirection`. Expect byte-identical output at the baseline and exit 1 before writing at 314274dac769 with both revisions and recovery instructions. Both passed.
@@ -87,4 +95,4 @@ Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 op
 - `SizeOverflowTests.g.cs` — 3 passed.
 - `StaticPositionTests.g.cs` — 62 passed.
 
-- `ganda repo audit --fix` passed all 46 checks with zero failures and zero warnings on the fix pass.
+- `ganda repo audit --fix` passed on fix pass 4 with 45 passes, zero failures and one informational warning about task 179’s live walk. Only the 16 generated suite entries are removed relative to origin/master.
