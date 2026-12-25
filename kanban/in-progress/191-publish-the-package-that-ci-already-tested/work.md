@@ -22,6 +22,7 @@
 
 - Round 1: Blocked — open M1
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 176 supplies master push runs. The Release build generates the package. Round 1 M1 found that verify-samples repacked the library from a temporary build. Both sample builds and AOT publish now disable package generation. The repository token reads Actions artifacts and the optional app token only dispatches the site rebuild.
@@ -76,14 +77,21 @@ No product change: commit 0dc6126 already fixes M1 and 18c1a11 brings in the tas
 
 ### Review disposition
 
-- Two rounds, effort 3, roster `general`. Reviewed through bc7625f.
+- Three rounds. Rounds 1 and 2 used the by-diff roster (`general`, framework effort 3). Round 3 is effort 1, roster `general`. Reviewed through cc23179.
 - Final counts: 1 bug fixed (M1), 0 open, 0 wontfix. Disposition: clean.
-- Round 2 ran only the new workflow hash check in PowerShell. It passed on the local package and exited 1 on a mismatched test DLL.
+- Round 2 ran only the new workflow hash check in PowerShell. It passed on the local package and exited 1 on a mismatched test DLL. Round 3 did not rerun it. The step is unchanged since bc7625f.
+- Round 3 checked the merge of origin/master at a1c394b. Task 193 made verify-samples runfile-only and dropped `GeneratePackageOnBuild=false`. The merge kept that property on the sample build, and `dotnet run` still passes `--no-build`. The release command and the CI hash check did not change. The restatement matches the task.
 - Not yet observed: the hash check after a full test run with coverage. The pull request's CI runs that sequence first.
-- Records: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+- Records: `review/review-framework.md`, `review/round-1/`, `review/round-2/`, and `review/round-3/`.
 
 ## Blocked
 
 2026-12-25: Update the task branch with master’s task 180 changes from PR #43, including the LayoutHelpersTests.cs split, then rerun ganda repo audit --fix.
 
 Resolved 2026-12-26: commit 18c1a11 brought in that split. This walk then merged origin/master through a1c394b, including the generated-suite rename, the later line-cap shrink, and task 185. The audit above records that tree.
+
+## Parked
+
+2026-12-25 at review: author 'xai' is not independent at review
+
+No failing command output.
