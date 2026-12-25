@@ -4,6 +4,10 @@
 
 The port differs from Yoga in two places: the order in which minimum and maximum sizes are applied, and a missing generation record in the single-child shortcut.
 
+## Depends on
+
+- 175
+
 ## Checklist
 
 - [ ] **Change:** in `LayoutHelpers.cs:92-102`, apply the maximum first and then the minimum. In
