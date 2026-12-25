@@ -3,6 +3,7 @@
 Task 190 implementation in the claimed worktree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T18:19:28Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T18:21:48Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 69625fb4-f193-456f-bbb1-03fa331bd76f, max-turns 120, artifacts verdict.json — 2026-12-25T18:23:28Z
 
 ## Goal (implementer restatement)
 
@@ -10,6 +11,10 @@ Make layout engine members internal and check the public API
 - **Change:** make the listed members of `Node`, `LayoutResults`, and `Style` internal, including the 38 layout queries on `Style`. `MarkDirtyAndPropagate` stays public, because a node whose measured content changes has no other way to ask for a new layout.
 - **Keep public:** the computed results that callers read. `timewarp-tui` reads them through `Node.Layout`.
 - **Check:** add a public API baseline, so that each new public member is a deliberate choice.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -112,3 +117,10 @@ The kebab-path-names check flagged both tracked baseline files. MSBuild now copi
 - `./bin/dev build` passed with zero warnings and errors. Removing the MarkDirtyAndPropagate entry temporarily produced RS0016 as expected. Restored the original baseline.
 - No test files changed or were named in the finding.
 - `ganda repo audit --fix` passed all 46 checks with zero warnings.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general` (claude-opus-5-6), reviewed at ab9763b.
+- Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`.
+- The restated goal matches the task. No misread.
+- Records: `review/review-framework.md` and `review/round-1/`.
