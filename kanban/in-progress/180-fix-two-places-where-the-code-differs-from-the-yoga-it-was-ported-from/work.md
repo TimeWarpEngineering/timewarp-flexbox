@@ -23,9 +23,12 @@ The first build reported TWA0038 because LayoutHelpersTests.cs was already at it
 - 2026-12-26, implement-fix: verify failed because the line-cap baseline had grown against current origin/master. Merged origin/master and kept only shrinks. The WebFlexBasis regression test now sets the immutable config from task 184.
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae29-3f1a-7111-a7de-3667a809bda7, max-turns 500, Done — 2026-12-25T17:17:57Z
 
+- 2026-12-26, resumed verification at ca0c96e. Both fixes match Yoga d0396793b301. The only line-cap difference from origin/master removes LayoutHelpersTests.cs. No further product edits were needed.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:31:38Z
+
 ## Results
 
-The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes current origin/master, and the line-cap baseline only shrinks. LayoutHelpersTests.cs is 389 lines and stays out of the baseline. Node.cs stays at master's 866, NodeTests.cs at 647, ConfigTests.cs at 329, and LayoutResultsTests.cs at 498.
+The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes origin/master up to 7dd27cd. Against that master, the only line-cap baseline change removes LayoutHelpersTests.cs, which is now 389 lines.
 
 ### How to validate
 
@@ -76,7 +79,11 @@ Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d03
 
 Round 2 (effort 2, `general`; claude-opus-5-6) reviewed the fix commits up to ad34d5d. M1 and M2 are fixed and there are no new findings. The files synced from #41 match origin/master, and the branch merges with it without conflicts. Details are under `review/round-2/`.
 
-Disposition: `clean` after 2 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix.
+Round 3 (effort 1, `general`) reviewed ad34d5d..e8171c8. The product tree after that point is the line-cap merge with origin/master. Against that master, the only product difference is still this task: maximum then minimum in `LayoutHelpers.cs`, the generation record in `FlexBasis.cs` (now line 325, before the zero basis), the two regression tests, and the removed `LayoutHelpersTests.cs` line cap. M1 and M2 stay fixed. No new findings. The restatement matches the task, so there is no misread. The host writes `review/round-3/`.
+
+Round 4 (effort 1, `general`; claude-opus-5-6) reviewed e8171c8..6d186b5: the clean merge of origin/master (7dd27cd), the resume note and the resumed verification record. Neither fix nor its tests changed, and both still work with the code from task 188. M1 and M2 stay fixed. No new findings. The reviewer replaced outdated line counts in the first paragraph of Results. Later origin/master commits, up to 8b5d77a, merge without conflicts.
+
+Disposition: `clean` after 4 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix. Paths: `review/review-framework.md`, `review/round-4/` (host-written), prior rounds under `review/round-1/` to `review/round-3/`.
 
 Outside this task: the port floors the available size and both bounds at zero before comparing them, and ignores negative bounds. Yoga does neither, so it can return a negative inner size when padding and border exceed both the available size and a defined minimum. This was there before the task and has no finding.
 
@@ -95,7 +102,24 @@ Verify failed because the baseline had grown against origin/master: ConfigTests.
 - `ganda repo audit --fix` on the product merge passed 45 checks with 0 failures and 1 warning: task 193 is a live walk and is off origin-home. It changed nothing.
 - `ganda repo audit --fix` after the kitchen-only lands passed 46 checks with 0 failures and 0 warnings. It changed nothing.
 
+### Resumed verification on 2026-12-26
+
+The three Fixie files lack standalone runfile guards. The CLI supports class filters and CI runs the full suite.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed all 8 tests.
+- LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed all 23 tests.
+- RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed all 5 tests.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one warning about the separate live walk for task 191. It changed nothing.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
+- Round 3: Done
+- Round 4: Done
+## Parked
+
+2026-12-25 at verify: budget exhausted on verify--Fail-->implement
+
+No failing command output.

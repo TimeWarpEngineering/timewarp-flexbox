@@ -37,7 +37,7 @@ Each AI agent has its own workspace subfolder:
 When agent work is ready for production:
 
 1. Human reviews the generated code
-2. Code is moved/refactored into proper location following [standards](../documentation/developer/standards/)
+2. Code is moved/refactored into proper location following [project guidelines](../AGENTS.md)
 3. Proper commit messages and documentation added
 4. Agent workspace may be cleaned up or archived
 

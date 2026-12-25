@@ -450,16 +450,10 @@ dotnet_diagnostic.TWA0038.max_lines = 736
 dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 857
-[test/timewarp-flexbox-tests/algorithm/CalculateLayoutTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 622
 [test/timewarp-flexbox-tests/algorithm/FlexBasisTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 689
-[test/timewarp-flexbox-tests/algorithm/FlexDistributionTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 554
 [test/timewarp-flexbox-tests/algorithm/JustifyContentTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 560
-[test/timewarp-flexbox-tests/algorithm/LayoutHelpersTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 509
 [test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 575
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]

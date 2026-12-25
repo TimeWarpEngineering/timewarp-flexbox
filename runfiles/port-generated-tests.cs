@@ -22,6 +22,7 @@
 // When run via `dotnet run`, AppContext.BaseDirectory points into an artifacts directory, so the
 // repo root falls back to the current directory.
 // A test with any untranslatable line is skipped whole and reported, never half-ported.
+// Config is immutable. Errata.None is its default and WebFlexBasis must be enabled at construction.
 // YGNodeFree* and YGConfigFree calls are dropped (the GC frees nodes), and the trailing blank they
 // leave is collapsed.
 // Intrinsic text measurement passes the text via node context and measures it with the shared
@@ -227,6 +228,8 @@ internal static partial class Converter
 
   private static (List<string>? Result, string? Blocker) TranslateBody(List<string> body)
   {
+    const string EnableWebFlexBasis = "YGConfigSetExperimentalFeatureEnabled(config, YGExperimentalFeatureWebFlexBasis, true);";
+    bool webFlexBasis = body.Any(raw => raw.Trim() == EnableWebFlexBasis);
     List<string> result = new();
     foreach (string raw in body)
     {
@@ -237,7 +240,12 @@ internal static partial class Converter
         continue;
       }
 
-      string? translated = TranslateLine(line);
+      if (line == EnableWebFlexBasis || line == "YGConfigSetErrata(config, YGErrataNone);")
+      {
+        continue;
+      }
+
+      string? translated = TranslateLine(line, webFlexBasis);
       if (translated is null)
       {
         return (null, line);
@@ -257,7 +265,7 @@ internal static partial class Converter
     return (result, null);
   }
 
-  private static string? TranslateLine(string line)
+  private static string? TranslateLine(string line, bool webFlexBasis)
   {
     Match mMatch;
 
@@ -269,17 +277,9 @@ internal static partial class Converter
 
     if (line == "YGConfigRef config = YGConfigNew();")
     {
-      return "FlexConfig config = new();";
-    }
-
-    if (line == "YGConfigSetErrata(config, YGErrataNone);")
-    {
-      return "config.SetErrata(Errata.None);";
-    }
-
-    if (line == "YGConfigSetExperimentalFeatureEnabled(config, YGExperimentalFeatureWebFlexBasis, true);")
-    {
-      return "config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);";
+      return webFlexBasis
+        ? "FlexConfig config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };"
+        : "FlexConfig config = new();";
     }
 
     mMatch = Regex.Match(line, @"^YGNodeRef (\w+) = YGNodeNewWithConfig\(config\);$");
