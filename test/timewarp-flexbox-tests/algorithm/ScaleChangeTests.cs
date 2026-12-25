@@ -20,7 +20,6 @@ public class ScaleChangeTests
     FlexConfig config = new();
 
     FlexNode rootNode = new(config);
-    config.PointScaleFactor = 1.0f;
 
     rootNode.Style.FlexDirection = FlexDirection.Row;
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
@@ -38,7 +37,10 @@ public class ScaleChangeTests
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
 
-    config.PointScaleFactor = 1.5f;
+    FlexConfig scaledConfig = new() { PointScaleFactor = 1.5f };
+    rootNode.SetConfig(scaledConfig);
+    rootChild0Node.SetConfig(scaledConfig);
+    rootChild1Node.SetConfig(scaledConfig);
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
     rootChild0Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25.333334f);
@@ -46,8 +48,7 @@ public class ScaleChangeTests
 
   public void errata_config_change_relayout()
   {
-    FlexConfig config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
+    FlexConfig config = new() { Errata = Errata.StretchFlexBasis };
     FlexNode rootNode = new(config);
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(500f));
     rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
@@ -87,7 +88,11 @@ public class ScaleChangeTests
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Width).ShouldBe(0f);
     rootChild0Child0Child0Node.Layout.GetDimension(Dimension.Height).ShouldBe(500f);
 
-    config.SetErrata(Errata.None);
+    FlexConfig updatedConfig = new();
+    rootNode.SetConfig(updatedConfig);
+    rootChild0Node.SetConfig(updatedConfig);
+    rootChild0Child0Node.SetConfig(updatedConfig);
+    rootChild0Child0Child0Node.SetConfig(updatedConfig);
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
     rootNode.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(0f);
@@ -118,7 +123,6 @@ public class ScaleChangeTests
     FlexConfig config = new();
 
     FlexNode rootNode = new(config);
-    config.PointScaleFactor = 1.0f;
 
     rootNode.Style.FlexDirection = FlexDirection.Row;
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(50f));
@@ -144,9 +148,6 @@ public class ScaleChangeTests
     rootChild1Node.Layout.GetPosition(PhysicalEdge.Left).ShouldBe(25f);
 
     FlexConfig secondConfig = new();
-    secondConfig.PointScaleFactor = 1.0f;
-    secondConfig.PointScaleFactor = 1.5f;
-    secondConfig.PointScaleFactor = 1.0f;
 
     rootNode.SetConfig(secondConfig);
     rootChild0Node.SetConfig(secondConfig);

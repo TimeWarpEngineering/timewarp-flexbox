@@ -75,8 +75,7 @@ public class RoundingFunctionTests
 
   public void consistent_rounding_during_repeated_layouts()
   {
-    FlexConfig config = new();
-    config.PointScaleFactor = 2f;
+    FlexConfig config = new() { PointScaleFactor = 2f };
 
     FlexNode rootNode = new(config);
     rootNode.Style.SetMargin(Edge.Top, StyleLength.Points(-1.49f));
@@ -101,14 +100,11 @@ public class RoundingFunctionTests
 
   public void per_node_point_scale_factor()
   {
-    FlexConfig firstConfig = new();
-    firstConfig.PointScaleFactor = 2f;
+    FlexConfig firstConfig = new() { PointScaleFactor = 2f };
 
-    FlexConfig secondConfig = new();
-    secondConfig.PointScaleFactor = 1f;
+    FlexConfig secondConfig = new() { PointScaleFactor = 1f };
 
-    FlexConfig thirdConfig = new();
-    thirdConfig.PointScaleFactor = 0.5f;
+    FlexConfig thirdConfig = new() { PointScaleFactor = 0.5f };
 
     FlexNode rootNode = new(firstConfig);
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(11.5f));
@@ -138,8 +134,7 @@ public class RoundingFunctionTests
 
   public void raw_layout_dimensions()
   {
-    FlexConfig config = new();
-    config.PointScaleFactor = 0.5f;
+    FlexConfig config = new() { PointScaleFactor = 0.5f };
 
     FlexNode rootNode = new(config);
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(11.5f));

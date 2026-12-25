@@ -130,8 +130,7 @@ public class DefaultValuesTests
 
   public void assert_legacy_stretch_behaviour()
   {
-    FlexConfig config = new();
-    config.SetErrata(Errata.StretchFlexBasis);
+    FlexConfig config = new() { Errata = Errata.StretchFlexBasis };
     FlexNode rootNode = new(config);
     rootNode.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(500f));
     rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(500f));
