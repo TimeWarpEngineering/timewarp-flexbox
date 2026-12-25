@@ -8,6 +8,9 @@
 
 #region Design
 // - Flex basis, free space distribution and absolute positioning recurse through CalculateLayoutInternal.
+// - Separate trees may be laid out in parallel. Never run concurrent layouts on the same tree
+//   or overlapping subtrees. Each pass writes node positions, dimensions and caches.
+//   The only mutable state shared by the layout algorithm across trees is the atomic generation counter.
 // - Generation count: incremented per layout pass so every dirty node is visited at least once;
 //   later visits are skipped when the inputs do not change. Exposed for tests.
 // - Cache: layout and measurement results are cached separately. A layout writes positions and
