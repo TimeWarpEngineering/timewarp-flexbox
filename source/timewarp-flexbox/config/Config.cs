@@ -12,13 +12,13 @@
 // - UseWebDefaults makes new nodes use web flexbox style defaults instead of Yoga's (Column direction, Relative position).
 // - Errata is a bitmask trading W3C conformance for compatibility with layouts built against earlier Yoga; the default is full conformance.
 // - PointScaleFactor is the density of the rounding grid for final layout values (for example the display pixel); 0 disables rounding and negative values are fatal.
-// - Version increments on every layout-affecting change so moving a node to another config can dirty its cached layout.
+// - Settings are fixed at construction. Node.SetConfig compares layout settings before reusing cached results.
 // - CloneNode returns the callback result or null; the default YGNodeClone behavior is not implemented here.
 #endregion
 
 namespace TimeWarp.Flexbox;
 
-public delegate object? CloneNodeFunc(object oldNode, object? owner, int childIndex);
+public delegate Node? CloneNodeFunc(Node oldNode, Node? ownerNode, int childIndex);
 
 public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSet>
 {
@@ -64,160 +64,58 @@ public readonly struct ExperimentalFeatureSet : IEquatable<ExperimentalFeatureSe
 
 public sealed class Config
 {
-  private CloneNodeFunc? CallbackCloneNodeFunc;
-  private YogaLogHandler? YogaLogHandler;
-
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public static Config Default { get; } = new();
 
-  public Config()
-  {
-    YogaLogHandler = null;
-  }
+  public Config() { }
 
   public Config(YogaLogHandler? yogaLogHandler)
   {
     YogaLogHandler = yogaLogHandler;
   }
 
-  #region UseWebDefaults
-
-  public bool UseWebDefaults { get; set; }
-
-  #endregion
-
-  #region Experimental Features
-
-  public void SetExperimentalFeatureEnabled(ExperimentalFeature experimentalFeature, bool enabled)
-  {
-    if (IsExperimentalFeatureEnabled(experimentalFeature) != enabled)
-    {
-      EnabledExperiments = EnabledExperiments.Set(experimentalFeature, enabled);
-      Version++;
-    }
-  }
-
-  public bool IsExperimentalFeatureEnabled(ExperimentalFeature experimentalFeature)
-  {
-    return EnabledExperiments.Test(experimentalFeature);
-  }
+  public bool UseWebDefaults { get; init; }
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public ExperimentalFeatureSet EnabledExperiments { get; private set; }
+  public ExperimentalFeatureSet EnabledExperiments { get; init; }
 
-  #endregion
+  public bool IsExperimentalFeatureEnabled(ExperimentalFeature experimentalFeature) =>
+    EnabledExperiments.Test(experimentalFeature);
 
-  #region Errata
+  public Errata Errata { get; init; } = Errata.None;
 
-  public void SetErrata(Errata errata)
-  {
-    if (Errata != errata)
-    {
-      Errata = errata;
-      Version++;
-    }
-  }
-
-  public void AddErrata(Errata errata)
-  {
-    if (!HasErrata(errata))
-    {
-      Errata |= errata;
-      Version++;
-    }
-  }
-
-  public void RemoveErrata(Errata errata)
-  {
-    if (HasErrata(errata))
-    {
-      Errata &= ~errata;
-      Version++;
-    }
-  }
-
-  public Errata Errata { get; private set; } = Errata.None;
-
-  public bool HasErrata(Errata errata)
-  {
-    return (Errata & errata) != Errata.None;
-  }
-
-  #endregion
-
-  #region Point Scale Factor
+  public bool HasErrata(Errata errata) => (Errata & errata) != Errata.None;
 
   public float PointScaleFactor
   {
     get;
-    set
+    init
     {
       YogaAssert.Assert(this, value >= 0.0f, "Scale factor should not be less than zero");
-
-      if (!field.Equals(value))
-      {
-        field = value;
-        Version++;
-      }
+      field = value;
     }
   } = 1.0f;
 
-  #endregion
+  public object? Context { get; init; }
 
-  #region Context
+  public YogaLogHandler? YogaLogHandler { get; init; }
 
-  public object? Context { get; set; }
-
-  #endregion
-
-  #region Version
-
-  public uint Version { get; private set; }
-
-  #endregion
-
-  #region Logger
-
-  public void SetLogger(YogaLogHandler? yogaLogHandler)
+  public void Log(Node? node, LogLevel logLevel, string message)
   {
-    YogaLogHandler = yogaLogHandler;
-  }
-
-  public void Log(object? node, LogLevel logLevel, string message)
-  {
-    if (YogaLogHandler is not null)
+    if (YogaLogHandler is null)
     {
-      YogaLogHandler(node ?? this, logLevel, message);
+      YogaLog.DefaultLog(logLevel, message);
     }
     else
     {
-      YogaLog.DefaultLog(node ?? this, logLevel, message);
+      YogaLogHandler(this, node, logLevel, message);
     }
   }
 
-  #endregion
+  public CloneNodeFunc? CloneNodeFunc { get; init; }
 
-  #region Clone Node Callback
-
-  public void SetCloneNodeCallback(CloneNodeFunc? cloneNodeFunc)
-  {
-    CallbackCloneNodeFunc = cloneNodeFunc;
-  }
-
-  public object? CloneNode(object node, object? owner, int childIndex)
-  {
-    object? clone = null;
-    if (CallbackCloneNodeFunc is not null)
-    {
-      clone = CallbackCloneNodeFunc(node, owner, childIndex);
-    }
-
-    return clone;
-  }
-
-  #endregion
-
-  #region Static Methods
+  public Node? CloneNode(Node node, Node? ownerNode, int childIndex) =>
+    CloneNodeFunc?.Invoke(node, ownerNode, childIndex);
 
   public static bool ConfigUpdateInvalidatesLayout(Config oldConfig, Config newConfig)
   {
@@ -229,6 +127,4 @@ public sealed class Config
            !oldConfig.PointScaleFactor.Equals(newConfig.PointScaleFactor) ||
            oldConfig.UseWebDefaults != newConfig.UseWebDefaults;
   }
-
-  #endregion
 }

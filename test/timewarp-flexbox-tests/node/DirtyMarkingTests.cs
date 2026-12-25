@@ -109,8 +109,7 @@ public class DirtyMarkingTests
     rootChild1Node.IsDirty.ShouldBeFalse();
     rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
-    FlexConfig newConfig = new();
-    newConfig.SetErrata(Errata.StretchFlexBasis);
+    FlexConfig newConfig = new() { Errata = Errata.StretchFlexBasis };
     rootChild0Node.SetConfig(newConfig);
 
     rootNode.IsDirty.ShouldBeTrue();
@@ -155,8 +154,7 @@ public class DirtyMarkingTests
     rootChild1Node.IsDirty.ShouldBeFalse();
     rootChild0Child0Node.IsDirty.ShouldBeFalse();
 
-    FlexConfig newConfig = new();
-    newConfig.SetLogger((context, logLevel, message) => { });
+    FlexConfig newConfig = new() { YogaLogHandler = (_, _, _, _) => { } };
     rootChild0Node.SetConfig(newConfig);
 
     rootNode.IsDirty.ShouldBeFalse();

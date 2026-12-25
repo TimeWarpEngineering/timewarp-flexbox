@@ -74,20 +74,19 @@ public class PersistentNodeCloningTests
 
   private static FlexConfig CreateConfig(CloneObserver cloneObserver)
   {
-    FlexConfig config = new();
-    config.SetCloneNodeCallback((oldNode, owner, childIndex) =>
+    return new FlexConfig
     {
-      FlexNode oldFlexNode = (FlexNode)oldNode;
-      FlexNode ownerNode = (FlexNode)owner!;
-      cloneObserver.OnClone(oldFlexNode, ownerNode, childIndex);
+      CloneNodeFunc = (oldNode, ownerNode, childIndex) =>
+      {
+        cloneObserver.OnClone(oldNode, ownerNode, childIndex);
 
-      NodeWrapper ownerNodeWrapper = (NodeWrapper)ownerNode.Context!;
-      NodeWrapper oldNodeWrapper = (NodeWrapper)oldFlexNode.Context!;
+        NodeWrapper ownerNodeWrapper = (NodeWrapper)ownerNode!.Context!;
+        NodeWrapper oldNodeWrapper = (NodeWrapper)oldNode.Context!;
 
-      ownerNodeWrapper.Children[childIndex] = new NodeWrapper(oldNodeWrapper);
-      return ownerNodeWrapper.Children[childIndex].Node;
-    });
-    return config;
+        ownerNodeWrapper.Children[childIndex] = new NodeWrapper(oldNodeWrapper);
+        return ownerNodeWrapper.Children[childIndex].Node;
+      }
+    };
   }
 
   public void changing_sibling_height_does_not_clone_neighbors()

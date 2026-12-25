@@ -13,8 +13,7 @@ public class RelayoutTests
 {
   public void dont_cache_computed_flex_basis_between_layouts()
   {
-    FlexConfig config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    FlexConfig config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
 
     FlexNode rootNode = new(config);
     rootNode.Style.SetDimension(Dimension.Height, StyleSizeLength.Percent(100f));
@@ -32,8 +31,7 @@ public class RelayoutTests
 
   public void single_flex_child_records_basis_generation_on_each_layout()
   {
-    FlexConfig config = new();
-    config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);
+    FlexConfig config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
 
     FlexNode rootNode = new(config);
     rootNode.Style.FlexDirection = FlexDirection.Row;
