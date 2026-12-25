@@ -35,35 +35,45 @@ public class RoundingMeasureFuncTests
     rootChild0Node.SetMeasureFunc(MeasureFloor);
     rootNode.InsertChild(rootChild0Node, 0);
 
-    config.PointScaleFactor = 0.0f;
+    config = new() { PointScaleFactor = 0.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
     rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10.2f);
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10.2f);
 
-    config.PointScaleFactor = 1.0f;
+    config = new() { PointScaleFactor = 1.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
     rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(11f);
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(11f);
 
-    config.PointScaleFactor = 2.0f;
+    config = new() { PointScaleFactor = 2.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
     rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10.5f);
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10.5f);
 
-    config.PointScaleFactor = 4.0f;
+    config = new() { PointScaleFactor = 4.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
     rootChild0Node.Layout.GetDimension(Dimension.Width).ShouldBe(10.25f);
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(10.25f);
 
-    config.PointScaleFactor = 1.0f / 3.0f;
+    config = new() { PointScaleFactor = 1.0f / 3.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.RTL);
 
@@ -80,7 +90,9 @@ public class RoundingMeasureFuncTests
     rootChild0Node.SetMeasureFunc(MeasureCeil);
     rootNode.InsertChild(rootChild0Node, 0);
 
-    config.PointScaleFactor = 1.0f;
+    config = new() { PointScaleFactor = 1.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
@@ -100,7 +112,9 @@ public class RoundingMeasureFuncTests
     rootChild0Node.SetMeasureFunc(MeasureFractial);
     rootNode.InsertChild(rootChild0Node, 0);
 
-    config.PointScaleFactor = 2.0f;
+    config = new() { PointScaleFactor = 2.0f };
+    rootNode.SetConfig(config);
+    rootChild0Node.SetConfig(config);
 
     CalculateLayout.Calculate(rootNode, float.NaN, float.NaN, Direction.LTR);
 
