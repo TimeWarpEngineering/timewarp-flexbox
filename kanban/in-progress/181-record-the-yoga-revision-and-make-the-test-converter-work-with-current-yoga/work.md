@@ -26,9 +26,11 @@ Record the Yoga revision and make the test converter work with current Yoga
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
 
+Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevision before conversion. M2 removed the separate baseline date. No test files changed or were named for rerun.
+
 ## Results
 
-Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
 
 ### Review disposition
 
@@ -39,6 +41,9 @@ Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed. Details 
 - M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
 
 ### How to validate
+
+- Smoke the converter with `dotnet run --file runfiles/port-generated-tests.cs -- "$YOGA" FlexDirection`. Expect byte-identical output at the baseline and exit 1 before writing at 314274dac769 with both revisions and recovery instructions. Both passed.
+- Smoke with `--check "$YOGA" AlignContent` at 314274dac769. Expect a revision warning followed by a drift error. Passed with 65 tests converted and exit 1.
 
 - Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- --check "$YOGA"` at the recorded baseline. Expect exit 0 with 542 converted and 47 skipped. Passed.
 - Smoke with `--check "$YOGA" "$YOGA"/tests/generated/*.cpp` on Yoga 314274dac769. Expect exit 1 for drift without rewriting files. Observed 707 converted including AndroidNewsFeed and 477 skipped including unsupported grid enums. This exercised conversion only.
@@ -71,4 +76,4 @@ Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed. Details 
 - `SizeOverflowTests.g.cs` — 3 passed.
 - `StaticPositionTests.g.cs` — 62 passed.
 
-- `ganda repo audit --fix` passed 45 checks with zero failures and one warning. The audit reported task 178 in a separate live walk.
+- `ganda repo audit --fix` passed all 46 checks with zero failures and zero warnings on the fix pass.

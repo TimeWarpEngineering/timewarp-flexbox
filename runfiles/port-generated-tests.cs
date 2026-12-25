@@ -11,9 +11,10 @@
 // With no names, convert YG*Test.cpp (the 25 suites at the port baseline).
 // --check compares without writing and exits nonzero on missing or different output.
 //
-// Port baseline (30 June 2026) is recorded in PortRevision below. Later ports are independent
-// of the generated suite. Task 175 (Flexbox 2b0b106) ports Yoga b6c58a6325ca (flex base
-// sizes), 73bebc0d35ca (min-width order), 433d4634d11c and aa6ede70b273 (shrink guards).
+// Writing requires Yoga HEAD at PortRevision. --check also accepts other revisions.
+// Later ports are independent of the generated suite. Task 175 (Flexbox 2b0b106) ports
+// Yoga b6c58a6325ca (flex base sizes), 73bebc0d35ca (min-width order),
+// 433d4634d11c and aa6ede70b273 (shrink guards).
 #endregion
 
 #region Design
@@ -29,6 +30,7 @@
 #endregion
 
 using TimeWarp.Flexbox;
+using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -39,6 +41,37 @@ if (inputs.Length == 0)
 {
   Console.WriteLine("Usage: port-generated-tests.cs [--check] <yoga-repo-path> [TestName or filename.cpp ...]");
   return 1;
+}
+
+using (Process gitProcess = new()
+{
+  StartInfo = new ProcessStartInfo("git")
+  {
+    ArgumentList = { "-C", inputs[0], "rev-parse", "--verify", "HEAD" },
+    RedirectStandardOutput = true,
+    UseShellExecute = false
+  }
+})
+{
+  gitProcess.Start();
+  string head = gitProcess.StandardOutput.ReadToEnd().Trim();
+  gitProcess.WaitForExit();
+  if (gitProcess.ExitCode != 0 || head.Length == 0)
+  {
+    Console.Error.WriteLine($"ERROR: Cannot determine Yoga HEAD in {inputs[0]}.");
+    return 1;
+  }
+
+  if (!head.StartsWith(PortRevision, StringComparison.OrdinalIgnoreCase))
+  {
+    string severity = check ? "WARNING" : "ERROR";
+    Console.Error.WriteLine($"{severity}: Yoga HEAD {head} differs from PortRevision {PortRevision}.");
+    if (!check)
+    {
+      Console.Error.WriteLine("Check out the baseline or update PortRevision before regenerating.");
+      return 1;
+    }
+  }
 }
 
 string sourceDir = Path.Combine(inputs[0], "tests", "generated");
