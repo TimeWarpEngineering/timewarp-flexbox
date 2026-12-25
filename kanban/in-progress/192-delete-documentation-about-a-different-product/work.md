@@ -21,6 +21,7 @@ Delete documentation about a different product.
 ## Review
 
 - Round 1: Blocked — open M1
+- Fix pass 2 addressed M1 by linking step 2 to the tracked root `AGENTS.md`. Task 193 owns the spikes links.
 
 ## Notes
 
@@ -28,12 +29,14 @@ Checked task 174 recommendation T20, RR-consumer-04, its challenge and dispositi
 
 ## Results
 
-Removed 19 documents and four directory overviews that described a terminal UI framework, unavailable APIs, or outdated tooling. Kept `documentation/.gitkeep` so a fresh checkout includes the required directory.
+Removed 19 documents and four directory overviews that described a terminal UI framework, unavailable APIs, or outdated tooling. Kept `documentation/.gitkeep` so a fresh checkout includes the required directory. Updated the agent workspace overview to point to the project guidelines in `AGENTS.md`.
 
 ### How to validate
 
 - Smoke — Run `git ls-files documentation {benchmarks,samples,test,spikes}/overview.md` in Bash.
 - Expect — Only `documentation/.gitkeep` appears. Confirmed locally, with 23 deletions.
+- Smoke — Follow the project guidelines link in step 2 of `.agents/overview.md`.
+- Expect — The link opens the root `AGENTS.md`. Confirmed locally.
 - `./bin/dev build` passed with zero warnings and zero errors.
 - No focused tests applied because only documentation and task records changed.
-- `ganda repo audit --fix` passed 44 checks with zero failures and one warning about the separate live walk for task 181.
+- `ganda repo audit --fix` passed 44 checks with zero failures and one warning about the separate live walks for tasks 181 and 191.
