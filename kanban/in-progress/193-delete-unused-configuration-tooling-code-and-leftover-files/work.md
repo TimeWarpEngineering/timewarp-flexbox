@@ -32,7 +32,7 @@ Delete unused configuration, tooling code, and leftover files
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
@@ -42,6 +42,12 @@ Checked task 174's T21 recommendation, dispositions and linked findings against 
 Removed unused build settings, stale package release notes, the obsolete TWA002 suppression and its baseline entry, old OpenCode instructions, spikes and leftover files. Simplified verify-samples to build and run discovered C# runfiles with SDK defaults. It still enforces build and run timeouts, reads verify-samples.args and checks that each declared output exists and is nonempty.
 
 Round 1 M1 fixed. Removed both links to the deleted spikes folder and the guidance describing it from `.agents/overview.md`. Kept the kanban link. No test files changed or were named in the finding.
+
+### Review disposition
+
+- Outcome: `clean` after 2 rounds. Reviewer roster was `general` in both rounds (effort 3, then 1).
+- Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised.
+- Record: `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md`.
 
 ### How to validate
 
