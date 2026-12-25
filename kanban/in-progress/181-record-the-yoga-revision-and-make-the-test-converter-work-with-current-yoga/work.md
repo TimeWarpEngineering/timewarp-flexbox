@@ -22,7 +22,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Blocked — open M4
 ## Notes
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
@@ -35,11 +35,14 @@ Require the recorded Yoga HEAD for writes and warn on other revisions during dri
 
 ### Review disposition
 
-Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed. Details are in `review/round-1/`.
+Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed for M1 and M2. Details are in `review/round-1/`.
 
-- M1 (suggestion, open): the converter writes the recorded revision into the headers without checking which Yoga commit the checkout is at.
-- M2 (nit, open): the baseline date is in the Purpose region, away from the `PortRevision` value it describes.
+Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. Details are in `review/round-2/`.
+
+- M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
+- M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
 - M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
+- M4 (bug, open): the new HEAD check starts git with `ProcessStartInfo`, which `BannedSymbols.txt` bans in favor of TimeWarp.Amuru `Shell.Builder`. The file's existing `RS0030` suppression hides the diagnostic.
 
 ### How to validate
 
