@@ -24,6 +24,7 @@ The first build reported TWA0038 because LayoutHelpersTests.cs was already at it
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae29-3f1a-7111-a7de-3667a809bda7, max-turns 500, Done — 2026-12-25T17:17:57Z
 
 - 2026-12-26, resumed verification at ca0c96e. Both fixes match Yoga d0396793b301. The only line-cap difference from origin/master removes LayoutHelpersTests.cs. No further product edits were needed.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:31:38Z
 
 ## Results
 
