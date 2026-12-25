@@ -1,5 +1,7 @@
 ## Session
 
+- 2026-12-26 — Codex resumed after the baseline merge and verified the existing cleanup.
+
 - Implementer: Codex session 01a2ae1d-a717-7c10-b678-938ea09669e4 (2026-12-25)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:55:46Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session ecbccdda-80f4-417e-8c68-b13b65ee26a7, max-turns 200, artifacts verdict.json — 2026-12-25T16:57:30Z
@@ -77,6 +79,15 @@ Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the upda
 - `test/timewarp-flexbox-tests/algorithm/AvailableInnerDimensionTests.cs` — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` — 8 passed.
 - `test/timewarp-flexbox-tests/algorithm/RelayoutTests.cs` — `./bin/dev test --filter 'RelayoutTests.*'` — 5 passed.
 - `ganda repo audit --fix` — 45 passed, 0 failed, 1 warning. `source-file-line-cap` passed: no source file exceeds the 500 line cap. The warning is kanban-landed Info for a live walk on task 191. This worktree does not land it.
+
+### Resume verification (2026-12-26)
+
+The merged baseline passed the line-cap check. No further product edits were needed.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `test/timewarp-flexbox-tests/style/StyleLengthTests.cs` — `./bin/dev test --filter 'StyleLengthTests.*' --quiet` passed as a smoke test of the cleaned test project.
+- `./bin/dev verify-samples` built and ran layout-demo and checked one output file.
+- `ganda repo audit --fix` passed 45 checks with zero failures and no edits. The one informational warning concerned the live walk for task 185.
 
 ### Review disposition
 
