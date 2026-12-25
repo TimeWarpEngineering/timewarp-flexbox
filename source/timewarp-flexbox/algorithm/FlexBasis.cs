@@ -322,6 +322,7 @@ internal static class FlexBasis
 
       if (childNode == singleFlexChildNode)
       {
+        childNode.SetLayoutComputedFlexBasisGeneration(generationCount);
         childNode.SetLayoutComputedFlexBasis(new FloatOptional(0));
       }
       else

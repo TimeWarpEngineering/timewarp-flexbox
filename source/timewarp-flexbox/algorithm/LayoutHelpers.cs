@@ -12,8 +12,9 @@
 //   to the max including margin, and MaxContent becomes FitContent at the max size.
 // - IsFixedSize (isFixedSize): fixed when the mode is StretchFit, or when FitContent has a defined dimension that is
 //   zero or negative.
-// - CalculateAvailableInnerDimension (calculateAvailableInnerDimension): undefined stays undefined; otherwise subtract
-//   padding and border, apply min and max (also reduced by padding and border), and never return a negative value.
+// - CalculateAvailableInnerDimension (calculateAvailableInnerDimension): undefined stays undefined. Subtract padding
+//   and border from the size and both bounds, flooring each at zero. Apply the maximum first, then the minimum,
+//   so the minimum wins when the bounds conflict.
 // - ZeroOutLayoutRecursively (zeroOutLayoutRecursively): display none nodes do not take part in layout. All results
 //   (positions, margins, paddings, borders, cached measurements) are reset as C++ does with node->getLayout() = {},
 //   then the dimensions are pinned at zero, and children are zeroed recursively.
@@ -89,16 +90,16 @@ internal static class LayoutHelpers
     FloatOptional minDimFloatOptional = node.Style.ResolvedMinDimension(direction, dimension, ownerDim, ownerWidth);
     FloatOptional maxDimFloatOptional = node.Style.ResolvedMaxDimension(direction, dimension, ownerDim, ownerWidth);
 
-    if (minDimFloatOptional.IsDefined && minDimFloatOptional.Unwrap() >= 0)
-    {
-      float minInner = Comparison.MaxOrDefined(minDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
-      availableInnerDim = Comparison.MaxOrDefined(availableInnerDim, minInner);
-    }
-
     if (maxDimFloatOptional.IsDefined && maxDimFloatOptional.Unwrap() >= 0)
     {
       float maxInner = Comparison.MaxOrDefined(maxDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
       availableInnerDim = Comparison.MinOrDefined(availableInnerDim, maxInner);
+    }
+
+    if (minDimFloatOptional.IsDefined && minDimFloatOptional.Unwrap() >= 0)
+    {
+      float minInner = Comparison.MaxOrDefined(minDimFloatOptional.Unwrap() - paddingAndBorder, 0.0f);
+      availableInnerDim = Comparison.MaxOrDefined(availableInnerDim, minInner);
     }
 
     return availableInnerDim;
