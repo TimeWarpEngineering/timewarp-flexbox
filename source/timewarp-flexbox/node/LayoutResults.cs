@@ -13,7 +13,7 @@
 
 namespace TimeWarp.Flexbox;
 
-public sealed class LayoutResults : IEquatable<LayoutResults>
+public sealed class LayoutResults
 {
   public const int MaxCachedMeasurements = 8;
 
@@ -98,88 +98,5 @@ public sealed class LayoutResults : IEquatable<LayoutResults>
   public float GetPadding(PhysicalEdge physicalEdge) => Padding[YogaEnums.ToUnderlying(physicalEdge)];
 
   public void SetPadding(PhysicalEdge physicalEdge, float dimension) => Padding[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
-  #endregion
-
-  #region Equality
-  public bool Equals(LayoutResults? other)
-  {
-    if (other is null)
-    {
-      return false;
-    }
-
-    if (ReferenceEquals(this, other))
-    {
-      return true;
-    }
-
-    bool isEqual = Comparison.InexactEquals(Position, other.Position) &&
-                   Comparison.InexactEquals(Dimensions, other.Dimensions) &&
-                   Comparison.InexactEquals(Margin, other.Margin) &&
-                   Comparison.InexactEquals(Border, other.Border) &&
-                   Comparison.InexactEquals(Padding, other.Padding) &&
-                   Direction == other.Direction &&
-                   HadOverflow == other.HadOverflow &&
-                   LastOwnerDirection == other.LastOwnerDirection &&
-                   NextCachedMeasurementsIndex == other.NextCachedMeasurementsIndex &&
-                   CachedLayoutCachedMeasurement == other.CachedLayoutCachedMeasurement &&
-                   ComputedFlexBasis == other.ComputedFlexBasis;
-
-    for (int i = 0; i < MaxCachedMeasurements && isEqual; i++)
-    {
-      isEqual = isEqual && CachedMeasurements[i] == other.CachedMeasurements[i];
-    }
-
-    if (!Comparison.IsUndefined(MeasuredDimensions[0]) ||
-        !Comparison.IsUndefined(other.MeasuredDimensions[0]))
-    {
-      isEqual = isEqual && (MeasuredDimensions[0] == other.MeasuredDimensions[0]);
-    }
-
-    if (!Comparison.IsUndefined(MeasuredDimensions[1]) ||
-        !Comparison.IsUndefined(other.MeasuredDimensions[1]))
-    {
-      isEqual = isEqual && (MeasuredDimensions[1] == other.MeasuredDimensions[1]);
-    }
-
-    return isEqual;
-  }
-
-  public override bool Equals(object? obj) => obj is LayoutResults otherLayoutResults && Equals(otherLayoutResults);
-
-  public override int GetHashCode()
-  {
-    HashCode hashCode = new();
-    hashCode.Add(Direction);
-    hashCode.Add(HadOverflow);
-    hashCode.Add(LastOwnerDirection);
-    hashCode.Add(NextCachedMeasurementsIndex);
-    hashCode.Add(CachedLayoutCachedMeasurement);
-    hashCode.Add(ComputedFlexBasis);
-
-    foreach (float value in Position)
-    {
-      hashCode.Add(value);
-    }
-
-    foreach (float value in Dimensions)
-    {
-      hashCode.Add(value);
-    }
-
-    return hashCode.ToHashCode();
-  }
-
-  public static bool operator ==(LayoutResults? leftLayoutResults, LayoutResults? rightLayoutResults)
-  {
-    if (leftLayoutResults is null)
-    {
-      return rightLayoutResults is null;
-    }
-
-    return leftLayoutResults.Equals(rightLayoutResults);
-  }
-
-  public static bool operator !=(LayoutResults? leftLayoutResults, LayoutResults? rightLayoutResults) => !(leftLayoutResults == rightLayoutResults);
   #endregion
 }

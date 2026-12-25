@@ -79,10 +79,6 @@ public readonly struct StyleLength : IEquatable<StyleLength>
     };
   }
 
-  public YGValue ToYGValue() => new(Value.Unwrap(), Unit);
-
-  public static explicit operator YGValue(StyleLength styleLength) => styleLength.ToYGValue();
-
   #endregion
 
   #region Equality
@@ -90,11 +86,6 @@ public readonly struct StyleLength : IEquatable<StyleLength>
   public bool Equals(StyleLength other)
   {
     return Value == other.Value && Unit == other.Unit;
-  }
-
-  public bool InexactEquals(StyleLength otherStyleLength)
-  {
-    return Unit == otherStyleLength.Unit && FloatOptionalExtensions.InexactEquals(Value, otherStyleLength.Value);
   }
 
   public override bool Equals(object? obj) => obj is StyleLength otherStyleLength && Equals(otherStyleLength);
@@ -123,9 +114,4 @@ public readonly struct StyleLength : IEquatable<StyleLength>
   }
 
   #endregion
-}
-
-public static class StyleLengthExtensions
-{
-  public static bool InexactEquals(StyleLength aStyleLength, StyleLength bStyleLength) => aStyleLength.InexactEquals(bStyleLength);
 }

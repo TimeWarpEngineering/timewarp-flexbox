@@ -47,7 +47,7 @@ public class BaselineTests
                 PositionType = PositionType.Relative
             }
     };
-    parentNode.InsertChild(childNode, parentNode.GetChildCount());
+    parentNode.InsertChild(childNode, parentNode.ChildCount);
 
     bool result = Baseline.IsBaselineLayout(parentNode);
 
@@ -129,7 +129,7 @@ public class BaselineTests
                 PositionType = PositionType.Absolute
             }
     };
-    parentNode.InsertChild(absoluteChildNode, parentNode.GetChildCount());
+    parentNode.InsertChild(absoluteChildNode, parentNode.ChildCount);
 
     bool result = Baseline.IsBaselineLayout(parentNode);
 
@@ -179,7 +179,7 @@ public class BaselineTests
     FlexNode childNode = new();
     childNode.Layout.SetMeasuredDimension(Dimension.Height, 50f);
     childNode.SetLayoutPosition(10f, PhysicalEdge.Top);
-    parentNode.InsertChild(childNode, parentNode.GetChildCount());
+    parentNode.InsertChild(childNode, parentNode.ChildCount);
 
     float baseline = Baseline.CalculateBaseline(parentNode);
 
@@ -205,7 +205,7 @@ public class BaselineTests
     FlexNode child1Node = new();
     child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
     child1Node.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child1Node, parentNode.ChildCount);
 
     FlexNode child2Node = new()
     {
@@ -213,7 +213,7 @@ public class BaselineTests
     };
     child2Node.Layout.SetMeasuredDimension(Dimension.Height, 40f);
     child2Node.SetLayoutPosition(20f, PhysicalEdge.Top);
-    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child2Node, parentNode.ChildCount);
 
     float baseline = Baseline.CalculateBaseline(parentNode);
 
@@ -235,7 +235,7 @@ public class BaselineTests
     };
     absoluteChildNode.Layout.SetMeasuredDimension(Dimension.Height, 100f);
     absoluteChildNode.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parentNode.InsertChild(absoluteChildNode, parentNode.GetChildCount());
+    parentNode.InsertChild(absoluteChildNode, parentNode.ChildCount);
 
     FlexNode relativeChildNode = new()
     {
@@ -243,7 +243,7 @@ public class BaselineTests
     };
     relativeChildNode.Layout.SetMeasuredDimension(Dimension.Height, 50f);
     relativeChildNode.SetLayoutPosition(10f, PhysicalEdge.Top);
-    parentNode.InsertChild(relativeChildNode, parentNode.GetChildCount());
+    parentNode.InsertChild(relativeChildNode, parentNode.ChildCount);
 
     float baseline = Baseline.CalculateBaseline(parentNode);
 
@@ -262,13 +262,13 @@ public class BaselineTests
     FlexNode child1Node = new();
     child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
     child1Node.SetLayoutPosition(0f, PhysicalEdge.Top);
-    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child1Node, parentNode.ChildCount);
 
     FlexNode child2Node = new();
     child2Node.IsReferenceBaseline = true;
     child2Node.Layout.SetMeasuredDimension(Dimension.Height, 40f);
     child2Node.SetLayoutPosition(25f, PhysicalEdge.Top);
-    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child2Node, parentNode.ChildCount);
 
     float baseline = Baseline.CalculateBaseline(parentNode);
 
@@ -288,13 +288,13 @@ public class BaselineTests
     child1Node.LineIndex = 0;
     child1Node.Layout.SetMeasuredDimension(Dimension.Height, 30f);
     child1Node.SetLayoutPosition(5f, PhysicalEdge.Top);
-    parentNode.InsertChild(child1Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child1Node, parentNode.ChildCount);
 
     FlexNode child2Node = new();
     child2Node.LineIndex = 1;
     child2Node.Layout.SetMeasuredDimension(Dimension.Height, 100f);
     child2Node.SetLayoutPosition(50f, PhysicalEdge.Top);
-    parentNode.InsertChild(child2Node, parentNode.GetChildCount());
+    parentNode.InsertChild(child2Node, parentNode.ChildCount);
 
     float baseline = Baseline.CalculateBaseline(parentNode);
 

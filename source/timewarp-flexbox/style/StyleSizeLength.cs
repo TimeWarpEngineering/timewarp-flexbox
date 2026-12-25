@@ -91,10 +91,6 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
     };
   }
 
-  public YGValue ToYGValue() => new(Value.Unwrap(), Unit);
-
-  public static explicit operator YGValue(StyleSizeLength styleSizeLength) => styleSizeLength.ToYGValue();
-
   #endregion
 
   #region Equality
@@ -137,9 +133,4 @@ public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
   }
 
   #endregion
-}
-
-public static class StyleSizeLengthExtensions
-{
-  public static bool InexactEquals(StyleSizeLength aStyleSizeLength, StyleSizeLength bStyleSizeLength) => aStyleSizeLength.InexactEquals(bStyleSizeLength);
 }

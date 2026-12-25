@@ -8,7 +8,6 @@
 
 #region Design
 // Ports tests/OrdinalsTest.cpp.
-// BitCount: 9 Edge ordinals (0-8) need 4 bits, since the max value 8 is 1000 in binary.
 #endregion
 
 namespace TimeWarp.Flexbox.Tests.Enums;
@@ -42,11 +41,6 @@ public class OrdinalsTests
   public void OrdinalCountEdgeReturns9()
   {
     YogaEnums.OrdinalCount<Edge>().ShouldBe(9);
-  }
-
-  public void BitCountEdgeReturns4()
-  {
-    YogaEnums.BitCount<Edge>().ShouldBe(4);
   }
 
   public void ToUnderlyingEdgeValuesReturnsCorrectIntegers()

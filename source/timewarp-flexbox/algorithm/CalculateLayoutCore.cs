@@ -181,7 +181,7 @@ internal static class CalculateLayoutCore
       mainDimSizingMode = SizingMode.StretchFit;
     }
 
-    LayoutableChildren<Node>.Enumerator enumerator = node.LayoutLayoutableChildren.GetEnumerator();
+    LayoutableChildren.Enumerator enumerator = node.LayoutLayoutableChildren.GetEnumerator();
     int lineCount = 0;
     float totalLineCrossDim = 0;
     float crossAxisGap = node.Style.ComputeGapForAxis(crossAxisFlexDirection, availableInnerCrossDim);

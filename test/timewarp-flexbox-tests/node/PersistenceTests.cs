@@ -57,13 +57,13 @@ public class PersistenceTests
     FlexNode root2Node = rootNode.Clone();
     root2Node.Style.SetDimension(Dimension.Width, StyleSizeLength.Points(100f));
 
-    root2Node.GetChildCount().ShouldBe(2);
+    root2Node.ChildCount.ShouldBe(2);
     root2Node.GetChild(0).ShouldBeSameAs(rootChild0Node);
     root2Node.GetChild(1).ShouldBeSameAs(rootChild1Node);
 
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 
-    root2Node.GetChildCount().ShouldBe(2);
+    root2Node.ChildCount.ShouldBe(2);
     root2Node.GetChild(0).ShouldBeSameAs(rootChild0Node);
     root2Node.GetChild(1).ShouldBeSameAs(rootChild1Node);
 
@@ -71,7 +71,7 @@ public class PersistenceTests
     root2Node.Style.SetDimension(Dimension.Height, StyleSizeLength.Points(200f));
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 
-    root2Node.GetChildCount().ShouldBe(2);
+    root2Node.ChildCount.ShouldBe(2);
     FlexNode root2Child0Node = root2Node.GetChild(0);
     FlexNode root2Child1Node = root2Node.GetChild(1);
     root2Child0Node.ShouldNotBeSameAs(rootChild0Node);
@@ -113,26 +113,26 @@ public class PersistenceTests
     FlexConfig config = new();
 
     FlexNode rootNode = new(config);
-    rootNode.GetChildCount().ShouldBe(0);
+    rootNode.ChildCount.ShouldBe(0);
 
     FlexNode root2Node = rootNode.Clone();
-    root2Node.GetChildCount().ShouldBe(0);
+    root2Node.ChildCount.ShouldBe(0);
 
     FlexNode root2Child0Node = new(config);
     root2Node.InsertChild(root2Child0Node, 0);
 
-    rootNode.GetChildCount().ShouldBe(0);
-    root2Node.GetChildCount().ShouldBe(1);
+    rootNode.ChildCount.ShouldBe(0);
+    root2Node.ChildCount.ShouldBe(1);
 
     FlexNode root3Node = root2Node.Clone();
-    root2Node.GetChildCount().ShouldBe(1);
-    root3Node.GetChildCount().ShouldBe(1);
+    root2Node.ChildCount.ShouldBe(1);
+    root3Node.ChildCount.ShouldBe(1);
     root3Node.GetChild(0).ShouldBeSameAs(root2Node.GetChild(0));
 
     FlexNode root3Child1Node = new(config);
     root3Node.InsertChild(root3Child1Node, 1);
-    root2Node.GetChildCount().ShouldBe(1);
-    root3Node.GetChildCount().ShouldBe(2);
+    root2Node.ChildCount.ShouldBe(1);
+    root3Node.ChildCount.ShouldBe(2);
     root3Node.GetChild(1).ShouldBeSameAs(root3Child1Node);
     root3Node.GetChild(0).ShouldBeSameAs(root2Node.GetChild(0));
 
@@ -140,8 +140,8 @@ public class PersistenceTests
     root4Node.GetChild(1).ShouldBeSameAs(root3Child1Node);
 
     root4Node.RemoveChild(root3Child1Node);
-    root3Node.GetChildCount().ShouldBe(2);
-    root4Node.GetChildCount().ShouldBe(1);
+    root3Node.ChildCount.ShouldBe(2);
+    root4Node.ChildCount.ShouldBe(1);
     root4Node.GetChild(0).ShouldBeSameAs(root3Node.GetChild(0));
 
     CalculateLayout.Calculate(root4Node, float.NaN, float.NaN, Direction.LTR);
@@ -193,7 +193,7 @@ public class PersistenceTests
     root2Node.ClearChildren();
     root2Node.InsertChild(root2Child0Node, 0);
     root2Node.InsertChild(root2Child1Node, 1);
-    root2Node.GetChildCount().ShouldBe(2);
+    root2Node.ChildCount.ShouldBe(2);
 
     CalculateLayout.Calculate(root2Node, float.NaN, float.NaN, Direction.LTR);
 

@@ -15,7 +15,6 @@
 // - Clone: a clone starts detached (owner cleared, as YGNodeClone does); callers re-parent it. Children of
 //   display:contents nodes are cloned too, since they are laid out as children of the contents node's parent.
 // - Attaching the dirtied callback happens after construction or cloning so neither dirties the node.
-// - No ChildCount property: it would conflict (CA1721) with GetChildCount from ILayoutableNode.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -49,7 +48,7 @@ public readonly struct YGSize : IEquatable<YGSize>
   public static bool operator !=(YGSize leftYGSize, YGSize rightYGSize) => !leftYGSize.Equals(rightYGSize);
 }
 
-public sealed class Node : ILayoutableNode
+public sealed class Node
 {
   #region Private Fields
   private MeasureFunc? MeasureFunc;
@@ -108,12 +107,8 @@ public sealed class Node : ILayoutableNode
   }
   #endregion
 
-  #region ILayoutableNode Implementation
-  ILayoutableNode ILayoutableNode.GetChild(int index) => ChildrenInternal[index];
-
-  public int GetChildCount() => ChildrenInternal.Count;
-
-  Display ILayoutableNode.GetDisplay() => Style.Display;
+  #region Child Count and Layout
+  public int ChildCount => ChildrenInternal.Count;
 
   public void CalculateLayout(
       float availableWidth = float.NaN,
@@ -168,7 +163,7 @@ public sealed class Node : ILayoutableNode
 
   public Node GetChild(int index) => ChildrenInternal[index];
 
-  internal LayoutableChildren<Node> LayoutLayoutableChildren => new(this);
+  internal LayoutableChildren LayoutLayoutableChildren => new(this);
 
   public int LayoutChildCount
   {

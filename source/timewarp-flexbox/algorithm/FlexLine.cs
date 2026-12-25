@@ -89,7 +89,7 @@ internal sealed class FlexLine
       float mainAxisOwnerSize,
       float availableInnerWidth,
       float availableInnerMainDim,
-      ref LayoutableChildren<Node>.Enumerator enumerator,
+      ref LayoutableChildren.Enumerator enumerator,
       int lineCount,
       Node? pendingChildNode = null)
   {
