@@ -18,14 +18,13 @@ attribute. Assert with Shouldly. Use `[Input]` for cases, `[Skip("reason")]` to 
 `[TestTag]` for tags and `[NotTest]` for helper classes. `Setup` and `Cleanup` run
 for each case.
 
-Restore the local tools with `dotnet tool restore` if needed. Filter by method,
-class or wildcard from the test project directory.
+Filter by method, class or wildcard from the repository root.
 
 ```bash
-cd test/timewarp-flexbox-tests
-dotnet fixie --tests 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'
-dotnet fixie --tests 'YGValueTests.*'
-dotnet fixie --tests '*SamePercent*'
+./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'
+./bin/dev test --filter 'YGValueTests.*'
+./bin/dev test --filter '*SamePercent*'
 ```
 
 why: Task 177 restores the porting rule and corrects stale commands found in review RR-consumer-02. Round 1 M1 clarifies the temporary revision link.
+why: Task 178 replaces the local Fixie tool with the dev test filter.

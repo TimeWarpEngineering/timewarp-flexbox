@@ -32,22 +32,12 @@
     "benchmarks/timewarp-flexbox-benchmarks/time-warp.flexbox.benchmarks.csproj": {
       "CA1515": 1
     },
-    "runfiles/build.cs": {
-      "CA1303": 1,
-      "CA2007": 1,
-      "RS0030": 1
-    },
     "runfiles/port-generated-tests.cs": {
       "CA1303": 1,
       "CA1305": 1,
       "CA2007": 1,
       "IDE0028": 1,
       "IDE0211": 1,
-      "RS0030": 1
-    },
-    "runfiles/test.cs": {
-      "CA1303": 1,
-      "CA2007": 1,
       "RS0030": 1
     },
     "samples/layout-demo/layout-demo.cs": {
