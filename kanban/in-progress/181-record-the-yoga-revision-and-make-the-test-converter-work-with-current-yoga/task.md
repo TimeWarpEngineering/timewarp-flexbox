@@ -36,3 +36,9 @@ Steven approved filing this on 2026-12-25. It is recommendation T8 of the reposi
 ```text
 The branch only conflicts with origin/master in AGENTS.md, because task 178 merged in between. First merge origin/master into the task branch and resolve AGENTS.md so that both changes stand: the text from tasks 177 and 178, and this task's link to PortRevision. Run the tests that cover the merged files, commit and push. The findings of the earlier reviews are fixed, so do not reopen them unless the merge brings one back.
 ```
+
+2026-12-25
+
+```text
+Master moved again (tasks 184 and 188). The branch conflicts with origin/master only in .editorconfig and .tools/timewarp/ganda/audit/line-cap-baseline.json. First merge origin/master into the task branch and resolve those two files: keep the lower limits of origin/master, keep this task's removal of the limits for the old generated .cs files, and add no new or higher limits. Run the tests that cover the merged files, commit and push. The earlier review findings are fixed and approved, so do not reopen them unless the merge brings one back.
+```

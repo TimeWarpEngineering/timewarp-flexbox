@@ -29,6 +29,30 @@ public class RelayoutTests
     rootChild0Node.Layout.GetDimension(Dimension.Height).ShouldBe(100f);
   }
 
+  public void single_flex_child_records_basis_generation_on_each_layout()
+  {
+    FlexConfig config = new() { EnabledExperiments = new ExperimentalFeatureSet().Set(ExperimentalFeature.WebFlexBasis, true) };
+
+    FlexNode rootNode = new(config);
+    rootNode.Style.FlexDirection = FlexDirection.Row;
+
+    FlexNode childNode = new(config);
+    childNode.Style.FlexGrow = new FloatOptional(1f);
+    childNode.Style.FlexShrink = new FloatOptional(1f);
+    childNode.Style.FlexBasis = StyleSizeLength.Points(40f);
+    rootNode.InsertChild(childNode, 0);
+
+    CalculateLayout.Calculate(rootNode, 100f, 100f, Direction.LTR);
+    uint firstGeneration = rootNode.Layout.GenerationCount;
+    childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(0f);
+    childNode.Layout.ComputedFlexBasisGeneration.ShouldBe(firstGeneration);
+
+    CalculateLayout.Calculate(rootNode, 200f, 100f, Direction.LTR);
+    rootNode.Layout.GenerationCount.ShouldNotBe(firstGeneration);
+    childNode.Layout.ComputedFlexBasis.Unwrap().ShouldBe(0f);
+    childNode.Layout.ComputedFlexBasisGeneration.ShouldBe(rootNode.Layout.GenerationCount);
+  }
+
   public void recalculate_resolvedDimonsion_onchange()
   {
     FlexNode rootNode = new();
