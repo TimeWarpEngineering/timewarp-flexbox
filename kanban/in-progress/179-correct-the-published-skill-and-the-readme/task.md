@@ -6,10 +6,10 @@ The published skill and the readme show values and features that the library doe
 
 ## Checklist
 
-- [ ] **Change:** remove the size keywords from the skill, return 80 when `widthMode` is `Undefined`, and remove
+- [x] **Change:** remove the size keywords from the skill, return 80 when `widthMode` is `Undefined`, and remove
       version numbers and test counts. Remove "no reflection" from the readme. task 189 can put it back.
-- [ ] **Tests:** add the skill's examples to the test project with the same expected values.
-- [ ] **Check:** `timewarp-software` publishes a copy of the skill. It was not compared.
+- [x] **Tests:** add the skill's examples to the test project with the same expected values.
+- [x] **Check:** `timewarp-software` publishes a copy of the skill. It was not compared.
 
 ## Constraints
 

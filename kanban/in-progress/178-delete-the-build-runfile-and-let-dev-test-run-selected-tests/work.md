@@ -54,3 +54,11 @@ Removed the build script that printed success after failures. Use `./bin/dev bui
 - Disposition: `accepted-exceptions`. M1: `./bin/dev test --filter` with no value, or an empty value, runs the whole suite instead of reporting an error. It runs more tests than asked and never hides a failure, so it does not hold the walk.
 - Follow-up: PR #36 (task 177) still tells readers to use `dotnet tool restore` and `dotnet fixie`. Whichever of the two pull requests merges second must change AGENTS.md to `./bin/dev test --filter`.
 - Files: `review/review-framework.md` and `review/round-1/`.
+
+### Branch conflict resolution
+
+Integrated origin/master at d5b02e0 into task 178. Kept task 177's porting and test conventions, task 178's root-level filter examples and all session and validation entries from both versions of work.md.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- YGValueTests.cs — `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`, `./bin/dev test --filter 'YGValueTests.*'` and `./bin/dev test --filter '*SamePercent*'` passed 1, 37 and 1 tests respectively.
+- `ganda repo audit --fix` passed 45 checks with zero failures and one warning about the active task 181 worktree.

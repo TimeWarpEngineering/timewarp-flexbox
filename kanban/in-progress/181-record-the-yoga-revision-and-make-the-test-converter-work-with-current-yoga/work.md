@@ -1,0 +1,99 @@
+## Session
+
+2026-12-25 · Task 181 implementation in the claimed worktree.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:09:48Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5576ca59-30b6-41bb-bd9e-b465efe1a7e1, max-turns 120, artifacts verdict.json — 2026-12-25T16:12:00Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:14:33Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:18:37Z
+- Implement oracle: implement-fix-4 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:27:34Z
+
+## Goal (implementer restatement)
+
+Record the Yoga revision and make the test converter work with current Yoga
+
+- **Record:** Yoga `d0396793b301` (2026-06-30). The converter reproduces all 25 generated files from it, apart from the order of two `using` lines. Keep the value in one place beside the converter, and have the converter write it into each generated header.
+- **Also record** the later Yoga commits that are already ported, such as those in task 175. Otherwise the revision understates what the port contains.
+- **Converter:** translate the `YGErrataNone` and `WebFlexBasis` lines, skip tests that use enum members the port lacks, accept any file name, fix the `using` order, and list skipped tests in the header. Add a `--check` option.
+- **Output names:** write `*.g.cs`, and delete the 16 pairs of line limits in `.editorconfig` and `line-cap-baseline.json`. `IntrinsicSizeMeasure.cs` is hand-written and keeps its name.
+- **Done when:** the suite is regenerated at the recorded revision with the same 542 tests, and they pass.
+
+## Constraints
+
+- Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
+- Round 2: Blocked — open M4
+- Round 3: Done
+## Notes
+
+Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
+
+Round 1 fix pass addressed M1 by comparing the Yoga checkout HEAD with PortRevision before conversion. M2 removed the separate baseline date. No test files changed or were named for rerun.
+
+Round 2 fix pass repeated the converter smoke runs after switching to Amuru. No test files changed or were named for rerun. The standalone compiler flagged CA1849 after the new await, so stderr and file I/O in the entry point now use async calls.
+
+Fix pass 4 resolved both line-cap findings. PR #37 merged as fe05826 after this branch diverged. Applied the product, tests and baseline changes from 2b0b106 together to keep coverage intact. This also resolves the timing concern in M3.
+
+## Results
+
+Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Require the recorded Yoga HEAD for writes and warn on other revisions during drift checks. Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+
+### Review disposition
+
+Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed for M1 and M2. Details are in `review/round-1/`.
+
+Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. Details are in `review/round-2/`.
+
+Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 open. Final counts are 3 fixed (1 bug, 1 suggestion, 1 nit) and 1 wontfix (nit M3). Details are in `review/round-3/`.
+
+- M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
+- M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
+- M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
+- M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
+
+### How to validate
+
+- Smoke with `git diff --exit-code fe05826 -- source test/timewarp-flexbox-tests/algorithm`. Expect no differences. Verified against origin/master at 0e5dea4.
+- Fix pass 4 repeated the build below with zero warnings and errors. These Fixie tests compiled and lack the standalone `#if !JARIBU_MULTI` guard. Expect CI to run each.
+  - `CalculateLayoutTests.cs` — compiled, CI execution pending.
+  - `FlexDistributionTests.cs` — compiled, CI execution pending.
+  - `FlexFreeSpaceTests.cs` — compiled, CI execution pending.
+
+- Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- /nonexistent-yoga` and repeat with `--check` before the path. Expect Git's fatal diagnostic and the converter's HEAD error with exit 1. Both passed.
+- Smoke the converter with `dotnet run --file runfiles/port-generated-tests.cs -- "$YOGA" FlexDirection`. Expect byte-identical output at the baseline and exit 1 before writing at 314274dac769 with both revisions and recovery instructions. Both passed.
+- Smoke with `--check "$YOGA" AlignContent` at 314274dac769. Expect a revision warning followed by a drift error. Passed with 65 tests converted and exit 1.
+
+- Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- --check "$YOGA"` at the recorded baseline. Expect exit 0 with 542 converted and 47 skipped. Passed.
+- Smoke with `--check "$YOGA" "$YOGA"/tests/generated/*.cpp` on Yoga 314274dac769. Expect exit 1 for drift without rewriting files. Observed 707 converted including AndroidNewsFeed and 477 skipped including unsupported grid enums. This exercised conversion only.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet vstest test/timewarp-flexbox-tests/bin/Release/net11.0/timewarp-flexbox-tests.dll --TestCaseFilter:FullyQualifiedName~TimeWarp.Flexbox.Tests.Generated.` passed. Fixie ran all 1,468 tests in the assembly despite the filter. These generated files lack the JARIBU_MULTI guard and run through Fixie in CI. Expect all 542 generated tests to pass.
+
+- `AbsolutePositionTests.g.cs` — 34 passed.
+- `AlignContentTests.g.cs` — 64 passed.
+- `AlignItemsTests.g.cs` — 29 passed.
+- `AlignSelfTests.g.cs` — 5 passed.
+- `AspectRatioTests.g.cs` — 1 passed.
+- `AutoTests.g.cs` — 5 passed.
+- `BorderTests.g.cs` — 5 passed.
+- `BoxSizingTests.g.cs` — 46 passed.
+- `DimensionTests.g.cs` — 2 passed.
+- `DisplayContentsTests.g.cs` — 1 passed.
+- `DisplayTests.g.cs` — 14 passed.
+- `FlexBasisFitContentTests.g.cs` — 6 passed.
+- `FlexDirectionTests.g.cs` — 53 passed.
+- `FlexTests.g.cs` — 10 passed.
+- `FlexWrapTests.g.cs` — 23 passed.
+- `GapTests.g.cs` — 32 passed.
+- `IntrinsicSizeTests.g.cs` — 17 passed.
+- `JustifyContentTests.g.cs` — 28 passed.
+- `MarginTests.g.cs` — 34 passed.
+- `MinMaxDimensionTests.g.cs` — 24 passed.
+- `PaddingTests.g.cs` — 7 passed.
+- `PercentageTests.g.cs` — 24 passed.
+- `RoundingTests.g.cs` — 13 passed.
+- `SizeOverflowTests.g.cs` — 3 passed.
+- `StaticPositionTests.g.cs` — 62 passed.
+
+- `ganda repo audit --fix` passed on fix pass 4 with 45 passes, zero failures and one informational warning about task 179’s live walk. Only the 16 generated suite entries are removed relative to origin/master.
