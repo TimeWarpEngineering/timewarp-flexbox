@@ -10,9 +10,9 @@ The port differs from Yoga in two places: the order in which minimum and maximum
 
 ## Checklist
 
-- [ ] **Change:** in `LayoutHelpers.cs:92-102`, apply the maximum first and then the minimum. In
+- [x] **Change:** in `LayoutHelpers.cs:92-102`, apply the maximum first and then the minimum. In
       `FlexBasis.cs:331-334`, record the generation when the single-child shortcut sets the basis.
-- [ ] **Tests:** one with a minimum above the maximum, and one that repeats layout with `WebFlexBasis` on.
+- [x] **Tests:** one with a minimum above the maximum, and one that repeats layout with `WebFlexBasis` on.
 
 ## Constraints
 
