@@ -19,7 +19,7 @@ Correct the published skill and the readme.
 ## Review
 
 - Round 1: Done
-
+- Round 2: Done
 ## Notes
 
 The local timewarp-software master copy at `public/skills/flexbox/SKILL.md` matched this branch's original skill byte for byte. It needs the same corrections when republished. This claim changes only timewarp-flexbox. Neither audit baseline counts the edited documentation.
@@ -49,8 +49,9 @@ Corrected the Flexbox skill and readme to describe supported sizes and the preci
 
 ### Review disposition
 
-- Rounds: 1. Effort 2, roster: general. Reviewed commit `c41585ec333475e901582d135026c12b777147e8`.
+- Rounds: 2. Roster: general. Round 1 (effort 2) reviewed `c41585ec333475e901582d135026c12b777147e8`. Round 2 reviewed the changes since then, up to `28396d2a228a46ed1aede013e9eb92384ddff8ca`.
+- Round 2 raised no new findings. The six files synced from task 175 are identical to commit 2b0b106 and to `origin/master`. The eight `SkillExampleTests` still pass with the synced free-space code (one targeted run by the reviewer).
 - Final counts: bug 0, suggestion 0, nit 1 wontfix, open 0.
 - Disposition: `accepted-exceptions`. M1 (nit) is one curly apostrophe at `skills/flexbox/SKILL.md:277`. The reviewer accepted it because it does not change the meaning.
 - Follow-up: the `timewarp-software` copy still has the old text until it is republished. The review found no open task there for it.
-- Records: `review/review-framework.md` and `review/round-1/`.
+- Records: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
