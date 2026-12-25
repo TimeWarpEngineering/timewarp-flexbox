@@ -22,8 +22,17 @@
 
 namespace TimeWarp.Flexbox;
 
+internal enum FlexFactorInUse
+{
+  None,
+  Grow,
+  Shrink
+}
+
 internal struct FlexLineRunningLayout : IEquatable<FlexLineRunningLayout>
 {
+  public FlexFactorInUse FlexFactorInUse { get; set; }
+
   public float TotalFlexGrowFactors { get; set; }
 
   public float TotalFlexShrinkScaledFactors { get; set; }
@@ -36,7 +45,8 @@ internal struct FlexLineRunningLayout : IEquatable<FlexLineRunningLayout>
 
   public readonly bool Equals(FlexLineRunningLayout other)
   {
-    return TotalFlexGrowFactors.Equals(other.TotalFlexGrowFactors) &&
+    return FlexFactorInUse == other.FlexFactorInUse &&
+           TotalFlexGrowFactors.Equals(other.TotalFlexGrowFactors) &&
            TotalFlexShrinkScaledFactors.Equals(other.TotalFlexShrinkScaledFactors) &&
            RemainingFreeSpace.Equals(other.RemainingFreeSpace) &&
            MainDim.Equals(other.MainDim) &&
@@ -46,7 +56,7 @@ internal struct FlexLineRunningLayout : IEquatable<FlexLineRunningLayout>
   public override readonly bool Equals(object? obj) => obj is FlexLineRunningLayout otherFlexLineRunningLayout && Equals(otherFlexLineRunningLayout);
 
   public override readonly int GetHashCode() =>
-      HashCode.Combine(TotalFlexGrowFactors, TotalFlexShrinkScaledFactors, RemainingFreeSpace, MainDim, CrossDim);
+      HashCode.Combine(FlexFactorInUse, TotalFlexGrowFactors, TotalFlexShrinkScaledFactors, RemainingFreeSpace, MainDim, CrossDim);
 
   public static bool operator ==(FlexLineRunningLayout leftFlexLineRunningLayout, FlexLineRunningLayout rightFlexLineRunningLayout) => leftFlexLineRunningLayout.Equals(rightFlexLineRunningLayout);
 
