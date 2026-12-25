@@ -52,8 +52,15 @@ The first audit found that task 182 had lowered the Node.cs and NodeTests.cs lim
 
 ### Review
 
-Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d0396793b301. Both product fixes match upstream. Two findings are open, so there is no disposition yet: M1 (suggestion), the leftover `LayoutHelpersTests.cs` line limit in `.editorconfig`, and M2 (nit), the constraint order in the `LayoutHelpers.cs` Design region. Details are under `review/round-1/`.
+Round 1 (effort 2, `general`; claude-opus-5-6) reviewed b5d185e against Yoga d0396793b301. Both product fixes match upstream. It raised two findings: M1 (suggestion), the leftover `LayoutHelpersTests.cs` line limit in `.editorconfig`, and M2 (nit), the constraint order in the `LayoutHelpers.cs` Design region. Details are under `review/round-1/`.
+
+Round 2 (effort 2, `general`; claude-opus-5-6) reviewed the fix commits up to ad34d5d. M1 and M2 are fixed and there are no new findings. The files synced from #41 match origin/master, and the branch merges with it without conflicts. Details are under `review/round-2/`.
+
+Disposition: `clean` after 2 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix.
+
+Outside this task: the port floors the available size and both bounds at zero before comparing them, and ignores negative bounds. Yoga does neither, so it can return a negative inner size when padding and border exceed both the available size and a defined minimum. This was there before the task and has no finding.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
