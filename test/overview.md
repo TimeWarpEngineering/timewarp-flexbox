@@ -68,8 +68,8 @@ public class ComponentBaseTests
 ## Running Tests
 
 ```bash
-# Using runfile
-./runfiles/test.cs
+# Run selected tests
+./bin/dev test --filter 'YGValueTests.*'
 
 # Or traditional dotnet
 dotnet test

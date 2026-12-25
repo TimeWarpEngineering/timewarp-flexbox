@@ -14,13 +14,6 @@ Add packages to your test project:
 <PackageReference Include="Shouldly" />
 ```
 
-Install Fixie.Console as a local tool:
-
-```bash
-dotnet new tool-manifest
-dotnet tool install Fixie.Console
-```
-
 ---
 
 ## Create convention
@@ -182,34 +175,16 @@ public class ServiceTests
 
 ## Run tests
 
-Execute tests with `dotnet fixie` from the test project directory:
-
-```bash
-cd test/timewarp-flexbox-tests
-dotnet fixie
-```
-
-Restore tools first if needed:
-
-```bash
-dotnet tool restore
-```
-
----
+From the repository root, run `./bin/dev test` for the full suite with coverage.
 
 ## Filter tests
 
-Run specific tests by name:
+Pass a quoted Fixie pattern to run selected tests without coverage.
 
 ```bash
-# Single test
-dotnet fixie --tests FlexValueTests.ShouldCreatePointValue
-
-# All tests in class
-dotnet fixie --tests FlexValueTests.*
-
-# Wildcard matching
-dotnet fixie --tests *Point*
+./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'
+./bin/dev test --filter 'YGValueTests.*'
+./bin/dev test --filter '*SamePercent*'
 ```
 
 ---
