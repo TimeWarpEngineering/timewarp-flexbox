@@ -116,6 +116,16 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 
 - `ganda repo audit --fix` passed after merging origin/master with 45 passes, zero failures and one informational warning about task 178’s live walk.
 
+### Resume after task 178
+
+Merged origin/master at 190759d into task 181. Preserved task 177’s porting guidance, task 178’s root-level filters and the relative link to PortRevision (verified as d0396793b301).
+
+- `./bin/dev build` passed with zero warnings and errors after reinstalling the merged CLI.
+- Smoke with `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`. Expect one pass. Verified.
+- Smoke with `./bin/dev test --filter 'YGValueTests.*'`. Expect all 37 class tests to pass. Verified.
+- Smoke with `./bin/dev test --filter '*SamePercent*'`. Expect one pass. Verified.
+- `ganda repo audit --fix` passed all 46 checks with no warnings.
+
 ## Parked
 
 2026-12-25 at verify: The task branch still conflicts with origin/master (1dedce563) in AGENTS.md, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.

@@ -2,7 +2,8 @@
 // Run the test suite
 #endregion
 #region Design
-// Executes dotnet test for all tests in the repository.
+// Filtered runs use the Fixie executable because the VSTest adapter bypasses
+// FIXIE_TESTS_PATTERN. Only full runs collect and validate coverage.
 // Handler stores Command and Ct as fields so private methods are zero-parameter.
 // Streams test output via Amuru RunAsync by default; --quiet uses CaptureAsync.
 // The test project references coverlet.collector. The run passes
@@ -16,6 +17,9 @@ namespace DevCli.Commands;
 [NuruRoute("test", Description = "Run the test suite")]
 internal sealed class TestCommand : ICommand<Unit>
 {
+  [Option("filter", "f", Description = "Run matching Fixie tests without coverage (e.g. 'YGValueTests.*')")]
+  public string? Filter { get; set; }
+
   [Option("quiet", "q", Description = "Hide test output unless the command fails")]
   public bool Quiet { get; set; }
 
@@ -36,15 +40,7 @@ internal sealed class TestCommand : ICommand<Unit>
       TestCommand = command;
       CancellationToken = ct;
 
-      if (!FindRepoRoot())
-
-      {
-
-        return Unit.Value;
-
-      }
-
-      if (!await TestAsync())
+      if (!FindRepoRoot() || !await TestAsync())
       {
         return Unit.Value;
       }
@@ -70,6 +66,18 @@ internal sealed class TestCommand : ICommand<Unit>
 
     private async Task<bool> TestAsync()
     {
+      if (TestCommand.Filter is string filter)
+      {
+        CommandResult filteredCommandResult = DotNet.Builder()
+          .WithArguments(["run", "--project", "test/timewarp-flexbox-tests", "--configuration", "Release",
+            "--environment", $"FIXIE_TESTS_PATTERN={filter}"])
+          .WithWorkingDirectory(RepoRoot)
+          .WithNoValidation()
+          .Build();
+
+        return await RunTestsAsync(filteredCommandResult);
+      }
+
       string coverageDirectory = Path.Combine(RepoRoot, "artifacts", "coverage");
       if (Directory.Exists(coverageDirectory))
       {
@@ -86,6 +94,23 @@ internal sealed class TestCommand : ICommand<Unit>
         .WithNoValidation()
         .Build();
 
+      if (!await RunTestsAsync(commandResult))
+      {
+        return false;
+      }
+
+      if (!HasCobertura(coverageDirectory))
+      {
+        Terminal.WriteErrorLine("Tests passed but artifacts/coverage has no coverage.cobertura.xml.".Red());
+        Environment.ExitCode = 1;
+        return false;
+      }
+
+      return true;
+    }
+
+    private async Task<bool> RunTestsAsync(CommandResult commandResult)
+    {
       if (TestCommand.Quiet)
       {
         CommandOutput commandOutput = await commandResult.CaptureAsync(CancellationToken);
@@ -106,13 +131,6 @@ internal sealed class TestCommand : ICommand<Unit>
           Environment.ExitCode = exitCode;
           return false;
         }
-      }
-
-      if (!HasCobertura(coverageDirectory))
-      {
-        Terminal.WriteErrorLine("Tests passed but artifacts/coverage has no coverage.cobertura.xml.".Red());
-        Environment.ExitCode = 1;
-        return false;
       }
 
       return true;
