@@ -32,12 +32,12 @@ In timewarp-terminal, `table-widget.widths.cs` gives a growing column a minimum 
 
 ## Checklist
 
-- [ ] Port the tests of the four Yoga commits by hand, and see them fail first
-- [ ] Add a test that lays out the same children in both orders
-- [ ] Port the fixes
-- [ ] Check the rows in the table
-- [ ] Delete the tests in `FlexDistributionTests.cs` that use empty lines, and the six tests in `CalculateLayoutTests.cs` that repeat `MeasureCacheTests.cs`
-- [ ] Keep the tests in `algorithm/JustifyContentTests.cs` that check leading space
+- [x] Port the tests of the four Yoga commits by hand, and see them fail first
+- [x] Add a test that lays out the same children in both orders
+- [x] Port the fixes
+- [x] Check the rows in the table
+- [x] Delete the tests in `FlexDistributionTests.cs` that use empty lines, and the six tests in `CalculateLayoutTests.cs` that repeat `MeasureCacheTests.cs`
+- [x] Keep the tests in `algorithm/JustifyContentTests.cs` that check leading space
 
 ## Notes
 
