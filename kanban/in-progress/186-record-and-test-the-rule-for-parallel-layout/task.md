@@ -12,9 +12,9 @@ Nothing says whether separate trees may be laid out in parallel, and nothing tes
 
 ## Checklist
 
-- [ ] **Change:** state in the Design region of `CalculateLayout.cs` that separate trees may be laid out in parallel
+- [x] **Change:** state in the Design region of `CalculateLayout.cs` that separate trees may be laid out in parallel
       and one tree may not. By then the generation counter should be the only shared state.
-- [ ] **Tests:** lay out many separate trees in parallel and compare them with a serial run.
+- [x] **Tests:** lay out many separate trees in parallel and compare them with a serial run.
 
 ## Constraints
 
