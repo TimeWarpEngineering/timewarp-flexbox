@@ -52,7 +52,7 @@ public readonly struct StyleLength : IEquatable<StyleLength>
   #region Properties
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public FloatOptional Value { get; }
+  public FloatOptional Value => IsPoints || IsPercent ? field : FloatOptional.Undefined;
 
   public bool IsAuto => Unit == Unit.Auto;
 
@@ -85,12 +85,17 @@ public readonly struct StyleLength : IEquatable<StyleLength>
 
   public bool Equals(StyleLength other)
   {
-    return Value == other.Value && Unit == other.Unit;
+    return Unit == other.Unit && (!(IsPoints || IsPercent) || Value == other.Value);
+  }
+
+  internal bool InexactEquals(StyleLength otherStyleLength)
+  {
+    return Unit == otherStyleLength.Unit && (!(IsPoints || IsPercent) || FloatOptionalExtensions.InexactEquals(Value, otherStyleLength.Value));
   }
 
   public override bool Equals(object? obj) => obj is StyleLength otherStyleLength && Equals(otherStyleLength);
 
-  public override int GetHashCode() => HashCode.Combine(Value, Unit);
+  public override int GetHashCode() => IsPoints || IsPercent ? HashCode.Combine(Value, Unit) : Unit.GetHashCode();
 
   public static bool operator ==(StyleLength leftStyleLength, StyleLength rightStyleLength) => leftStyleLength.Equals(rightStyleLength);
 
@@ -106,8 +111,8 @@ public readonly struct StyleLength : IEquatable<StyleLength>
     {
       Unit.Undefined => "undefined",
       Unit.Auto => "auto",
-      Unit.Point => $"{Value.Unwrap()}pt",
-      Unit.Percent => $"{Value.Unwrap()}%",
+      Unit.Point => $"{Value}pt",
+      Unit.Percent => $"{Value}%",
       _ => $"{Value} ({Unit})"
     };
   }

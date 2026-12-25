@@ -12,7 +12,8 @@
 //   exposes Style directly, so the same compare-and-dirty lives in the setters.
 // - Aspect ratio: degenerate values act as auto (https://drafts.csswg.org/css-sizing-4/#valdef-aspect-ratio-ratio).
 // - Total margin for an axis does not depend on direction, so it hardcodes LTR to avoid piping direction through.
-// - Non-inlinable values live in the StyleValuePool; the handle fields reference it.
+// - Store typed values directly. Yoga's packed handles would require separate managed pool and buffer
+//   objects here, plus encoding and decoding for each access.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -27,29 +28,16 @@ public sealed class Style
 
   #region Private Fields
 
-  private StyleValueHandle FlexStyleValueHandle;
-  private StyleValueHandle FlexGrowStyleValueHandle;
-  private StyleValueHandle FlexShrinkStyleValueHandle;
-  private StyleValueHandle FlexBasisStyleValueHandle = StyleValueHandle.AutoStyleValueHandle;
+  private static readonly Style DefaultStyle = new();
 
-  private readonly StyleValueHandle[] MarginHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
-  private readonly StyleValueHandle[] PositionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
-  private readonly StyleValueHandle[] PaddingHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
-  private readonly StyleValueHandle[] BorderHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Edge>()];
-
-  private readonly StyleValueHandle[] GapHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Gutter>()];
-
-  private readonly StyleValueHandle[] DimensionHandles =
-  [
-      StyleValueHandle.AutoStyleValueHandle,
-        StyleValueHandle.AutoStyleValueHandle
-  ];
-  private readonly StyleValueHandle[] MinDimensionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Dimension>()];
-  private readonly StyleValueHandle[] MaxDimensionHandles = new StyleValueHandle[YogaEnums.OrdinalCount<Dimension>()];
-
-  private StyleValueHandle AspectRatioStyleValueHandle;
-
-  private readonly StyleValuePool StyleValuePool = new();
+  private readonly StyleLength[] MarginValues = new StyleLength[YogaEnums.EdgeCount];
+  private readonly StyleLength[] PositionValues = new StyleLength[YogaEnums.EdgeCount];
+  private readonly StyleLength[] PaddingValues = new StyleLength[YogaEnums.EdgeCount];
+  private readonly StyleLength[] BorderValues = new StyleLength[YogaEnums.EdgeCount];
+  private readonly StyleLength[] GapValues = new StyleLength[YogaEnums.GutterCount];
+  private readonly StyleSizeLength[] DimensionValues = [StyleSizeLength.Auto, StyleSizeLength.Auto];
+  private readonly StyleSizeLength[] MinDimensionValues = new StyleSizeLength[YogaEnums.DimensionCount];
+  private readonly StyleSizeLength[] MaxDimensionValues = new StyleSizeLength[YogaEnums.DimensionCount];
 
   internal Node? OwnerNode;
 
@@ -60,148 +48,71 @@ public sealed class Style
   public Direction Direction
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Direction.Inherit;
 
   public FlexDirection FlexDirection
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = FlexDirection.Column;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Justify JustifyContent
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Justify.FlexStart;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignContent
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Align.FlexStart;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignItems
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Align.Stretch;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public Align AlignSelf
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Align.Auto;
 
   public PositionType PositionType
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = PositionType.Relative;
 
   public Wrap FlexWrap
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Wrap.NoWrap;
 
   public Overflow Overflow
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Overflow.Visible;
 
   public Display Display
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = Display.Flex;
 
   public BoxSizing BoxSizing
   {
     get;
-    set
-    {
-      if (field != value)
-      {
-        field = value;
-        OwnerNode?.MarkDirtyAndPropagate();
-      }
-    }
+    set => Store(ref field, value);
   } = BoxSizing.BorderBox;
 
   #endregion
@@ -211,70 +122,70 @@ public sealed class Style
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional Flex
   {
-    get => StyleValuePool.GetNumber(FlexStyleValueHandle);
-    set => StoreNumber(ref FlexStyleValueHandle, value);
-  }
+    get;
+    set => Store(ref field, value);
+  } = FloatOptional.Undefined;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional FlexGrow
   {
-    get => StyleValuePool.GetNumber(FlexGrowStyleValueHandle);
-    set => StoreNumber(ref FlexGrowStyleValueHandle, value);
-  }
+    get;
+    set => Store(ref field, value);
+  } = FloatOptional.Undefined;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional FlexShrink
   {
-    get => StyleValuePool.GetNumber(FlexShrinkStyleValueHandle);
-    set => StoreNumber(ref FlexShrinkStyleValueHandle, value);
-  }
+    get;
+    set => Store(ref field, value);
+  } = FloatOptional.Undefined;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public StyleSizeLength FlexBasis
   {
-    get => StyleValuePool.GetSize(FlexBasisStyleValueHandle);
-    set => StoreSize(ref FlexBasisStyleValueHandle, value);
-  }
+    get;
+    set => Store(ref field, value);
+  } = StyleSizeLength.Auto;
 
   #endregion
 
   #region Edge Properties (Margin, Position, Padding, Border)
 
-  public StyleLength GetMargin(Edge edge) => StyleValuePool.GetLength(MarginHandles[YogaEnums.ToUnderlying(edge)]);
+  public StyleLength GetMargin(Edge edge) => MarginValues[YogaEnums.ToUnderlying(edge)];
 
-  public void SetMargin(Edge edge, StyleLength styleLength) => StoreLength(ref MarginHandles[YogaEnums.ToUnderlying(edge)], styleLength);
+  public void SetMargin(Edge edge, StyleLength styleLength) => Store(ref MarginValues[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  public StyleLength GetPosition(Edge edge) => StyleValuePool.GetLength(PositionHandles[YogaEnums.ToUnderlying(edge)]);
+  public StyleLength GetPosition(Edge edge) => PositionValues[YogaEnums.ToUnderlying(edge)];
 
-  public void SetPosition(Edge edge, StyleLength styleLength) => StoreLength(ref PositionHandles[YogaEnums.ToUnderlying(edge)], styleLength);
+  public void SetPosition(Edge edge, StyleLength styleLength) => Store(ref PositionValues[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  public StyleLength GetPadding(Edge edge) => StyleValuePool.GetLength(PaddingHandles[YogaEnums.ToUnderlying(edge)]);
+  public StyleLength GetPadding(Edge edge) => PaddingValues[YogaEnums.ToUnderlying(edge)];
 
-  public void SetPadding(Edge edge, StyleLength styleLength) => StoreLength(ref PaddingHandles[YogaEnums.ToUnderlying(edge)], styleLength);
+  public void SetPadding(Edge edge, StyleLength styleLength) => Store(ref PaddingValues[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  public StyleLength GetBorder(Edge edge) => StyleValuePool.GetLength(BorderHandles[YogaEnums.ToUnderlying(edge)]);
+  public StyleLength GetBorder(Edge edge) => BorderValues[YogaEnums.ToUnderlying(edge)];
 
-  public void SetBorder(Edge edge, StyleLength styleLength) => StoreLength(ref BorderHandles[YogaEnums.ToUnderlying(edge)], styleLength);
+  public void SetBorder(Edge edge, StyleLength styleLength) => Store(ref BorderValues[YogaEnums.ToUnderlying(edge)], styleLength);
 
-  public StyleLength GetGap(Gutter gutter) => StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(gutter)]);
+  public StyleLength GetGap(Gutter gutter) => GapValues[YogaEnums.ToUnderlying(gutter)];
 
-  public void SetGap(Gutter gutter, StyleLength styleLength) => StoreLength(ref GapHandles[YogaEnums.ToUnderlying(gutter)], styleLength);
+  public void SetGap(Gutter gutter, StyleLength styleLength) => Store(ref GapValues[YogaEnums.ToUnderlying(gutter)], styleLength);
 
   #endregion
 
   #region Dimension Properties
 
-  public StyleSizeLength GetDimension(Dimension dimension) => StyleValuePool.GetSize(DimensionHandles[YogaEnums.ToUnderlying(dimension)]);
+  public StyleSizeLength GetDimension(Dimension dimension) => DimensionValues[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref DimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
+  public void SetDimension(Dimension dimension, StyleSizeLength styleSizeLength) => Store(ref DimensionValues[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  public StyleSizeLength GetMinDimension(Dimension dimension) => StyleValuePool.GetSize(MinDimensionHandles[YogaEnums.ToUnderlying(dimension)]);
+  public StyleSizeLength GetMinDimension(Dimension dimension) => MinDimensionValues[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetMinDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref MinDimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
+  public void SetMinDimension(Dimension dimension, StyleSizeLength styleSizeLength) => Store(ref MinDimensionValues[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
-  public StyleSizeLength GetMaxDimension(Dimension dimension) => StyleValuePool.GetSize(MaxDimensionHandles[YogaEnums.ToUnderlying(dimension)]);
+  public StyleSizeLength GetMaxDimension(Dimension dimension) => MaxDimensionValues[YogaEnums.ToUnderlying(dimension)];
 
-  public void SetMaxDimension(Dimension dimension, StyleSizeLength styleSizeLength) => StoreSize(ref MaxDimensionHandles[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
+  public void SetMaxDimension(Dimension dimension, StyleSizeLength styleSizeLength) => Store(ref MaxDimensionValues[YogaEnums.ToUnderlying(dimension)], styleSizeLength);
 
   public FloatOptional ResolvedMinDimension(Direction direction, Dimension dimension, float referenceLength, float ownerWidth)
   {
@@ -303,43 +214,69 @@ public sealed class Style
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
   public FloatOptional AspectRatio
   {
-    get => StyleValuePool.GetNumber(AspectRatioStyleValueHandle);
+    get;
     set
     {
       FloatOptional normalizedFloatOptional = value == 0.0f || float.IsInfinity(value.Unwrap())
           ? FloatOptional.Undefined
           : value;
-      StoreNumber(ref AspectRatioStyleValueHandle, normalizedFloatOptional);
+      Store(ref field, normalizedFloatOptional);
     }
-  }
+  } = FloatOptional.Undefined;
 
   #endregion
 
   #region Owner Dirtying
 
-  private void StoreNumber(ref StyleValueHandle styleValueHandle, FloatOptional floatOptional)
+  private void Store<T>(ref T target, T value) where T : struct
   {
-    if (StyleValuePool.GetNumber(styleValueHandle) != floatOptional)
+    if (!EqualityComparer<T>.Default.Equals(target, value))
     {
-      StyleValuePool.Store(ref styleValueHandle, floatOptional);
+      target = value;
       OwnerNode?.MarkDirtyAndPropagate();
     }
   }
 
-  private void StoreLength(ref StyleValueHandle styleValueHandle, StyleLength styleLength)
+  #endregion
+
+  #region Copy and Reset
+
+  internal void Reset() => CopyFrom(DefaultStyle);
+
+  internal void CopyFrom(Style otherStyle)
   {
-    if (StyleValuePool.GetLength(styleValueHandle) != styleLength)
-    {
-      StyleValuePool.Store(ref styleValueHandle, styleLength);
-      OwnerNode?.MarkDirtyAndPropagate();
-    }
+    Direction = otherStyle.Direction;
+    FlexDirection = otherStyle.FlexDirection;
+    JustifyContent = otherStyle.JustifyContent;
+    AlignContent = otherStyle.AlignContent;
+    AlignItems = otherStyle.AlignItems;
+    AlignSelf = otherStyle.AlignSelf;
+    PositionType = otherStyle.PositionType;
+    FlexWrap = otherStyle.FlexWrap;
+    Overflow = otherStyle.Overflow;
+    Display = otherStyle.Display;
+    BoxSizing = otherStyle.BoxSizing;
+    Flex = otherStyle.Flex;
+    FlexGrow = otherStyle.FlexGrow;
+    FlexShrink = otherStyle.FlexShrink;
+    FlexBasis = otherStyle.FlexBasis;
+    AspectRatio = otherStyle.AspectRatio;
+
+    CopyValues(otherStyle.MarginValues, MarginValues);
+    CopyValues(otherStyle.PositionValues, PositionValues);
+    CopyValues(otherStyle.PaddingValues, PaddingValues);
+    CopyValues(otherStyle.BorderValues, BorderValues);
+    CopyValues(otherStyle.GapValues, GapValues);
+    CopyValues(otherStyle.DimensionValues, DimensionValues);
+    CopyValues(otherStyle.MinDimensionValues, MinDimensionValues);
+    CopyValues(otherStyle.MaxDimensionValues, MaxDimensionValues);
   }
 
-  private void StoreSize(ref StyleValueHandle styleValueHandle, StyleSizeLength styleSizeLength)
+  private void CopyValues<T>(T[] source, T[] destination) where T : struct
   {
-    if (StyleValuePool.GetSize(styleValueHandle) != styleSizeLength)
+    if (!source.AsSpan().SequenceEqual(destination))
     {
-      StyleValuePool.Store(ref styleValueHandle, styleSizeLength);
+      source.CopyTo(destination, 0);
       OwnerNode?.MarkDirtyAndPropagate();
     }
   }
@@ -350,20 +287,20 @@ public sealed class Style
 
   public bool HorizontalInsetsDefined()
   {
-    return PositionHandles[YogaEnums.ToUnderlying(Edge.Left)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.Right)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.All)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.Horizontal)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.Start)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.End)].IsDefined;
+    return PositionValues[YogaEnums.ToUnderlying(Edge.Left)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.Right)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.All)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.Horizontal)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.Start)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.End)].IsDefined;
   }
 
   public bool VerticalInsetsDefined()
   {
-    return PositionHandles[YogaEnums.ToUnderlying(Edge.Top)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.Bottom)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.All)].IsDefined ||
-           PositionHandles[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined;
+    return PositionValues[YogaEnums.ToUnderlying(Edge.Top)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.Bottom)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.All)].IsDefined ||
+           PositionValues[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined;
   }
 
   public bool IsFlexStartPositionDefined(FlexDirection flexDirection, Direction direction)
@@ -606,129 +543,129 @@ public sealed class Style
 
   private StyleLength ComputeColumnGap()
   {
-    if (GapHandles[YogaEnums.ToUnderlying(Gutter.Column)].IsDefined)
+    if (GapValues[YogaEnums.ToUnderlying(Gutter.Column)].IsDefined)
     {
-      return StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(Gutter.Column)]);
+      return GapValues[YogaEnums.ToUnderlying(Gutter.Column)];
     }
 
-    return StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(Gutter.All)]);
+    return GapValues[YogaEnums.ToUnderlying(Gutter.All)];
   }
 
   private StyleLength ComputeRowGap()
   {
-    if (GapHandles[YogaEnums.ToUnderlying(Gutter.Row)].IsDefined)
+    if (GapValues[YogaEnums.ToUnderlying(Gutter.Row)].IsDefined)
     {
-      return StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(Gutter.Row)]);
+      return GapValues[YogaEnums.ToUnderlying(Gutter.Row)];
     }
 
-    return StyleValuePool.GetLength(GapHandles[YogaEnums.ToUnderlying(Gutter.All)]);
+    return GapValues[YogaEnums.ToUnderlying(Gutter.All)];
   }
 
-  private StyleLength ComputeLeftEdge(StyleValueHandle[] edges, Direction layoutDirection)
+  private static StyleLength ComputeLeftEdge(StyleLength[] edges, Direction layoutDirection)
   {
     if (layoutDirection == Direction.LTR && edges[YogaEnums.ToUnderlying(Edge.Start)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Start)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Start)];
     }
     else if (layoutDirection == Direction.RTL && edges[YogaEnums.ToUnderlying(Edge.End)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.End)]);
+      return edges[YogaEnums.ToUnderlying(Edge.End)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Left)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Left)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Left)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Horizontal)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Horizontal)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Horizontal)];
     }
 
-    return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.All)]);
+    return edges[YogaEnums.ToUnderlying(Edge.All)];
   }
 
-  private StyleLength ComputeTopEdge(StyleValueHandle[] edges)
+  private static StyleLength ComputeTopEdge(StyleLength[] edges)
   {
     if (edges[YogaEnums.ToUnderlying(Edge.Top)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Top)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Top)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Vertical)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Vertical)];
     }
 
-    return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.All)]);
+    return edges[YogaEnums.ToUnderlying(Edge.All)];
   }
 
-  private StyleLength ComputeRightEdge(StyleValueHandle[] edges, Direction layoutDirection)
+  private static StyleLength ComputeRightEdge(StyleLength[] edges, Direction layoutDirection)
   {
     if (layoutDirection == Direction.LTR && edges[YogaEnums.ToUnderlying(Edge.End)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.End)]);
+      return edges[YogaEnums.ToUnderlying(Edge.End)];
     }
     else if (layoutDirection == Direction.RTL && edges[YogaEnums.ToUnderlying(Edge.Start)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Start)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Start)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Right)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Right)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Right)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Horizontal)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Horizontal)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Horizontal)];
     }
 
-    return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.All)]);
+    return edges[YogaEnums.ToUnderlying(Edge.All)];
   }
 
-  private StyleLength ComputeBottomEdge(StyleValueHandle[] edges)
+  private static StyleLength ComputeBottomEdge(StyleLength[] edges)
   {
     if (edges[YogaEnums.ToUnderlying(Edge.Bottom)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Bottom)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Bottom)];
     }
     else if (edges[YogaEnums.ToUnderlying(Edge.Vertical)].IsDefined)
     {
-      return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.Vertical)]);
+      return edges[YogaEnums.ToUnderlying(Edge.Vertical)];
     }
 
-    return StyleValuePool.GetLength(edges[YogaEnums.ToUnderlying(Edge.All)]);
+    return edges[YogaEnums.ToUnderlying(Edge.All)];
   }
 
   private StyleLength ComputePosition(PhysicalEdge physicalEdge, Direction direction) => physicalEdge switch
   {
-    PhysicalEdge.Left => ComputeLeftEdge(PositionHandles, direction),
-    PhysicalEdge.Top => ComputeTopEdge(PositionHandles),
-    PhysicalEdge.Right => ComputeRightEdge(PositionHandles, direction),
-    PhysicalEdge.Bottom => ComputeBottomEdge(PositionHandles),
+    PhysicalEdge.Left => ComputeLeftEdge(PositionValues, direction),
+    PhysicalEdge.Top => ComputeTopEdge(PositionValues),
+    PhysicalEdge.Right => ComputeRightEdge(PositionValues, direction),
+    PhysicalEdge.Bottom => ComputeBottomEdge(PositionValues),
     _ => throw new ArgumentOutOfRangeException(nameof(physicalEdge), physicalEdge, "Invalid physical edge")
   };
 
   private StyleLength ComputeMargin(PhysicalEdge physicalEdge, Direction direction) => physicalEdge switch
   {
-    PhysicalEdge.Left => ComputeLeftEdge(MarginHandles, direction),
-    PhysicalEdge.Top => ComputeTopEdge(MarginHandles),
-    PhysicalEdge.Right => ComputeRightEdge(MarginHandles, direction),
-    PhysicalEdge.Bottom => ComputeBottomEdge(MarginHandles),
+    PhysicalEdge.Left => ComputeLeftEdge(MarginValues, direction),
+    PhysicalEdge.Top => ComputeTopEdge(MarginValues),
+    PhysicalEdge.Right => ComputeRightEdge(MarginValues, direction),
+    PhysicalEdge.Bottom => ComputeBottomEdge(MarginValues),
     _ => throw new ArgumentOutOfRangeException(nameof(physicalEdge), physicalEdge, "Invalid physical edge")
   };
 
   private StyleLength ComputePadding(PhysicalEdge physicalEdge, Direction direction) => physicalEdge switch
   {
-    PhysicalEdge.Left => ComputeLeftEdge(PaddingHandles, direction),
-    PhysicalEdge.Top => ComputeTopEdge(PaddingHandles),
-    PhysicalEdge.Right => ComputeRightEdge(PaddingHandles, direction),
-    PhysicalEdge.Bottom => ComputeBottomEdge(PaddingHandles),
+    PhysicalEdge.Left => ComputeLeftEdge(PaddingValues, direction),
+    PhysicalEdge.Top => ComputeTopEdge(PaddingValues),
+    PhysicalEdge.Right => ComputeRightEdge(PaddingValues, direction),
+    PhysicalEdge.Bottom => ComputeBottomEdge(PaddingValues),
     _ => throw new ArgumentOutOfRangeException(nameof(physicalEdge), physicalEdge, "Invalid physical edge")
   };
 
   private StyleLength ComputeBorder(PhysicalEdge physicalEdge, Direction direction) => physicalEdge switch
   {
-    PhysicalEdge.Left => ComputeLeftEdge(BorderHandles, direction),
-    PhysicalEdge.Top => ComputeTopEdge(BorderHandles),
-    PhysicalEdge.Right => ComputeRightEdge(BorderHandles, direction),
-    PhysicalEdge.Bottom => ComputeBottomEdge(BorderHandles),
+    PhysicalEdge.Left => ComputeLeftEdge(BorderValues, direction),
+    PhysicalEdge.Top => ComputeTopEdge(BorderValues),
+    PhysicalEdge.Right => ComputeRightEdge(BorderValues, direction),
+    PhysicalEdge.Bottom => ComputeBottomEdge(BorderValues),
     _ => throw new ArgumentOutOfRangeException(nameof(physicalEdge), physicalEdge, "Invalid physical edge")
   };
 

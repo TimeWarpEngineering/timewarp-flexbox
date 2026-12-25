@@ -20,7 +20,6 @@ namespace TimeWarp.Flexbox;
 
 #region Enums
 
-[OrdinalCount(10)]
 public enum Align
 {
   Auto = 0,
@@ -42,7 +41,6 @@ public enum Align
   SpaceEvenly = 8
 }
 
-[OrdinalCount(2)]
 public enum BoxSizing
 {
   BorderBox = 0,
@@ -50,7 +48,6 @@ public enum BoxSizing
   ContentBox = 1
 }
 
-[OrdinalCount(2)]
 public enum Dimension
 {
   Width = 0,
@@ -58,7 +55,6 @@ public enum Dimension
   Height = 1
 }
 
-[OrdinalCount(3)]
 public enum Direction
 {
   Inherit = 0,
@@ -68,7 +64,6 @@ public enum Direction
   RTL = 2
 }
 
-[OrdinalCount(3)]
 public enum Display
 {
   Flex = 0,
@@ -78,7 +73,6 @@ public enum Display
   Contents = 2
 }
 
-[OrdinalCount(9)]
 public enum Edge
 {
   Left = 0,
@@ -101,7 +95,6 @@ public enum Edge
 }
 
 [Flags]
-[OrdinalCount(6)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2217:Do not mark enums with FlagsAttribute", Justification = "Intentionally uses All/Classic values matching C++ Yoga")]
 public enum Errata
 {
@@ -118,13 +111,11 @@ public enum Errata
   Classic = 2147483646
 }
 
-[OrdinalCount(1)]
 public enum ExperimentalFeature
 {
   WebFlexBasis = 0
 }
 
-[OrdinalCount(4)]
 public enum FlexDirection
 {
   Column = 0,
@@ -136,7 +127,6 @@ public enum FlexDirection
   RowReverse = 3
 }
 
-[OrdinalCount(3)]
 public enum Gutter
 {
   Column = 0,
@@ -146,7 +136,6 @@ public enum Gutter
   All = 2
 }
 
-[OrdinalCount(6)]
 public enum Justify
 {
   FlexStart = 0,
@@ -162,7 +151,6 @@ public enum Justify
   SpaceEvenly = 5
 }
 
-[OrdinalCount(6)]
 public enum LogLevel
 {
   Error = 0,
@@ -178,7 +166,6 @@ public enum LogLevel
   Fatal = 5
 }
 
-[OrdinalCount(3)]
 public enum MeasureMode
 {
   Undefined = 0,
@@ -188,7 +175,6 @@ public enum MeasureMode
   AtMost = 2
 }
 
-[OrdinalCount(2)]
 public enum NodeType
 {
   Default = 0,
@@ -196,7 +182,6 @@ public enum NodeType
   Text = 1
 }
 
-[OrdinalCount(3)]
 public enum Overflow
 {
   Visible = 0,
@@ -206,7 +191,6 @@ public enum Overflow
   Scroll = 2
 }
 
-[OrdinalCount(3)]
 public enum PositionType
 {
   Static = 0,
@@ -216,7 +200,6 @@ public enum PositionType
   Absolute = 2
 }
 
-[OrdinalCount(4)]
 public enum Unit
 {
   Undefined = 0,
@@ -228,7 +211,6 @@ public enum Unit
   Auto = 3
 }
 
-[OrdinalCount(3)]
 public enum Wrap
 {
   NoWrap = 0,
@@ -238,7 +220,6 @@ public enum Wrap
   WrapReverse = 2
 }
 
-[OrdinalCount(4)]
 public enum PhysicalEdge
 {
   Left = 0,
@@ -256,40 +237,15 @@ public enum PhysicalEdge
 
 internal static class YogaEnums
 {
-  public static int OrdinalCount<TEnum>() where TEnum : struct, Enum
-  {
-    OrdinalCountAttribute? ordinalCountAttribute = typeof(TEnum).GetCustomAttributes(typeof(OrdinalCountAttribute), false)
-        .FirstOrDefault() as OrdinalCountAttribute;
-
-    return ordinalCountAttribute?.Count ?? throw new InvalidOperationException(
-        $"Enum {typeof(TEnum).Name} does not have an OrdinalCountAttribute. " +
-        "Only Yoga enums with defined ordinal counts can use this method.");
-  }
+  public const int EdgeCount = (int)Edge.All + 1;
+  public const int GutterCount = (int)Gutter.All + 1;
+  public const int DimensionCount = (int)Dimension.Height + 1;
+  public const int PhysicalEdgeCount = (int)PhysicalEdge.Bottom + 1;
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   public static int ToUnderlying<TEnum>(TEnum value) where TEnum : struct, Enum
   {
     return Unsafe.As<TEnum, int>(ref value);
-  }
-
-  public static IEnumerable<TEnum> Ordinals<TEnum>() where TEnum : struct, Enum
-  {
-    int count = OrdinalCount<TEnum>();
-    for (int i = 0; i < count; i++)
-    {
-      yield return Unsafe.As<int, TEnum>(ref i);
-    }
-  }
-}
-
-[AttributeUsage(AttributeTargets.Enum, Inherited = false, AllowMultiple = false)]
-internal sealed class OrdinalCountAttribute : Attribute
-{
-  public int Count { get; }
-
-  public OrdinalCountAttribute(int count)
-  {
-    Count = count;
   }
 }
 

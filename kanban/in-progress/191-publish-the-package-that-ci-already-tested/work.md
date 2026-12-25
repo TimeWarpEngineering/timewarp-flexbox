@@ -29,9 +29,20 @@ Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 1
 
 ## Results
 
-Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. After the AOT smoke test, CI checks the packaged DLL against the test output before uploading packages. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional. Sample builds keep GeneratePackageOnBuild false after verify-samples became runfile-only, so they cannot replace that package. The branch includes origin/master at a1c394b, and the line-cap baseline matches that tip.
+Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. After the AOT smoke test, CI checks the packaged DLL against the test output before uploading packages. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional. Sample builds keep GeneratePackageOnBuild false after verify-samples became runfile-only, so they cannot replace that package.
 
 ### How to validate
+
+- Smoke — Compare the files carried over from task 189 (a0949f0) with origin/master at 8cb0e5f. Expect identical source, tests, editor limits and audit baselines. Passed. Node.cs is capped at 717 lines and Style.cs at 673. The previous sync at a1c394b predated both reductions.
+- `./bin/dev build` passed with zero warnings and errors.
+- `./bin/dev --capabilities` lists no test files parameter. These Fixie files lack the standalone runfile guard. Focused filters ran sequentially and CI runs the full suite.
+- OrdinalsTests.cs — `./bin/dev test --filter 'OrdinalsTests.*'` passed 2 tests.
+- YGEnumsTests.cs — `./bin/dev test --filter 'YGEnumsTests.*'` passed 9 tests.
+- StyleCopyTests.cs — `./bin/dev test --filter 'StyleCopyTests.*'` passed 3 tests.
+- StyleLengthTests.cs — `./bin/dev test --filter 'StyleLengthTests.*'` passed 22 tests and `./bin/dev test --filter 'StyleSizeLengthTests.*'` passed 9.
+- `ganda repo audit --fix` passed 46 checks with zero failures and warnings.
+
+### Previous validation at a1c394b
 
 - Smoke — `GITHUB_EVENT_NAME=release ./bin/dev workflow` with no API key. Expect exit 1 and the message that a release requires `--api-key`, before any download. Passed, exit 1.
 - Smoke — `GITHUB_EVENT_NAME=release GITHUB_REF_NAME=v0.0.0-not-a-release ./bin/dev workflow --api-key dummy`. Expect exit 1 from `TagAssertion` before any download. Passed, exit 1: the tag does not match `v2.0.0-beta.6`.

@@ -14,33 +14,12 @@ namespace TimeWarp.Flexbox.Tests.Enums;
 
 public class OrdinalsTests
 {
-  public void OrdinalsIterationProducesAllEdgeValuesInOrder()
+  public void ArrayCountsCoverAllOrdinals()
   {
-    Queue<Edge> expectedEdges = new(new[]
-    {
-            Edge.Left,
-            Edge.Top,
-            Edge.Right,
-            Edge.Bottom,
-            Edge.Start,
-            Edge.End,
-            Edge.Horizontal,
-            Edge.Vertical,
-            Edge.All
-        });
-
-    foreach (Edge edge in YogaEnums.Ordinals<Edge>())
-    {
-      expectedEdges.Count.ShouldBeGreaterThan(0, "More edges iterated than expected");
-      edge.ShouldBe(expectedEdges.Dequeue());
-    }
-
-    expectedEdges.Count.ShouldBe(0, "Not all expected edges were iterated");
-  }
-
-  public void OrdinalCountEdgeReturns9()
-  {
-    YogaEnums.OrdinalCount<Edge>().ShouldBe(9);
+    YogaEnums.EdgeCount.ShouldBe(Enum.GetValues<Edge>().Length);
+    YogaEnums.GutterCount.ShouldBe(Enum.GetValues<Gutter>().Length);
+    YogaEnums.DimensionCount.ShouldBe(Enum.GetValues<Dimension>().Length);
+    YogaEnums.PhysicalEdgeCount.ShouldBe(Enum.GetValues<PhysicalEdge>().Length);
   }
 
   public void ToUnderlyingEdgeValuesReturnsCorrectIntegers()
@@ -54,10 +33,5 @@ public class OrdinalsTests
     YogaEnums.ToUnderlying(Edge.Horizontal).ShouldBe(6);
     YogaEnums.ToUnderlying(Edge.Vertical).ShouldBe(7);
     YogaEnums.ToUnderlying(Edge.All).ShouldBe(8);
-  }
-
-  public void OrdinalCountEnumWithoutAttributeThrows()
-  {
-    Should.Throw<InvalidOperationException>(() => YogaEnums.OrdinalCount<DayOfWeek>());
   }
 }

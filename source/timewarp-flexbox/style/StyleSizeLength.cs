@@ -15,105 +15,49 @@ namespace TimeWarp.Flexbox;
 
 public readonly struct StyleSizeLength : IEquatable<StyleSizeLength>
 {
-  private readonly Unit Unit;
+  private readonly StyleLength StyleLength;
 
-  private StyleSizeLength(FloatOptional floatOptional, Unit unit)
+  private StyleSizeLength(StyleLength styleLength)
   {
-    Value = floatOptional;
-    Unit = unit;
+    StyleLength = styleLength;
   }
 
-  #region Factory Methods
+  public static StyleSizeLength Points(float value) => new(StyleLength.Points(value));
 
-  public static StyleSizeLength Points(float value)
-  {
-    return Comparison.IsUndefined(value) || Comparison.IsInfinity(value)
-        ? Undefined
-        : new StyleSizeLength(new FloatOptional(value), Unit.Point);
-  }
-
-  public static StyleSizeLength Percent(float value)
-  {
-    return Comparison.IsUndefined(value) || Comparison.IsInfinity(value)
-        ? Undefined
-        : new StyleSizeLength(new FloatOptional(value), Unit.Percent);
-  }
+  public static StyleSizeLength Percent(float value) => new(StyleLength.Percent(value));
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static StyleSizeLength Auto => new(FloatOptional.Undefined, Unit.Auto);
+  public static StyleSizeLength Auto => new(StyleLength.Auto);
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public static StyleSizeLength Undefined => new(FloatOptional.Undefined, Unit.Undefined);
-
-  #endregion
-
-  #region Properties
+  public static StyleSizeLength Undefined => default;
 
   [TypeStemIdentifier("Public Yoga API name; renaming it would break consumers")]
-  public FloatOptional Value { get; }
+  public FloatOptional Value => StyleLength.Value;
 
-  public bool IsAuto => Unit == Unit.Auto;
+  public bool IsAuto => StyleLength.IsAuto;
 
-  public bool IsUndefined => Unit == Unit.Undefined;
+  public bool IsUndefined => StyleLength.IsUndefined;
 
-  public bool IsDefined => !IsUndefined;
+  public bool IsDefined => StyleLength.IsDefined;
 
-  public bool IsPoints => Unit == Unit.Point;
+  public bool IsPoints => StyleLength.IsPoints;
 
-  public bool IsPercent => Unit == Unit.Percent;
+  public bool IsPercent => StyleLength.IsPercent;
 
-  #endregion
+  public FloatOptional Resolve(float referenceLength) => StyleLength.Resolve(referenceLength);
 
-  #region Methods
+  public bool Equals(StyleSizeLength other) => StyleLength.Equals(other.StyleLength);
 
-  public FloatOptional Resolve(float referenceLength)
-  {
-    return Unit switch
-    {
-      Unit.Point => Value,
-      Unit.Percent => new FloatOptional(Value.Unwrap() * referenceLength * 0.01f),
-      Unit.Undefined or Unit.Auto => FloatOptional.Undefined,
-      _ => FloatOptional.Undefined
-    };
-  }
-
-  #endregion
-
-  #region Equality
-
-  public bool Equals(StyleSizeLength other)
-  {
-    return Value == other.Value && Unit == other.Unit;
-  }
-
-  public bool InexactEquals(StyleSizeLength otherStyleSizeLength)
-  {
-    return Unit == otherStyleSizeLength.Unit && FloatOptionalExtensions.InexactEquals(Value, otherStyleSizeLength.Value);
-  }
+  public bool InexactEquals(StyleSizeLength otherStyleSizeLength) => StyleLength.InexactEquals(otherStyleSizeLength.StyleLength);
 
   public override bool Equals(object? obj) => obj is StyleSizeLength otherStyleSizeLength && Equals(otherStyleSizeLength);
 
-  public override int GetHashCode() => HashCode.Combine(Value, Unit);
+  public override int GetHashCode() => StyleLength.GetHashCode();
 
   public static bool operator ==(StyleSizeLength leftStyleSizeLength, StyleSizeLength rightStyleSizeLength) => leftStyleSizeLength.Equals(rightStyleSizeLength);
 
   public static bool operator !=(StyleSizeLength leftStyleSizeLength, StyleSizeLength rightStyleSizeLength) => !leftStyleSizeLength.Equals(rightStyleSizeLength);
 
-  #endregion
-
-  #region String Representation
-
-  public override string ToString()
-  {
-    return Unit switch
-    {
-      Unit.Undefined => "undefined",
-      Unit.Auto => "auto",
-      Unit.Point => $"{Value.Unwrap()}pt",
-      Unit.Percent => $"{Value.Unwrap()}%",
-      _ => $"{Value} ({Unit})"
-    };
-  }
-
-  #endregion
+  public override string ToString() => StyleLength.ToString();
 }

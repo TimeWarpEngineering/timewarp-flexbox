@@ -69,7 +69,7 @@ public sealed class LayoutResults
   #endregion
 
   #region Position
-  private readonly float[] Position = new float[4];
+  private readonly float[] Position = new float[YogaEnums.PhysicalEdgeCount];
 
   public float GetPosition(PhysicalEdge physicalEdge) => Position[YogaEnums.ToUnderlying(physicalEdge)];
 
@@ -77,7 +77,7 @@ public sealed class LayoutResults
   #endregion
 
   #region Margin
-  private readonly float[] Margin = new float[4];
+  private readonly float[] Margin = new float[YogaEnums.PhysicalEdgeCount];
 
   public float GetMargin(PhysicalEdge physicalEdge) => Margin[YogaEnums.ToUnderlying(physicalEdge)];
 
@@ -85,7 +85,7 @@ public sealed class LayoutResults
   #endregion
 
   #region Border
-  private readonly float[] Border = new float[4];
+  private readonly float[] Border = new float[YogaEnums.PhysicalEdgeCount];
 
   public float GetBorder(PhysicalEdge physicalEdge) => Border[YogaEnums.ToUnderlying(physicalEdge)];
 
@@ -93,10 +93,35 @@ public sealed class LayoutResults
   #endregion
 
   #region Padding
-  private readonly float[] Padding = new float[4];
+  private readonly float[] Padding = new float[YogaEnums.PhysicalEdgeCount];
 
   public float GetPadding(PhysicalEdge physicalEdge) => Padding[YogaEnums.ToUnderlying(physicalEdge)];
 
   public void SetPadding(PhysicalEdge physicalEdge, float dimension) => Padding[YogaEnums.ToUnderlying(physicalEdge)] = dimension;
   #endregion
+
+  private static readonly LayoutResults DefaultLayoutResults = new();
+
+  internal void Reset() => CopyFrom(DefaultLayoutResults);
+
+  internal void CopyFrom(LayoutResults otherLayoutResults)
+  {
+    Direction = otherLayoutResults.Direction;
+    HadOverflow = otherLayoutResults.HadOverflow;
+    LastOwnerDirection = otherLayoutResults.LastOwnerDirection;
+    ComputedFlexBasis = otherLayoutResults.ComputedFlexBasis;
+    ComputedFlexBasisGeneration = otherLayoutResults.ComputedFlexBasisGeneration;
+    GenerationCount = otherLayoutResults.GenerationCount;
+    NextCachedMeasurementsIndex = otherLayoutResults.NextCachedMeasurementsIndex;
+    CachedLayoutCachedMeasurement = otherLayoutResults.CachedLayoutCachedMeasurement;
+
+    otherLayoutResults.Position.CopyTo(Position, 0);
+    otherLayoutResults.Margin.CopyTo(Margin, 0);
+    otherLayoutResults.Border.CopyTo(Border, 0);
+    otherLayoutResults.Padding.CopyTo(Padding, 0);
+    otherLayoutResults.Dimensions.CopyTo(Dimensions, 0);
+    otherLayoutResults.MeasuredDimensions.CopyTo(MeasuredDimensions, 0);
+    otherLayoutResults.RawDimensions.CopyTo(RawDimensions, 0);
+    otherLayoutResults.CachedMeasurements.CopyTo(CachedMeasurements, 0);
+  }
 }

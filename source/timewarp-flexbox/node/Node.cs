@@ -95,9 +95,9 @@ public sealed class Node
     Owner = otherNode.Owner;
     Config = otherNode.Config;
 
-    CopyStyleFrom(otherNode.Style);
+    Style.CopyFrom(otherNode.Style);
 
-    CopyLayoutFrom(otherNode.Layout);
+    Layout.CopyFrom(otherNode.Layout);
 
     Array.Copy(otherNode.ProcessedDimensions, ProcessedDimensions, 2);
 
@@ -280,13 +280,13 @@ public sealed class Node
   public void SetStyle(Style style)
   {
     ArgumentNullException.ThrowIfNull(style);
-    CopyStyleFrom(style);
+    Style.CopyFrom(style);
   }
 
   public void SetLayout(LayoutResults layoutResults)
   {
     ArgumentNullException.ThrowIfNull(layoutResults);
-    CopyLayoutFrom(layoutResults);
+    Layout.CopyFrom(layoutResults);
   }
 
   public void SetConfig(Config config)
@@ -390,7 +390,7 @@ public sealed class Node
       return;
     }
 
-    childNode.ResetLayoutResults();
+    childNode.Layout.Reset();
     childNode.Owner = null;
     childNode.IsDirty = true;
   }
@@ -693,9 +693,9 @@ public sealed class Node
     Owner = null;
     Config = currentConfig;
 
-    ResetStyleToDefault();
+    Style.Reset();
 
-    ResetLayoutResults();
+    Layout.Reset();
 
     ProcessedDimensions[0] = StyleSizeLength.Undefined;
     ProcessedDimensions[1] = StyleSizeLength.Undefined;
@@ -712,150 +712,6 @@ public sealed class Node
   {
     Style.FlexDirection = FlexDirection.Row;
     Style.AlignContent = Align.Stretch;
-  }
-
-  private void CopyStyleFrom(Style otherStyle)
-  {
-    Style.Direction = otherStyle.Direction;
-    Style.FlexDirection = otherStyle.FlexDirection;
-    Style.JustifyContent = otherStyle.JustifyContent;
-    Style.AlignContent = otherStyle.AlignContent;
-    Style.AlignItems = otherStyle.AlignItems;
-    Style.AlignSelf = otherStyle.AlignSelf;
-    Style.PositionType = otherStyle.PositionType;
-    Style.FlexWrap = otherStyle.FlexWrap;
-    Style.Overflow = otherStyle.Overflow;
-    Style.Display = otherStyle.Display;
-    Style.BoxSizing = otherStyle.BoxSizing;
-    Style.Flex = otherStyle.Flex;
-    Style.FlexGrow = otherStyle.FlexGrow;
-    Style.FlexShrink = otherStyle.FlexShrink;
-    Style.FlexBasis = otherStyle.FlexBasis;
-    Style.AspectRatio = otherStyle.AspectRatio;
-
-    foreach (Edge edge in YogaEnums.Ordinals<Edge>())
-    {
-      Style.SetMargin(edge, otherStyle.GetMargin(edge));
-      Style.SetPosition(edge, otherStyle.GetPosition(edge));
-      Style.SetPadding(edge, otherStyle.GetPadding(edge));
-      Style.SetBorder(edge, otherStyle.GetBorder(edge));
-    }
-
-    foreach (Gutter gutter in YogaEnums.Ordinals<Gutter>())
-    {
-      Style.SetGap(gutter, otherStyle.GetGap(gutter));
-    }
-
-    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
-    {
-      Style.SetDimension(dimension, otherStyle.GetDimension(dimension));
-      Style.SetMinDimension(dimension, otherStyle.GetMinDimension(dimension));
-      Style.SetMaxDimension(dimension, otherStyle.GetMaxDimension(dimension));
-    }
-  }
-
-  private void CopyLayoutFrom(LayoutResults otherLayoutResults)
-  {
-    Layout.SetDirection(otherLayoutResults.Direction);
-    Layout.SetHadOverflow(otherLayoutResults.HadOverflow);
-    Layout.LastOwnerDirection = otherLayoutResults.LastOwnerDirection;
-    Layout.ComputedFlexBasis = otherLayoutResults.ComputedFlexBasis;
-    Layout.ComputedFlexBasisGeneration = otherLayoutResults.ComputedFlexBasisGeneration;
-    Layout.GenerationCount = otherLayoutResults.GenerationCount;
-    Layout.NextCachedMeasurementsIndex = otherLayoutResults.NextCachedMeasurementsIndex;
-    Layout.CachedLayoutCachedMeasurement = otherLayoutResults.CachedLayoutCachedMeasurement;
-
-    foreach (PhysicalEdge physicalEdge in YogaEnums.Ordinals<PhysicalEdge>())
-    {
-      Layout.SetPosition(physicalEdge, otherLayoutResults.GetPosition(physicalEdge));
-      Layout.SetMargin(physicalEdge, otherLayoutResults.GetMargin(physicalEdge));
-      Layout.SetBorder(physicalEdge, otherLayoutResults.GetBorder(physicalEdge));
-      Layout.SetPadding(physicalEdge, otherLayoutResults.GetPadding(physicalEdge));
-    }
-
-    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
-    {
-      Layout.SetDimension(dimension, otherLayoutResults.GetDimension(dimension));
-      Layout.SetMeasuredDimension(dimension, otherLayoutResults.GetMeasuredDimension(dimension));
-      Layout.SetRawDimension(dimension, otherLayoutResults.GetRawDimension(dimension));
-    }
-
-    for (int i = 0; i < LayoutResults.MaxCachedMeasurements; i++)
-    {
-      Layout.SetCachedMeasurement(i, otherLayoutResults.GetCachedMeasurement(i));
-    }
-  }
-
-  private void ResetStyleToDefault()
-  {
-    Style.Direction = Direction.Inherit;
-    Style.FlexDirection = FlexDirection.Column;
-    Style.JustifyContent = Justify.FlexStart;
-    Style.AlignContent = Align.FlexStart;
-    Style.AlignItems = Align.Stretch;
-    Style.AlignSelf = Align.Auto;
-    Style.PositionType = PositionType.Relative;
-    Style.FlexWrap = Wrap.NoWrap;
-    Style.Overflow = Overflow.Visible;
-    Style.Display = Display.Flex;
-    Style.BoxSizing = BoxSizing.BorderBox;
-    Style.Flex = FloatOptional.Undefined;
-    Style.FlexGrow = FloatOptional.Undefined;
-    Style.FlexShrink = FloatOptional.Undefined;
-    Style.FlexBasis = StyleSizeLength.Auto;
-    Style.AspectRatio = FloatOptional.Undefined;
-
-    foreach (Edge edge in YogaEnums.Ordinals<Edge>())
-    {
-      Style.SetMargin(edge, StyleLength.Undefined);
-      Style.SetPosition(edge, StyleLength.Undefined);
-      Style.SetPadding(edge, StyleLength.Undefined);
-      Style.SetBorder(edge, StyleLength.Undefined);
-    }
-
-    foreach (Gutter gutter in YogaEnums.Ordinals<Gutter>())
-    {
-      Style.SetGap(gutter, StyleLength.Undefined);
-    }
-
-    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
-    {
-      Style.SetDimension(dimension, StyleSizeLength.Auto);
-      Style.SetMinDimension(dimension, StyleSizeLength.Undefined);
-      Style.SetMaxDimension(dimension, StyleSizeLength.Undefined);
-    }
-  }
-
-  internal void ResetLayoutResults()
-  {
-    Layout.SetDirection(Direction.Inherit);
-    Layout.SetHadOverflow(false);
-    Layout.LastOwnerDirection = Direction.Inherit;
-    Layout.ComputedFlexBasis = FloatOptional.Undefined;
-    Layout.ComputedFlexBasisGeneration = 0;
-    Layout.GenerationCount = 0;
-    Layout.NextCachedMeasurementsIndex = 0;
-    Layout.CachedLayoutCachedMeasurement = CachedMeasurement.EmptyCachedMeasurement;
-
-    foreach (PhysicalEdge physicalEdge in YogaEnums.Ordinals<PhysicalEdge>())
-    {
-      Layout.SetPosition(physicalEdge, 0);
-      Layout.SetMargin(physicalEdge, 0);
-      Layout.SetBorder(physicalEdge, 0);
-      Layout.SetPadding(physicalEdge, 0);
-    }
-
-    foreach (Dimension dimension in YogaEnums.Ordinals<Dimension>())
-    {
-      Layout.SetDimension(dimension, float.NaN);
-      Layout.SetMeasuredDimension(dimension, float.NaN);
-      Layout.SetRawDimension(dimension, float.NaN);
-    }
-
-    for (int i = 0; i < LayoutResults.MaxCachedMeasurements; i++)
-    {
-      Layout.SetCachedMeasurement(i, default);
-    }
   }
   #endregion
 }

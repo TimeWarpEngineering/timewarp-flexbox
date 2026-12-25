@@ -103,7 +103,7 @@ internal static class LayoutHelpers
 
   public static void ZeroOutLayoutRecursively(Node node)
   {
-    node.ResetLayoutResults();
+    node.Layout.Reset();
     node.SetLayoutDimension(0, Dimension.Width);
     node.SetLayoutDimension(0, Dimension.Height);
 
@@ -128,7 +128,7 @@ internal static class LayoutHelpers
     {
       if (childNode.Style.Display == Display.Contents)
       {
-        childNode.ResetLayoutResults();
+        childNode.Layout.Reset();
         childNode.SetLayoutDimension(0, Dimension.Width);
         childNode.SetLayoutDimension(0, Dimension.Height);
 
