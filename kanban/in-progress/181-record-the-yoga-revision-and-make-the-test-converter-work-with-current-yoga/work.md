@@ -9,6 +9,7 @@
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:32:28Z
 - Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:34:51Z
 - Conflict: verify found origin/master (1dd94c180) conflicting in AGENTS.md; implement merges that commit and resolves (try 1 of 2) — 2026-12-25T16:32:31Z
+- Implement oracle: implement-fix-5 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T16:38:43Z
 
 ## Goal (implementer restatement)
 
@@ -115,6 +116,16 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - `StaticPositionTests.g.cs` — 62 passed.
 
 - `ganda repo audit --fix` passed after merging origin/master with 45 passes, zero failures and one informational warning about task 178’s live walk.
+
+### Resume after task 178
+
+Merged origin/master at 190759d into task 181. Preserved task 177’s porting guidance, task 178’s root-level filters and the relative link to PortRevision (verified as d0396793b301).
+
+- `./bin/dev build` passed with zero warnings and errors after reinstalling the merged CLI.
+- Smoke with `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`. Expect one pass. Verified.
+- Smoke with `./bin/dev test --filter 'YGValueTests.*'`. Expect all 37 class tests to pass. Verified.
+- Smoke with `./bin/dev test --filter '*SamePercent*'`. Expect one pass. Verified.
+- `ganda repo audit --fix` passed all 46 checks with no warnings.
 
 ## Parked
 
