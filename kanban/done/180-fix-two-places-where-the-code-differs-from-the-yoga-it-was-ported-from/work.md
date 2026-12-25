@@ -118,8 +118,3 @@ The three Fixie files lack standalone runfile guards. The CLI supports class fil
 - Round 2: Done
 - Round 3: Done
 - Round 4: Done
-## Parked
-
-2026-12-25 at verify: budget exhausted on verify--Fail-->implement
-
-No failing command output.
