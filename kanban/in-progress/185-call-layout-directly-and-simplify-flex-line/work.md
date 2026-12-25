@@ -15,6 +15,8 @@ Call layout directly and simplify FlexLine.
 
 ## Session
 
+2026-12-26 resume. Verified that merge 093260c retained the lower line limits for all five affected files. The two subsequent master commits only update kanban records. Rechecked the existing implementation with the build and all seven focused filters below (133 tests passed). No further product edits were needed.
+
 2026-12-26. Tasks 175 and 180 are done. Task 195 is in the backlog. Reviewed task 174 T13 and findings RR-algorithm-06, 07 and 09 against Yoga d0396793b301.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:43:57Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session df65e2e1-ba20-4ff5-920c-8dbe3987a689, max-turns 200, artifacts verdict.json, disposition.md — 2026-12-25T17:45:52Z
@@ -49,7 +51,7 @@ The test command has no files parameter. These are Fixie classes without a stand
 - LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed 19.
 - MeasureNodeTests.cs — `./bin/dev test --filter 'MeasureNodeTests.*'` passed 23.
 - CalculateLayoutTests.cs — `./bin/dev test --filter 'CalculateLayoutTests.*'` passed 22.
-- `ganda repo audit --fix` passed 45 checks with zero failures and one advisory about unrelated live task claims 181 and 191.
+- `ganda repo audit --fix` passed all 46 checks with zero failures and zero warnings on resume.
 
 ## Review
 
