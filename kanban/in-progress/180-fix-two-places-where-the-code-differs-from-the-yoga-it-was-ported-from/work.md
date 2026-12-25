@@ -14,6 +14,7 @@ Fix two places where the code differs from the Yoga it was ported from.
 2026-12-25, task 180. Checked task 174 recommendation T7, findings RR-algorithm-03 and RR-algorithm-04 and their disposition against the current port. [Yoga d0396793b301](https://github.com/facebook/yoga/blob/d0396793b301/yoga/algorithm/CalculateLayout.cpp) applies the maximum before the minimum and records the generation before writing the zero basis.
 
 The first build reported TWA0038 because LayoutHelpersTests.cs was already at its 509-line limit. Moved its inner-dimension test group to AvailableInnerDimensionTests.cs and removed the obsolete line-cap entry.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:23Z
 
 ## Results
 
