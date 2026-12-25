@@ -10,11 +10,11 @@
 
 ## Checklist
 
-- [ ] **Change:** delete `MaxContent`, `FitContent`, and `Stretch` from `StyleSizeLength`, with their `Unit` members and
+- [x] **Change:** delete `MaxContent`, `FitContent`, and `Stretch` from `StyleSizeLength`, with their `Unit` members and
       storage code. This also removes the cause of RR-style-01.
-- [ ] **Converter:** write `Auto` for them. Five tests in `IntrinsicSizeTests` use the keywords, and no expected value
+- [x] **Converter:** write `Auto` for them. Five tests in `IntrinsicSizeTests` use the keywords, and no expected value
       should change.
-- [ ] **Record the exception** to following Yoga in the Design region of `StyleSizeLength.cs` and in `AGENTS.md`.
+- [x] **Record the exception** to following Yoga in the Design region of `StyleSizeLength.cs` and in `AGENTS.md`.
 
 ## Constraints
 
