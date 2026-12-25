@@ -3,17 +3,9 @@ name: CI/CD Workflow
 on:
   push:
     branches: [master]
-    # A kanban-only merge must not rebuild and upload packages, so push keeps a
-    # paths filter. Pull requests do not use one (see below).
-    paths:
-      - 'source/**'
-      - 'test/**'
-      - 'tests/**'
-      - 'benchmarks/**'
-      - 'tools/**'
-      - '.github/workflows/**'
-      - 'Directory.Build.props'
-      - 'Directory.Packages.props'
+    # dev release requires a green run for the latest commit outside kanban/.
+    # Skip only pushes that change files exclusively under kanban/.
+    paths-ignore: ['kanban/**']
   pull_request:
     # No paths filter: every pull request reports CI. dev workflow calls the shared
     # PullRequestBuildClassifier and skips build and test (exit 0) when the pull
