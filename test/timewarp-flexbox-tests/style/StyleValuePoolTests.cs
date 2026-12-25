@@ -144,20 +144,15 @@ public class StyleValuePoolTests
     styleValuePool.GetLength(styleValueHandle).ShouldBe(StyleLength.Undefined);
   }
 
-  public void StoreKeywords()
+  public void StoreAutoSizeAfterFractionalSize()
   {
     StyleValuePool styleValuePool = new();
-    StyleValueHandle handleMaxContentStyleValueHandle = new();
-    StyleValueHandle handleFitContentStyleValueHandle = new();
-    StyleValueHandle handleStretchStyleValueHandle = new();
+    StyleValueHandle styleValueHandle = new();
 
-    styleValuePool.Store(ref handleMaxContentStyleValueHandle, StyleSizeLength.MaxContent);
-    styleValuePool.Store(ref handleFitContentStyleValueHandle, StyleSizeLength.FitContent);
-    styleValuePool.Store(ref handleStretchStyleValueHandle, StyleSizeLength.Stretch);
+    styleValuePool.Store(ref styleValueHandle, StyleSizeLength.Points(12.5f));
+    styleValuePool.Store(ref styleValueHandle, StyleSizeLength.Auto);
 
-    styleValuePool.GetSize(handleMaxContentStyleValueHandle).ShouldBe(StyleSizeLength.MaxContent);
-    styleValuePool.GetSize(handleFitContentStyleValueHandle).ShouldBe(StyleSizeLength.FitContent);
-    styleValuePool.GetSize(handleStretchStyleValueHandle).ShouldBe(StyleSizeLength.Stretch);
+    styleValuePool.GetSize(styleValueHandle).ShouldBe(StyleSizeLength.Auto);
   }
 
   public void StoreAutoSize()

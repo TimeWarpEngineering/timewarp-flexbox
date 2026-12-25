@@ -26,15 +26,7 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
     Point = 1,
     Percent = 2,
     Number = 3,
-    Auto = 4,
-    Keyword = 5
-  }
-
-  internal enum HandleKeyword : byte
-  {
-    MaxContent = 0,
-    FitContent = 1,
-    Stretch = 2
+    Auto = 4
   }
 
   #region Factory Methods
@@ -84,11 +76,6 @@ internal struct StyleValueHandle : IEquatable<StyleValueHandle>
   internal void SetValueIsIndexed()
   {
     Repr |= HandleIndexedMask;
-  }
-
-  internal readonly bool IsKeyword(HandleKeyword handleKeyword)
-  {
-    return StoredHandleType == HandleType.Keyword && Value == (ushort)handleKeyword;
   }
 
   #endregion

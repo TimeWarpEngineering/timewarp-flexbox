@@ -94,7 +94,7 @@ public class YGEnumsTests
 
   public void UnitShouldHaveCorrectOrdinalCount()
   {
-    YogaEnums.OrdinalCount<Unit>().ShouldBe(7);
+    YogaEnums.OrdinalCount<Unit>().ShouldBe(4);
   }
 
   public void WrapShouldHaveCorrectOrdinalCount()
