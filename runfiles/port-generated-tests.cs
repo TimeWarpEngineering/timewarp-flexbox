@@ -1,19 +1,19 @@
 #!/usr/bin/env -S dotnet --
+#:project $(SourceDirectory)timewarp-flexbox/timewarp-flexbox.csproj
 #:property TreatWarningsAsErrors=false
 #:property CodeAnalysisTreatWarningsAsErrors=false
 #:property EnablePreviewFeatures=true
 #:property NoWarn=CA1303;CA2007;CA1305;IDE0028;IDE0211;RS0030
 
 #region Purpose
-// Converts Yoga's generated C++ gtest files (tests/generated/YG*Test.cpp) into
-// C# Fixie tests under test/timewarp-flexbox-tests/generated/.
+// Convert Yoga generated gtests to C# Fixie tests. Run from the Flexbox repo root.
+// dotnet run --file runfiles/port-generated-tests.cs -- [--check] <yoga-repo> [FlexDirection YGAndroidNewsFeed.cpp ...]
+// With no names, convert YG*Test.cpp (the 25 suites at the port baseline).
+// --check compares without writing and exits nonzero on missing or different output.
 //
-// Usage: ./runfiles/port-generated-tests.cs <yoga-repo-path> <TestName>...
-// Example: ./runfiles/port-generated-tests.cs ~/repos/github.com/facebook/yoga FlexDirection JustifyContent
-//
-// Tests containing constructs the port does not support yet (experimental
-// features, measure functions, ...) are skipped and reported so they can be
-// ported by hand later.
+// Port baseline (30 June 2026) is recorded in PortRevision below. Later ports are independent
+// of the generated suite. Task 175 (Flexbox 2b0b106) ports Yoga b6c58a6325ca (flex base
+// sizes), 73bebc0d35ca (min-width order), 433d4634d11c and aa6ede70b273 (shrink guards).
 #endregion
 
 #region Design
@@ -28,16 +28,20 @@
 // Node and the repo uses camelCase, so RenameNodes turns root_child0 into rootChild0Node.
 #endregion
 
+using TimeWarp.Flexbox;
 using System.Text;
 using System.Text.RegularExpressions;
 
-if (args.Length < 2)
+const string PortRevision = "d0396793b301";
+bool check = args.Contains("--check");
+string[] inputs = [.. args.Where(arg => arg != "--check")];
+if (inputs.Length == 0)
 {
-  Console.WriteLine("Usage: port-generated-tests.cs <yoga-repo-path> <TestName>...");
+  Console.WriteLine("Usage: port-generated-tests.cs [--check] <yoga-repo-path> [TestName or filename.cpp ...]");
   return 1;
 }
 
-string yogaRepo = args[0];
+string sourceDir = Path.Combine(inputs[0], "tests", "generated");
 string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
 if (!Directory.Exists(Path.Combine(repoRoot, "test")))
 {
@@ -45,12 +49,39 @@ if (!Directory.Exists(Path.Combine(repoRoot, "test")))
 }
 
 string outputDir = Path.Combine(repoRoot, "test", "timewarp-flexbox-tests", "generated");
-Directory.CreateDirectory(outputDir);
+string[] files = [.. inputs.Skip(1).Select(arg => arg.EndsWith(".cpp", StringComparison.Ordinal)
+  ? Path.GetFileName(arg) : $"YG{arg}Test.cpp")];
+if (files.Length == 0 && Directory.Exists(sourceDir))
+{
+  files = [.. Directory.GetFiles(sourceDir, "YG*Test.cpp").Select(path => Path.GetFileName(path)).Order()];
+}
+
+if (files.Length == 0)
+{
+  Console.WriteLine($"ERROR: no YG*Test.cpp in {sourceDir}");
+  return 1;
+}
 
 int exitCode = 0;
-foreach (string name in args.Skip(1))
+HashSet<string> outputs = new(StringComparer.OrdinalIgnoreCase);
+foreach (string file in files)
 {
-  string sourcePath = Path.Combine(yogaRepo, "tests", "generated", $"YG{name}Test.cpp");
+  string sourcePath = Path.Combine(sourceDir, file);
+  string stem = Path.GetFileNameWithoutExtension(file);
+  Match conventionalMatch = Regex.Match(stem, @"^YG(.+)Test$");
+  string name = Regex.Replace(conventionalMatch.Success ? conventionalMatch.Groups[1].Value : stem, @"[^a-zA-Z0-9_]", "_");
+  if (name.Length == 0 || char.IsDigit(name[0]))
+  {
+    name = "_" + name;
+  }
+
+  if (!outputs.Add(name))
+  {
+    Console.WriteLine($"ERROR: duplicate output for {file}");
+    exitCode = 1;
+    continue;
+  }
+
   if (!File.Exists(sourcePath))
   {
     Console.WriteLine($"ERROR: {sourcePath} not found");
@@ -58,9 +89,22 @@ foreach (string name in args.Skip(1))
     continue;
   }
 
-  ConversionResult conversionResult = Converter.ConvertFile(sourcePath, name);
-  string outputPath = Path.Combine(outputDir, $"{name}Tests.cs");
-  File.WriteAllText(outputPath, conversionResult.Output);
+  ConversionResult conversionResult = Converter.ConvertFile(sourcePath, name, PortRevision);
+  string outputPath = Path.Combine(outputDir, $"{name}Tests.g.cs");
+  if (check)
+  {
+    if (!File.Exists(outputPath) || !File.ReadAllBytes(outputPath).SequenceEqual(Encoding.UTF8.GetBytes(conversionResult.Output)))
+    {
+      Console.WriteLine($"ERROR: missing or stale {outputPath}");
+      exitCode = 1;
+    }
+  }
+  else
+  {
+    Directory.CreateDirectory(outputDir);
+    File.WriteAllText(outputPath, conversionResult.Output);
+  }
+
   Console.WriteLine($"{name}: {conversionResult.Converted} tests converted, {conversionResult.Skipped.Count} skipped -> {Path.GetRelativePath(repoRoot, outputPath)}");
   foreach (string skipped in conversionResult.Skipped)
   {
@@ -74,7 +118,7 @@ internal sealed record ConversionResult(string Output, int Converted, List<strin
 
 internal static partial class Converter
 {
-  public static ConversionResult ConvertFile(string sourcePath, string name)
+  public static ConversionResult ConvertFile(string sourcePath, string name, string revision)
   {
     string[] lines = File.ReadAllLines(sourcePath);
     StringBuilder outputStringBuilder = new();
@@ -84,15 +128,17 @@ internal static partial class Converter
     outputStringBuilder.AppendLine("#region Purpose");
     outputStringBuilder.AppendLine("// TimeWarp.Flexbox - C# port of Facebook Yoga");
     outputStringBuilder.AppendLine("//");
-    outputStringBuilder.AppendLine($"// @generated by runfiles/port-generated-tests.cs from yoga/tests/generated/YG{name}Test.cpp");
+    outputStringBuilder.AppendLine($"// @generated by runfiles/port-generated-tests.cs from yoga/tests/generated/{Path.GetFileName(sourcePath)}");
     outputStringBuilder.AppendLine("// (itself generated by gentest from HTML fixtures). Do not edit by hand;");
     outputStringBuilder.AppendLine("// re-run the converter instead.");
+    outputStringBuilder.AppendLine($"// Yoga port baseline: {revision}");
+    int skipPosition = outputStringBuilder.Length;
     outputStringBuilder.AppendLine("#endregion");
     outputStringBuilder.AppendLine();
     outputStringBuilder.AppendLine("namespace TimeWarp.Flexbox.Tests.Generated;");
     outputStringBuilder.AppendLine();
-    outputStringBuilder.AppendLine("using FlexNode = TimeWarp.Flexbox.Node;");
     outputStringBuilder.AppendLine("using FlexConfig = TimeWarp.Flexbox.Config;");
+    outputStringBuilder.AppendLine("using FlexNode = TimeWarp.Flexbox.Node;");
     outputStringBuilder.AppendLine();
     outputStringBuilder.AppendLine($"public class {name}Tests");
     outputStringBuilder.AppendLine("{");
@@ -146,7 +192,8 @@ internal static partial class Converter
     }
 
     outputStringBuilder.AppendLine("}");
-    return new ConversionResult(outputStringBuilder.ToString(), converted, skipped);
+    outputStringBuilder.Insert(skipPosition, string.Concat(skipped.Select(item => $"// SKIPPED {item}\n")));
+    return new ConversionResult(outputStringBuilder.ToString().ReplaceLineEndings("\n"), converted, skipped);
   }
 
   private static (List<string>? Result, string? Blocker) TranslateBody(List<string> body)
@@ -194,6 +241,16 @@ internal static partial class Converter
     if (line == "YGConfigRef config = YGConfigNew();")
     {
       return "FlexConfig config = new();";
+    }
+
+    if (line == "YGConfigSetErrata(config, YGErrataNone);")
+    {
+      return "config.SetErrata(Errata.None);";
+    }
+
+    if (line == "YGConfigSetExperimentalFeatureEnabled(config, YGExperimentalFeatureWebFlexBasis, true);")
+    {
+      return "config.SetExperimentalFeatureEnabled(ExperimentalFeature.WebFlexBasis, true);";
     }
 
     mMatch = Regex.Match(line, @"^YGNodeRef (\w+) = YGNodeNewWithConfig\(config\);$");
@@ -262,14 +319,16 @@ internal static partial class Converter
     {
       string prop = mMatch.Groups[1].Value;
       string? value = LengthValue(mMatch.Groups[2].Value, mMatch.Groups[5].Value);
-      return value is null ? null : $"{mMatch.Groups[3].Value}.Style.Set{prop}(Edge.{mMatch.Groups[4].Value}, {value});";
+      return value is null || !Enum.IsDefined(typeof(Edge), mMatch.Groups[4].Value)
+        ? null : $"{mMatch.Groups[3].Value}.Style.Set{prop}(Edge.{mMatch.Groups[4].Value}, {value});";
     }
 
     mMatch = Regex.Match(line, @"^YGNodeStyleSetGap(Percent)?\((\w+), YGGutter(\w+), ([\w.+-]+)\);$");
     if (mMatch.Success)
     {
       string? value = LengthValue(mMatch.Groups[1].Value, mMatch.Groups[4].Value);
-      return value is null ? null : $"{mMatch.Groups[2].Value}.Style.SetGap(Gutter.{mMatch.Groups[3].Value}, {value});";
+      return value is null || !Enum.IsDefined(typeof(Gutter), mMatch.Groups[3].Value)
+        ? null : $"{mMatch.Groups[2].Value}.Style.SetGap(Gutter.{mMatch.Groups[3].Value}, {value});";
     }
 
     mMatch = Regex.Match(line, @"^YGNodeCalculateLayout\((\w+), ([\w.+-]+), ([\w.+-]+), YGDirection(LTR|RTL)\);$");
@@ -339,27 +398,27 @@ internal static partial class Converter
 
   private static string? TranslateEnumValue(string property, string ygValue)
   {
-    (string enumType, string prefix) = property switch
+    Type? type = property switch
     {
-      "FlexDirection" => ("FlexDirection", "FlexDirection"),
-      "JustifyContent" => ("Justify", "Justify"),
-      "AlignItems" or "AlignSelf" or "AlignContent" => ("Align", "Align"),
-      "PositionType" => ("PositionType", "PositionType"),
-      "FlexWrap" => ("Wrap", "Wrap"),
-      "Overflow" => ("Overflow", "Overflow"),
-      "Display" => ("Display", "Display"),
-      "Direction" => ("Direction", "Direction"),
-      "BoxSizing" => ("BoxSizing", "BoxSizing"),
-      _ => ("", ""),
+      "FlexDirection" => typeof(FlexDirection),
+      "JustifyContent" => typeof(Justify),
+      "AlignItems" or "AlignSelf" or "AlignContent" => typeof(Align),
+      "PositionType" => typeof(PositionType),
+      "FlexWrap" => typeof(Wrap),
+      "Overflow" => typeof(Overflow),
+      "Display" => typeof(Display),
+      "Direction" => typeof(Direction),
+      "BoxSizing" => typeof(BoxSizing),
+      _ => null,
     };
 
-    if (enumType.Length == 0 || !ygValue.StartsWith(prefix, StringComparison.Ordinal))
+    if (type is null || !ygValue.StartsWith(type.Name, StringComparison.Ordinal))
     {
       return null;
     }
 
-    string member = ygValue[prefix.Length..];
-    return member.Length == 0 ? null : $"{enumType}.{member}";
+    string member = ygValue[type.Name.Length..];
+    return Enum.IsDefined(type, member) ? $"{type.Name}.{member}" : null;
   }
 
   private static string RenameNodes(string line) =>

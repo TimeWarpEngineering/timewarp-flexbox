@@ -1,0 +1,60 @@
+## Session
+
+2026-12-25 · Task 181 implementation in the claimed worktree.
+
+## Goal (implementer restatement)
+
+Record the Yoga revision and make the test converter work with current Yoga
+
+- **Record:** Yoga `d0396793b301` (2026-06-30). The converter reproduces all 25 generated files from it, apart from the order of two `using` lines. Keep the value in one place beside the converter, and have the converter write it into each generated header.
+- **Also record** the later Yoga commits that are already ported, such as those in task 175. Otherwise the revision understates what the port contains.
+- **Converter:** translate the `YGErrataNone` and `WebFlexBasis` lines, skip tests that use enum members the port lacks, accept any file name, fix the `using` order, and list skipped tests in the header. Add a `--check` option.
+- **Output names:** write `*.g.cs`, and delete the 16 pairs of line limits in `.editorconfig` and `line-cap-baseline.json`. `IntrinsicSizeMeasure.cs` is hand-written and keeps its name.
+- **Done when:** the suite is regenerated at the recorded revision with the same 542 tests, and they pass.
+
+## Constraints
+
+- Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+
+## Notes
+
+Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
+
+## Results
+
+Record the Yoga baseline in the converter and include it and skip reasons in every generated header. Accept full C++ filenames and the existing short names, translate the two supported configuration calls and check enum names against the library. Regenerate 25 suites as `*.g.cs` and remove their 16 obsolete line limits. All 542 methods and the rest of each file after its header match the previous suite byte for byte.
+
+### How to validate
+
+- Smoke with `dotnet run --file runfiles/port-generated-tests.cs -- --check "$YOGA"` at the recorded baseline. Expect exit 0 with 542 converted and 47 skipped. Passed.
+- Smoke with `--check "$YOGA" "$YOGA"/tests/generated/*.cpp` on Yoga 314274dac769. Expect exit 1 for drift without rewriting files. Observed 707 converted including AndroidNewsFeed and 477 skipped including unsupported grid enums. This exercised conversion only.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet vstest test/timewarp-flexbox-tests/bin/Release/net11.0/timewarp-flexbox-tests.dll --TestCaseFilter:FullyQualifiedName~TimeWarp.Flexbox.Tests.Generated.` passed. Fixie ran all 1,468 tests in the assembly despite the filter. These generated files lack the JARIBU_MULTI guard and run through Fixie in CI. Expect all 542 generated tests to pass.
+
+- `AbsolutePositionTests.g.cs` — 34 passed.
+- `AlignContentTests.g.cs` — 64 passed.
+- `AlignItemsTests.g.cs` — 29 passed.
+- `AlignSelfTests.g.cs` — 5 passed.
+- `AspectRatioTests.g.cs` — 1 passed.
+- `AutoTests.g.cs` — 5 passed.
+- `BorderTests.g.cs` — 5 passed.
+- `BoxSizingTests.g.cs` — 46 passed.
+- `DimensionTests.g.cs` — 2 passed.
+- `DisplayContentsTests.g.cs` — 1 passed.
+- `DisplayTests.g.cs` — 14 passed.
+- `FlexBasisFitContentTests.g.cs` — 6 passed.
+- `FlexDirectionTests.g.cs` — 53 passed.
+- `FlexTests.g.cs` — 10 passed.
+- `FlexWrapTests.g.cs` — 23 passed.
+- `GapTests.g.cs` — 32 passed.
+- `IntrinsicSizeTests.g.cs` — 17 passed.
+- `JustifyContentTests.g.cs` — 28 passed.
+- `MarginTests.g.cs` — 34 passed.
+- `MinMaxDimensionTests.g.cs` — 24 passed.
+- `PaddingTests.g.cs` — 7 passed.
+- `PercentageTests.g.cs` — 24 passed.
+- `RoundingTests.g.cs` — 13 passed.
+- `SizeOverflowTests.g.cs` — 3 passed.
+- `StaticPositionTests.g.cs` — 62 passed.
+
+- `ganda repo audit --fix` passed 45 checks with zero failures and one warning. The audit reported task 178 in a separate live walk.
