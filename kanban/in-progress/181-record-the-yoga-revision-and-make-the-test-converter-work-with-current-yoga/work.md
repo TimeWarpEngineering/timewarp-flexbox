@@ -53,6 +53,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 5: Done
 - Round 6: Done
 - Round 7: Blocked — open M6, M7
+- Round 8: Done
 ## Notes
 
 Merged origin/master at 524c8c7 into the task branch for the verify finding. Kept the newer task record and the relative PortRevision link requested by task 177.
@@ -86,6 +87,8 @@ Round 5, roster `general`, effort 3, reviewed 01c52ab: clean, 0 open. Final coun
 Round 6, roster `general`, effort 1, reviewed d4f131a: clean, 0 open. Final counts are 6 fixed (1 bug, 2 suggestions, 3 nits) and 0 wontfix. The three later merges of origin/master brought no finding back. The goal restatement matches the task, so there is no misread. Details are in `review/round-6/`.
 
 Round 7, roster `general`, effort 1, reviewed ac0b5ae: fix pass needed for M6 and M7. The merges of origin/master caused both. Counts are 5 fixed and 2 open (1 bug, 1 nit). The goal restatement matches the task, so there is no misread. Details are in `review/round-7/`.
+
+Round 8, roster `general`, effort 3, reviewed 5636614: clean, 0 open. Final counts are 7 fixed (2 bugs, 2 suggestions, 3 nits) and 0 wontfix. The merge of origin/master at ad098c6 brought no finding back. The goal restatement matches the task, so there is no misread. Details are in `review/round-8/`.
 
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
