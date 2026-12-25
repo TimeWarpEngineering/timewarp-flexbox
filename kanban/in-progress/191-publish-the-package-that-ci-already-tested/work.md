@@ -19,11 +19,11 @@
 
 ## Notes
 
-Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 176 supplies master push runs. The Release build generates the package. The AOT publish disables package generation so it cannot replace that output. The repository token reads Actions artifacts and the optional app token only dispatches the site rebuild.
+Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 176 supplies master push runs. The Release build generates the package. Round 1 M1 found that verify-samples repacked the library from a temporary build. Both sample builds and AOT publish now disable package generation. The repository token reads Actions artifacts and the optional app token only dispatches the site rebuild.
 
 ## Results
 
-Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. CI uploads packages after the AOT smoke test. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional.
+Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. After the AOT smoke test, CI checks the packaged DLL against the test output before uploading packages. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional.
 
 ### How to validate
 
@@ -33,3 +33,12 @@ Releases now validate the tag and promote the verified package from successful m
 - `./bin/dev build` passed with zero warnings and errors and produced TimeWarp.Flexbox.2.0.0-beta.6.nupkg.
 - No test file changed or referenced WorkflowCommand in test/ or tests/. CI runs the full suite.
 - `ganda repo audit --fix` passed with 45 checks, zero failures and one advisory. The audit noted concurrent walks on tasks 181 and 192. No baseline changed.
+
+### Round 1 M1 validation
+
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` passed.
+- `./bin/dev build` passed with zero warnings and errors.
+- `./bin/dev verify-samples` passed for layout-demo. The package SHA-256 stayed unchanged.
+- `./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'` passed one Release test. The package SHA-256 stayed unchanged. No test file references VerifySamplesCommand or WorkflowCommand. CI runs the full suite.
+- Smoke — Compare the package entry `lib/net11.0/TimeWarp.Flexbox.dll` with `source/timewarp-flexbox/bin/Release/net11.0/TimeWarp.Flexbox.dll` and the DLL in the test output after those steps. Expect identical SHA-256 values. All three were `8a62e16b3859c3d67bd765f786a35e42b91761e94fe3d7022fafe4c28edf005f`. The workflow shell check passed and rejected a mismatched test DLL in a temporary fixture.
+- `ganda repo audit --fix` blocked on source-file-line-cap. The workflow passed after converting the hash check to PowerShell and repeating both fixtures. Master removed the LayoutHelpersTests.cs baseline with task 180 in PR #43. Trying the smaller baseline alone left the branch's 509-line file above the 500-line cap. Restored the original baseline pending a branch update with task 180's split and associated Yoga fix.

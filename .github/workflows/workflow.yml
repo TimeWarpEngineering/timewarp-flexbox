@@ -94,6 +94,24 @@ jobs:
           & ./artifacts/aot-smoke/TimeWarp.Flexbox.AotSmoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Verify packaged DLL matches the test output
+        if: success() && github.event_name != 'release' && steps.pipeline.outputs.requires_build != 'false'
+        run: |
+          # Use the copy loaded by the tests, even if AOT publish rebuilt the library.
+          $tested = Get-FileHash test/timewarp-flexbox-tests/bin/Release/net11.0/TimeWarp.Flexbox.dll
+          foreach ($package in Get-ChildItem artifacts/packages/*.nupkg) {
+            $archive = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+            try {
+              $stream = $archive.GetEntry('lib/net11.0/TimeWarp.Flexbox.dll').Open()
+              try {
+                $packed = Get-FileHash -InputStream $stream
+                if ($packed.Hash -ne $tested.Hash) {
+                  throw "DLL in $package differs from the tested Release DLL"
+                }
+              } finally { $stream.Dispose() }
+            } finally { $archive.Dispose() }
+          }
+
       - name: Upload Artifacts
         if: success() && github.event_name == 'push'
         uses: actions/upload-artifact@v4

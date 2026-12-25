@@ -238,7 +238,14 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
     private static List<string> BuildArguments(SampleEntry sampleEntry, string? framework, string artifactsPath)
     {
-      List<string> arguments = ["build", sampleEntry.EntryPath, "-c", "Release", "--artifacts-path", artifactsPath, "-v", "q"];
+      List<string> arguments =
+      [
+        "build", sampleEntry.EntryPath,
+        "-c", "Release",
+        "--artifacts-path", artifactsPath,
+        "-p:GeneratePackageOnBuild=false",
+        "-v", "q"
+      ];
       AppendFramework(arguments, framework);
       return arguments;
     }

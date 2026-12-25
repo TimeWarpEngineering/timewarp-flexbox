@@ -4,8 +4,9 @@
 // For release: validate tag -> download successful master push packages -> verify -> push -> notify
 #endregion
 #region Design
-// GeneratePackageOnBuild produces the Release package. GitHub Actions uploads it
-// after the AOT smoke test. A release promotes that run's artifact in a fresh
+// Only dev build packs the Release DLL. Sample builds and AOT publish disable
+// GeneratePackageOnBuild. After the AOT smoke test, CI checks the packaged DLL
+// against the test output before upload. A release promotes that artifact in a fresh
 // directory so local build outputs cannot enter the package set.
 // The timewarp-software dispatch is best-effort: a failure must never fail
 // a release that already pushed (the site rebuilds nightly regardless).
