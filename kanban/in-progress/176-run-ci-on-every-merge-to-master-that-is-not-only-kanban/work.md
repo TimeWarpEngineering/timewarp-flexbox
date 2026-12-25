@@ -2,6 +2,7 @@
 
 - Implementation: 01a2ade6-6a4f-7e30-80de-f88dd6b80d97 (2026-12-25)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T15:52:51Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 658df5b6-b3b8-4045-845e-475778a81a82, max-turns 80, artifacts verdict.json — 2026-12-25T15:54:01Z
 
 ## Goal (implementer restatement)
 
@@ -25,3 +26,15 @@ CI now runs on pushes to `master` that change any file outside `kanban/`, includ
 - `ganda repo audit --fix` passed all 46 checks with zero warnings.
 - Smoke after merge with `gh run list --workflow workflow.yml --event push --branch master --commit <merge-sha>`.
 - Expect a push run for the merge SHA. A subsequent push changing only files under `kanban/` should have no push run.
+
+### Review disposition
+
+- Rounds: 1. Effort 1, roster: general.
+- Counts: 0 bugs, 0 suggestions, 0 nits. Nothing is open.
+- Disposition: clean.
+- The goal restatement matches the task. The remaining checklist item, confirming the push run, can only be checked after the merge.
+- Files: `review/review-framework.md` and `review/round-1/merged.md`.
+
+## Review
+
+- Round 1: Done
