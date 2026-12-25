@@ -201,46 +201,6 @@ public class StyleTests
     style.AspectRatio.Unwrap().ShouldBe(1.5f);
   }
 
-  public void style_equality_identical_styles()
-  {
-    Style firstStyle = new();
-    Style secondStyle = new();
-
-    (firstStyle == secondStyle).ShouldBeTrue();
-    firstStyle.Equals(secondStyle).ShouldBeTrue();
-  }
-
-  public void style_equality_different_enum_values()
-  {
-    Style firstStyle = new();
-    Style secondStyle = new();
-
-    secondStyle.FlexDirection = FlexDirection.Row;
-
-    (firstStyle == secondStyle).ShouldBeFalse();
-    (firstStyle != secondStyle).ShouldBeTrue();
-  }
-
-  public void style_equality_different_flex_values()
-  {
-    Style firstStyle = new();
-    Style secondStyle = new();
-
-    secondStyle.FlexGrow = new FloatOptional(1.0f);
-
-    (firstStyle == secondStyle).ShouldBeFalse();
-  }
-
-  public void style_equality_different_dimensions()
-  {
-    Style firstStyle = new();
-    Style secondStyle = new();
-
-    secondStyle.SetDimension(Dimension.Width, StyleSizeLength.Points(100.0f));
-
-    (firstStyle == secondStyle).ShouldBeFalse();
-  }
-
   public void style_compute_margin_for_axis()
   {
     Style style = new();

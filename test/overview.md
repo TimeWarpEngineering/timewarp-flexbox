@@ -69,7 +69,7 @@ public class ComponentBaseTests
 
 ```bash
 # Run selected tests
-./bin/dev test --filter 'YGValueTests.*'
+./bin/dev test --filter 'StyleLengthTests.*'
 
 # Or traditional dotnet
 dotnet test

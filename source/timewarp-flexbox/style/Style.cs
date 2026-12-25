@@ -17,7 +17,7 @@
 
 namespace TimeWarp.Flexbox;
 
-public sealed class Style : IEquatable<Style>
+public sealed class Style
 {
   public const float DefaultFlexGrow = 0.0f;
 
@@ -731,108 +731,6 @@ public sealed class Style : IEquatable<Style>
     PhysicalEdge.Bottom => ComputeBottomEdge(BorderHandles),
     _ => throw new ArgumentOutOfRangeException(nameof(physicalEdge), physicalEdge, "Invalid physical edge")
   };
-
-  #endregion
-
-  #region Equality
-
-  public bool Equals(Style? other)
-  {
-    if (other is null)
-    {
-      return false;
-    }
-
-    if (ReferenceEquals(this, other))
-    {
-      return true;
-    }
-
-    return Direction == other.Direction &&
-           FlexDirection == other.FlexDirection &&
-           JustifyContent == other.JustifyContent &&
-           AlignContent == other.AlignContent &&
-           AlignItems == other.AlignItems &&
-           AlignSelf == other.AlignSelf &&
-           PositionType == other.PositionType &&
-           FlexWrap == other.FlexWrap &&
-           Overflow == other.Overflow &&
-           Display == other.Display &&
-           BoxSizing == other.BoxSizing &&
-           NumbersEqual(FlexStyleValueHandle, StyleValuePool, other.FlexStyleValueHandle, other.StyleValuePool) &&
-           NumbersEqual(FlexGrowStyleValueHandle, StyleValuePool, other.FlexGrowStyleValueHandle, other.StyleValuePool) &&
-           NumbersEqual(FlexShrinkStyleValueHandle, StyleValuePool, other.FlexShrinkStyleValueHandle, other.StyleValuePool) &&
-           LengthsEqual(FlexBasisStyleValueHandle, StyleValuePool, other.FlexBasisStyleValueHandle, other.StyleValuePool) &&
-           LengthsEqual(MarginHandles, StyleValuePool, other.MarginHandles, other.StyleValuePool) &&
-           LengthsEqual(PositionHandles, StyleValuePool, other.PositionHandles, other.StyleValuePool) &&
-           LengthsEqual(PaddingHandles, StyleValuePool, other.PaddingHandles, other.StyleValuePool) &&
-           LengthsEqual(BorderHandles, StyleValuePool, other.BorderHandles, other.StyleValuePool) &&
-           LengthsEqual(GapHandles, StyleValuePool, other.GapHandles, other.StyleValuePool) &&
-           LengthsEqual(DimensionHandles, StyleValuePool, other.DimensionHandles, other.StyleValuePool) &&
-           LengthsEqual(MinDimensionHandles, StyleValuePool, other.MinDimensionHandles, other.StyleValuePool) &&
-           LengthsEqual(MaxDimensionHandles, StyleValuePool, other.MaxDimensionHandles, other.StyleValuePool) &&
-           NumbersEqual(AspectRatioStyleValueHandle, StyleValuePool, other.AspectRatioStyleValueHandle, other.StyleValuePool);
-  }
-
-  public override bool Equals(object? obj) => Equals(obj as Style);
-
-  public override int GetHashCode()
-  {
-    HashCode hashCode = new();
-    hashCode.Add(Direction);
-    hashCode.Add(FlexDirection);
-    hashCode.Add(JustifyContent);
-    hashCode.Add(AlignContent);
-    hashCode.Add(AlignItems);
-    hashCode.Add(AlignSelf);
-    hashCode.Add(PositionType);
-    hashCode.Add(FlexWrap);
-    hashCode.Add(Overflow);
-    hashCode.Add(Display);
-    hashCode.Add(BoxSizing);
-    return hashCode.ToHashCode();
-  }
-
-  public static bool operator ==(Style? leftStyle, Style? rightStyle) =>
-      leftStyle is null ? rightStyle is null : leftStyle.Equals(rightStyle);
-
-  public static bool operator !=(Style? leftStyle, Style? rightStyle) => !(leftStyle == rightStyle);
-
-  private static bool NumbersEqual(
-      StyleValueHandle lhsStyleValueHandle, StyleValuePool lhsStyleValuePool,
-      StyleValueHandle rhsStyleValueHandle, StyleValuePool rhsStyleValuePool)
-  {
-    return (lhsStyleValueHandle.IsUndefined && rhsStyleValueHandle.IsUndefined) ||
-           (lhsStyleValuePool.GetNumber(lhsStyleValueHandle) == rhsStyleValuePool.GetNumber(rhsStyleValueHandle));
-  }
-
-  private static bool LengthsEqual(
-      StyleValueHandle lhsStyleValueHandle, StyleValuePool lhsStyleValuePool,
-      StyleValueHandle rhsStyleValueHandle, StyleValuePool rhsStyleValuePool)
-  {
-    return (lhsStyleValueHandle.IsUndefined && rhsStyleValueHandle.IsUndefined) ||
-           (lhsStyleValuePool.GetLength(lhsStyleValueHandle) == rhsStyleValuePool.GetLength(rhsStyleValueHandle));
-  }
-
-  private static bool LengthsEqual(
-      StyleValueHandle[] lhs, StyleValuePool lhsStyleValuePool,
-      StyleValueHandle[] rhs, StyleValuePool rhsStyleValuePool)
-  {
-    if (lhs.Length != rhs.Length)
-    {
-      return false;
-    }
-
-    for (int i = 0; i < lhs.Length; i++)
-    {
-      if (!LengthsEqual(lhs[i], lhsStyleValuePool, rhs[i], rhsStyleValuePool))
-      {
-        return false;
-      }
-    }
-
-    return true;
-  }
 
   #endregion
 }

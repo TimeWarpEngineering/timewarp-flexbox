@@ -27,7 +27,7 @@ public class DefaultValuesTests
   {
     FlexNode rootNode = new();
 
-    rootNode.GetChildCount().ShouldBe(0);
+    rootNode.ChildCount.ShouldBe(0);
 
     rootNode.Style.Direction.ShouldBe(Direction.Inherit);
     rootNode.Style.FlexDirection.ShouldBe(FlexDirection.Column);
