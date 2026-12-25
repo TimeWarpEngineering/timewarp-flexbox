@@ -20,10 +20,12 @@ The first build reported TWA0038 because LayoutHelpersTests.cs was already at it
 - 2026-12-25, implement-fix-3: merged origin/master at 7e2d3ff and resolved the line-cap baseline so both shrinks stand.
 - Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae1b-d083-7031-bb66-bb3452da45cd, max-turns 500, Done — 2026-12-25T17:03:44Z
 - Conflict: verify found origin/master (cf0f2759c) conflicting in .tools/timewarp/ganda/audit/line-cap-baseline.json; implement merges that commit and resolves (try 1 of 2) — 2026-12-25T16:49:46Z
+- 2026-12-26, implement-fix: verify failed because the line-cap baseline had grown against current origin/master. Merged origin/master and kept only shrinks. The WebFlexBasis regression test now sets the immutable config from task 184.
+- Implement oracle: implement-fix-3 by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae29-3f1a-7111-a7de-3667a809bda7, max-turns 500, Done — 2026-12-25T17:17:57Z
 
 ## Results
 
-The port now applies the maximum before the minimum when calculating the space available to children. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover conflicting constraints and repeated layout with WebFlexBasis enabled. The branch merges origin/master: Node.cs stays capped at its merged 874 lines, MeasureNodeTests.cs at 575, and LayoutHelpersTests.cs stays out of the baseline because the file is 389 lines.
+The port applies the maximum before the minimum when calculating the space available to children, so the minimum wins when the bounds conflict. When a single flexible child gets a zero basis, the shortcut records the current layout generation. Regression tests cover a minimum above the maximum and a repeated layout with WebFlexBasis enabled. The branch includes current origin/master, and the line-cap baseline only shrinks. LayoutHelpersTests.cs is 389 lines and stays out of the baseline. Node.cs stays at master's 866, NodeTests.cs at 647, ConfigTests.cs at 329, and LayoutResultsTests.cs at 498.
 
 ### How to validate
 
@@ -77,6 +79,21 @@ Round 2 (effort 2, `general`; claude-opus-5-6) reviewed the fix commits up to ad
 Disposition: `clean` after 2 rounds. Final counts: bug 0; suggestion 1 fixed; nit 1 fixed; 0 open, 0 wontfix.
 
 Outside this task: the port floors the available size and both bounds at zero before comparing them, and ignores negative bounds. Yoga does neither, so it can return a negative inner size when padding and border exceed both the available size and a defined minimum. This was there before the task and has no finding.
+
+### Line-cap verify fix
+
+Verify failed because the baseline had grown against origin/master: ConfigTests.cs and LayoutResultsTests.cs were added, Node.cs was 874 against 866, and NodeTests.cs was 648 against 647. Those higher counts were the pre-merge baseline. Merging origin/master at 8ffd33c brought master's smaller files. Later kitchen-only lands through 052887f do not change the baseline. The baseline now only drops LayoutHelpersTests.cs. The WebFlexBasis test sets `EnabledExperiments` on the immutable config, because task 184 removed `SetExperimentalFeatureEnabled`. These classes have no `#if !JARIBU_MULTI` guard. `test` has no `files` parameter, so each class ran through `--filter`. CI runs the full suite.
+
+- `./bin/dev build` passed with 0 warnings and 0 errors.
+- AvailableInnerDimensionTests.cs — `./bin/dev test --filter 'AvailableInnerDimensionTests.*'` passed 8 tests.
+- LayoutHelpersTests.cs — `./bin/dev test --filter 'LayoutHelpersTests.*'` passed 23 tests.
+- RelayoutTests.cs — `./bin/dev test --filter 'RelayoutTests.*'` passed 5 tests.
+- FlexBasisTests.cs — `./bin/dev test --filter 'FlexBasisTests.*'` passed 23 tests.
+- NodeTests.cs — `./bin/dev test --filter 'NodeTests.*'` passed 73 tests. The pattern also ran CloneNodeTests and MeasureNodeTests. Every executed test passed.
+- ConfigTests.cs — `./bin/dev test --filter 'ConfigTests.*'` passed 34 tests.
+- LayoutResultsTests.cs — `./bin/dev test --filter 'LayoutResultsTests.*'` passed 37 tests.
+- `ganda repo audit --fix` on the product merge passed 45 checks with 0 failures and 1 warning: task 193 is a live walk and is off origin-home. It changed nothing.
+- `ganda repo audit --fix` after the kitchen-only lands passed 46 checks with 0 failures and 0 warnings. It changed nothing.
 
 ## Review
 
