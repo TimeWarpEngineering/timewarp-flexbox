@@ -16,6 +16,13 @@ Delete documentation about a different product.
 
 2026-12-26 · Implementer for task 192.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:24:24Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 0c64b854-48e0-4846-bbf7-d637f6f6870f, max-turns 200, artifacts verdict.json — 2026-12-25T17:25:43Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T17:27:42Z
+
+## Review
+
+- Round 1: Blocked — open M1
+- Fix pass 2 addressed M1 by linking step 2 to the tracked root `AGENTS.md`. Task 193 owns the spikes links.
 
 ## Notes
 
@@ -23,12 +30,14 @@ Checked task 174 recommendation T20, RR-consumer-04, its challenge and dispositi
 
 ## Results
 
-Removed 19 documents and four directory overviews that described a terminal UI framework, unavailable APIs, or outdated tooling. Kept `documentation/.gitkeep` so a fresh checkout includes the required directory.
+Removed 19 documents and four directory overviews that described a terminal UI framework, unavailable APIs, or outdated tooling. Kept `documentation/.gitkeep` so a fresh checkout includes the required directory. Updated the agent workspace overview to point to the project guidelines in `AGENTS.md`.
 
 ### How to validate
 
 - Smoke — Run `git ls-files documentation {benchmarks,samples,test,spikes}/overview.md` in Bash.
 - Expect — Only `documentation/.gitkeep` appears. Confirmed locally, with 23 deletions.
+- Smoke — Follow the project guidelines link in step 2 of `.agents/overview.md`.
+- Expect — The link opens the root `AGENTS.md`. Confirmed locally.
 - `./bin/dev build` passed with zero warnings and zero errors.
 - No focused tests applied because only documentation and task records changed.
-- `ganda repo audit --fix` passed 44 checks with zero failures and one warning about the separate live walk for task 181.
+- `ganda repo audit --fix` passed 44 checks with zero failures and one warning about the separate live walks for tasks 181 and 191.
