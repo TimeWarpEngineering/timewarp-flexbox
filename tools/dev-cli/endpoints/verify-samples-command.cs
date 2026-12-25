@@ -2,7 +2,9 @@
 // Builds and runs every sample runfile under samples/ and checks the files a sample declares.
 #endregion
 #region Design
-// Build and run each discovered runfile using the SDK defaults.
+// Build and run each discovered runfile using the SDK defaults, except
+// GeneratePackageOnBuild is false so a sample build cannot replace the package
+// from dev build.
 // dotnet build and dotnet run go through TimeWarp.Amuru Shell.Builder with a timeout.
 // --artifacts-path keeps compile output in a temp directory. A sibling verify-samples.args
 // may pass {out}. {out} must exist and be non-empty when the sample exits.
@@ -209,7 +211,14 @@ internal sealed class VerifySamplesCommand : ICommand<Unit>
 
     private static List<string> BuildArguments(SampleEntry sampleEntry, string artifactsPath)
     {
-      return ["build", sampleEntry.EntryPath, "-c", "Release", "--artifacts-path", artifactsPath, "-v", "q"];
+      return
+      [
+        "build", sampleEntry.EntryPath,
+        "-c", "Release",
+        "--artifacts-path", artifactsPath,
+        "-p:GeneratePackageOnBuild=false",
+        "-v", "q"
+      ];
     }
 
     private static List<string> RunArguments(SampleEntry sampleEntry, string artifactsPath, string[] applicationArguments)

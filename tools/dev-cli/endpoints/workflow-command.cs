@@ -1,18 +1,18 @@
 #region Purpose
 // Executes the full CI/CD workflow
 // For PR/push:  classify -> clean -> build -> verify-samples -> test
-// For release:  clean -> build -> verify-samples -> test -> check-version -> pack -> push -> notify timewarp-software
+// For release: validate tag -> download successful master push packages -> verify -> push -> notify
 #endregion
 #region Design
-// Steps delegate to ./bin/dev subcommands where one exists (clean, build,
-// verify-samples, test, check-version); pack/push/notify run inline.
-// Release mode is detected from --api-key or GITHUB_EVENT_NAME=release,
-// mirroring timewarp-terminal's workflow endpoint.
+// Only dev build packs the Release DLL. Sample builds and AOT publish disable
+// GeneratePackageOnBuild. After the AOT smoke test, CI checks the packaged DLL
+// against the test output before upload. A release promotes that artifact in a fresh
+// directory so local build outputs cannot enter the package set.
 // The timewarp-software dispatch is best-effort: a failure must never fail
 // a release that already pushed (the site rebuilds nightly regardless).
 // Classify is the shared PullRequestBuildClassifier (TimeWarp.Nuru.DevCli).
 // On a pull request that changes only non-build paths (kanban, documentation,
-// ...) it prints its message and the run exits 0. Every other event builds.
+// ...) it prints its message and the run exits 0. Other non-release events build.
 // workflow.yml has no paths filter on pull_request, so every pull request
 // reports CI. On a skip, requires_build=false goes to GITHUB_OUTPUT so the
 // workflow's coverage upload and AOT smoke steps skip too. Packed and
@@ -21,11 +21,7 @@
 // GITHUB_OUTPUT is the GitHub Actions step output file; it is absent on a local run.
 // bin/dev is a local self-install artifact and is not committed, so in CI (or before
 // self-install) a step falls back to running the CLI as a runfile.
-// The timewarp-software rebuild signal makes a release show up without waiting for the
-// site's nightly cron. Cross-repo repository_dispatch needs write access to
-// timewarp-software: locally gh's stored auth suffices; in GitHub Actions the default
-// GITHUB_TOKEN cannot reach other repos, so workflow.yml mints a short-lived installation
-// token from the org's Rebuild Dispatcher GitHub App and passes it as GH_TOKEN.
+// GH_TOKEN reads this repository's runs. Only the site dispatch uses REBUILD_TOKEN.
 #endregion
 
 namespace DevCli.Commands;
@@ -41,13 +37,15 @@ internal sealed class WorkflowCommand : ICommand<Unit>
     private const string PackageId = "TimeWarp.Flexbox";
 
     private readonly ITerminal Terminal;
+    private readonly IPackableProjectService PackableProjectService;
     private CancellationToken CancellationToken;
     private string RepoRoot = null!;
     private string DevBin = null!;
 
-    public Handler(ITerminal terminal)
+    public Handler(ITerminal terminal, IPackableProjectService packableProjectService)
     {
       Terminal = terminal;
+      PackableProjectService = packableProjectService;
     }
 
     public async ValueTask<Unit> Handle(WorkflowCommand command, CancellationToken ct)
@@ -62,15 +60,18 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         return Unit.Value;
       }
 
-      if (!isRelease)
+      if (isRelease)
       {
-        PullRequestBuildDecision pullRequestBuildDecision = await PullRequestBuildClassifier.DecideAsync(RepoRoot, ct);
-        Terminal.WriteLine(pullRequestBuildDecision.Message);
-        if (!pullRequestBuildDecision.RequiresBuild)
-        {
-          await WriteSkipOutputAsync();
-          return Unit.Value;
-        }
+        await PromoteAsync(command.ApiKey);
+        return Unit.Value;
+      }
+
+      PullRequestBuildDecision pullRequestBuildDecision = await PullRequestBuildClassifier.DecideAsync(RepoRoot, ct);
+      Terminal.WriteLine(pullRequestBuildDecision.Message);
+      if (!pullRequestBuildDecision.RequiresBuild)
+      {
+        await WriteSkipOutputAsync();
+        return Unit.Value;
       }
 
       if (!await RunStepAsync("clean", "Clean failed!"))
@@ -93,37 +94,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         return Unit.Value;
       }
 
-      if (!isRelease)
-      {
-        Terminal.WriteLine("\nWorkflow completed successfully!".Green());
-        return Unit.Value;
-      }
-
-      if (!await RunStepAsync("check-version", "Version check failed!"))
-      {
-        return Unit.Value;
-      }
-
-      if (!await PackAsync())
-      {
-        return Unit.Value;
-      }
-
-      if (!string.IsNullOrEmpty(command.ApiKey))
-      {
-        if (!await PushAsync(command.ApiKey))
-        {
-          return Unit.Value;
-        }
-
-        await NotifySoftwareSiteAsync();
-      }
-      else
-      {
-        Terminal.WriteLine("\nNo --api-key provided; skipping push and site notification (dry run).");
-      }
-
-      Terminal.WriteLine("\nRelease workflow completed successfully!".Green());
+      Terminal.WriteLine("\nWorkflow completed successfully!".Green());
       return Unit.Value;
     }
 
@@ -174,35 +145,123 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return true;
     }
 
-    private async Task<bool> PackAsync()
+    private async Task PromoteAsync(string? apiKey)
     {
-      Terminal.WriteLine("\nPacking...");
-      string artifactsDir = Path.Combine(RepoRoot, "artifacts", "packages");
-      Directory.CreateDirectory(artifactsDir);
-
-      int exitCode = await DotNet.Pack(Path.Combine(RepoRoot, "source", "timewarp-flexbox", "timewarp-flexbox.csproj"))
-        .WithConfiguration("Release")
-        .WithOutput(artifactsDir)
-        .WithWorkingDirectory(RepoRoot)
-        .WithNoValidation()
-        .RunAsync(CancellationToken);
-
-      if (exitCode != 0)
+      if (string.IsNullOrWhiteSpace(apiKey))
       {
-        Terminal.WriteErrorLine("Pack failed!".Red());
-        Environment.ExitCode = exitCode;
-        return false;
+        Fail("A release requires --api-key.");
+        return;
       }
 
-      Terminal.WriteLine($"Packages created in: {artifactsDir}");
-      return true;
+      string? version = PropsVersionReader.Read(RepoRoot);
+      TagAssertionResult tagAssertionResult = TagAssertion.Validate(Environment.GetEnvironmentVariable("GITHUB_REF_NAME"), version);
+      if (!tagAssertionResult.IsValid || version is null)
+      {
+        Fail($"Invalid release tag: {tagAssertionResult.Error}");
+        return;
+      }
+
+      string? sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
+      if (string.IsNullOrWhiteSpace(sha))
+      {
+        Fail("A release requires GITHUB_SHA.");
+        return;
+      }
+
+      if (!await RunStepAsync("check-version", "Version check failed!"))
+      {
+        return;
+      }
+
+      DirectoryInfo directoryInfo = Directory.CreateTempSubdirectory();
+      try
+      {
+        if (!await DownloadAsync(sha, directoryInfo.FullName))
+        {
+          return;
+        }
+
+        IReadOnlyList<PackableProject> projects = await PackableProjectService.GetPackableProjectsAsync(RepoRoot, CancellationToken);
+        string[] packages = Directory.GetFiles(directoryInfo.FullName, "*.nupkg", SearchOption.AllDirectories);
+        string[] names = [.. packages.Select(path => Path.GetRelativePath(directoryInfo.FullName, path))];
+        PackageSetVerification packageSetVerification = CiRunPromotion.VerifyPackageSet(names, projects, version);
+        if (!packageSetVerification.IsMatch || packages.Length == 0)
+        {
+          Fail($"Package mismatch. Missing [{string.Join(", ", packageSetVerification.Missing)}], unexpected [{string.Join(", ", packageSetVerification.Unexpected)}].");
+          return;
+        }
+
+        if (await PushAsync(apiKey, packages))
+        {
+          await NotifySoftwareSiteAsync(version);
+          Terminal.WriteLine("\nRelease workflow completed successfully!".Green());
+        }
+      }
+      finally
+      {
+        directoryInfo.Delete(recursive: true);
+      }
     }
 
-    private async Task<bool> PushAsync(string apiKey)
+    private async Task<bool> DownloadAsync(string sha, string destination)
+    {
+      CommandOutput runsCommandOutput = await Gh.Run().List()
+        .WithWorkflow("workflow.yml")
+        .WithBranch("master")
+        .WithEvent("push")
+        .WithCommit(sha)
+        .WithStatus("success")
+        .WithJson("databaseId", "event", "headSha", "createdAt")
+        .WithNoValidation()
+        .CaptureAsync(CancellationToken);
+
+      if (!runsCommandOutput.Success)
+      {
+        return Fail($"Could not list CI runs: {runsCommandOutput.Stderr}");
+      }
+
+      List<CiRunSummary>? candidates = JsonSerializer.Deserialize(runsCommandOutput.Stdout, DevCliJsonContext.Default.ListCiRunSummary);
+      foreach (CiRunSummary ciRunSummary in CiRunPromotion.OrderCandidateRuns(candidates ?? [], sha))
+      {
+        CommandOutput artifactsCommandOutput = await Gh.Api($"repos/{{owner}}/{{repo}}/actions/runs/{ciRunSummary.DatabaseId}/artifacts")
+          .WithNoValidation()
+          .CaptureAsync(CancellationToken);
+
+        if (!artifactsCommandOutput.Success)
+        {
+          return Fail($"Could not list artifacts for run {ciRunSummary.DatabaseId}: {artifactsCommandOutput.Stderr}");
+        }
+
+        RunArtifactListResponse? runArtifactListResponse = JsonSerializer.Deserialize(artifactsCommandOutput.Stdout, DevCliJsonContext.Default.RunArtifactListResponse);
+        RunArtifact? runArtifact = CiRunPromotion.SelectPackagesArtifact(runArtifactListResponse?.Artifacts ?? []).RunArtifact;
+        if (runArtifact is null)
+        {
+          continue;
+        }
+
+        Terminal.WriteLine($"Downloading {runArtifact.Name} from CI run {ciRunSummary.DatabaseId} at {sha}");
+        int exitCode = await Gh.Run().Download(ciRunSummary.DatabaseId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+          .WithName(runArtifact.Name)
+          .WithDirectory(destination)
+          .WithNoValidation()
+          .RunAsync(CancellationToken);
+
+        return exitCode == 0 || Fail($"Could not download {runArtifact.Name}.");
+      }
+
+      return Fail($"No live Packages-* artifact from successful master push CI at {sha}. Re-run CI.");
+    }
+
+    private bool Fail(string message)
+    {
+      Terminal.WriteErrorLine(message.Red());
+      Environment.ExitCode = 1;
+      return false;
+    }
+
+    private async Task<bool> PushAsync(string apiKey, string[] packages)
     {
       Terminal.WriteLine("\nPushing packages to NuGet...");
-      string artifactsDir = Path.Combine(RepoRoot, "artifacts", "packages");
-      string[] packages = Directory.GetFiles(artifactsDir, "*.nupkg");
 
       foreach (string package in packages)
       {
@@ -230,12 +289,18 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       return true;
     }
 
-    private async Task NotifySoftwareSiteAsync()
+    private async Task NotifySoftwareSiteAsync(string version)
     {
       Terminal.WriteLine("\nNotifying timewarp-software to rebuild the site...");
-      string version = await ReadVersionAsync();
+      string? token = Environment.GetEnvironmentVariable("REBUILD_TOKEN");
+      if (string.IsNullOrWhiteSpace(token))
+      {
+        Terminal.WriteLine("No rebuild token. The site will rebuild nightly.".Yellow());
+        return;
+      }
 
       int exitCode = await Gh.Api("repos/TimeWarpEngineering/timewarp-software/dispatches")
+        .WithEnvironmentVariable("GH_TOKEN", token)
         .WithRawField("event_type", "rebuild")
         .WithRawField("client_payload[package]", PackageId)
         .WithRawField("client_payload[version]", version)
@@ -251,27 +316,6 @@ internal sealed class WorkflowCommand : ICommand<Unit>
       {
         Terminal.WriteLine("Could not dispatch timewarp-software rebuild (non-fatal; the site rebuilds nightly)".Yellow());
       }
-    }
-
-    private async Task<string> ReadVersionAsync()
-    {
-      string propsPath = Path.Combine(RepoRoot, "source", "Directory.Build.props");
-      if (File.Exists(propsPath))
-      {
-        string content = await File.ReadAllTextAsync(propsPath, CancellationToken);
-        int start = content.IndexOf("<Version>", StringComparison.Ordinal);
-        if (start >= 0)
-        {
-          start += "<Version>".Length;
-          int end = content.IndexOf("</Version>", start, StringComparison.Ordinal);
-          if (end > start)
-          {
-            return content[start..end];
-          }
-        }
-      }
-
-      return "unknown";
     }
   }
 }
