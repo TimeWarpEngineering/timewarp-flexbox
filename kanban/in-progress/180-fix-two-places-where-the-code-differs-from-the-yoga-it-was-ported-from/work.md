@@ -105,6 +105,6 @@ Verify failed because the baseline had grown against origin/master: ConfigTests.
 
 ## Parked
 
-2026-12-25 at review: author 'xai' is not independent at review
+2026-12-25 at verify: budget exhausted on verify--Fail-->implement
 
 No failing command output.
