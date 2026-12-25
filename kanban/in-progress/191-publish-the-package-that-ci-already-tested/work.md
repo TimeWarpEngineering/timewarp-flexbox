@@ -18,7 +18,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 176 supplies master push runs. The Release build generates the package. Round 1 M1 found that verify-samples repacked the library from a temporary build. Both sample builds and AOT publish now disable package generation. The repository token reads Actions artifacts and the optional app token only dispatches the site rebuild.
@@ -55,6 +55,14 @@ No product change: commit 0dc6126 already fixes M1 and 18c1a11 brings in the tas
 - Smoke — Compare SHA-256 values after sample verification and the focused test. Expect the package to stay unchanged and the packaged DLL to match the Release and test copies. Both package checks passed and all three DLLs hashed to `f62420d1f4f5676204d094999d5d4949b0c3a9ae06623b84e32287b381cdbf69`.
 
 - `ganda repo audit --fix` passed 45 checks with zero failures and one warning about the active task 181 walk. The line cap blocker is resolved.
+
+### Review disposition
+
+- Two rounds, effort 3, roster `general`. Reviewed through bc7625f.
+- Final counts: 1 bug fixed (M1), 0 open, 0 wontfix. Disposition: clean.
+- Round 2 ran only the new workflow hash check in PowerShell. It passed on the local package and exited 1 on a mismatched test DLL.
+- Not yet observed: the hash check after a full test run with coverage. The pull request's CI runs that sequence first.
+- Records: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
 
 ## Blocked
 
