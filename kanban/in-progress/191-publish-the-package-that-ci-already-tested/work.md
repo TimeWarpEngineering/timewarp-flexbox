@@ -7,6 +7,7 @@
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T17:43:39Z
 - Implementation: merged origin/master at 35ac715 and revalidated the release path (2026-12-26)
 - Implementation: merged origin/master at a1c394b and kept sample builds from packing over the tested package (2026-12-26)
+- Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae50-f926-7393-bbd2-7824855439ba, max-turns 500, Done — 2026-12-25T18:13:04Z
 
 ## Goal (implementer restatement)
 
