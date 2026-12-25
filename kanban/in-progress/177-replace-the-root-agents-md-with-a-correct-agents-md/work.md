@@ -2,6 +2,7 @@
 
 - Implementation by Codex on 2026-12-25 in the task 177 claim.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T15:54:40Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session d87d0078-c028-48b9-be81-0c84f47ec48c, max-turns 80, artifacts verdict.json — 2026-12-25T15:56:13Z
 
 ## Goal (implementer restatement)
 
@@ -13,6 +14,10 @@
 - Yoga revision. Task 181 adds the pointer to it. Link to the recorded value and do not copy it.
 - Audit baselines may only shrink. Lower an entry in .tools/timewarp/ganda/audit/ when this deletes what it counts.
 - Read task 174 recommendation T3, disposition RR-consumer-02 and linked findings, and check each place against the current tree.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
