@@ -37,13 +37,15 @@ The build now enforces the same reduced line limits as the audit for all five sh
 
 ### Review disposition
 
-- Round 2 (reviewed d70b3c545175964279fb1958dfe9ede4ce513d40): 1 open, 0 fixed, 1 wontfix. The round 1 outcome below no longer stands until M2 is closed.
+- Final outcome: `accepted-exceptions` after 3 rounds, roster `general`, reviewer claude-opus-5-6 (effort 1 in round 3). Final counts: 0 open, 1 fixed (M2, bug), 1 wontfix (M1, nit).
+- Round 3 (reviewed 849e9d8c04be39989ad1c0ddaff704f3fb9d5eba): M2 is fixed. All ten `TWA0038.max_lines` values equal both the `line-cap-baseline.json` entry and the real line count. No new findings.
+- Round 2 (reviewed d70b3c545175964279fb1958dfe9ede4ce513d40): 1 open, 0 fixed, 1 wontfix.
 - M2 (fixed in pass 3) — At review time, `.editorconfig` still had the old `TWA0038.max_lines` for the five files whose entries were lowered in `line-cap-baseline.json`. Set `AbsoluteLayout.cs` 531, `CalculateLayoutCore.cs` 689, `FlexBasisTests.cs` 568, `JustifyContentTests.cs` 514, `MeasureNodeTests.cs` 533. Round 1 missed this.
 - Round 1 outcome: `accepted-exceptions` after 1 round, effort 3, roster `general`, reviewer claude-opus-5-6. Reviewed commit 787b65719bd924a07da0bbdf1ffdb669b1b52888.
-- Counts: 0 open, 0 fixed, 1 wontfix (nit).
+- Round 1 counts: 0 open, 0 fixed, 1 wontfix (nit).
 - M1 (nit, wontfix): two blank lines are left before closing braces at `JustifyContent.cs:204` and `JustifyContent.cs:214`. They change no behavior and the build accepts them. Task 195 edits the `algorithm/` files next and can remove them.
 - The restatement matches the task. No misread.
-- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
+- Files: `review/review-framework.md`, `review/round-3/merged.md` (last round), `review/disposition.md`.
 
 ### How to validate
 
@@ -67,6 +69,7 @@ The test command has no files parameter. These are Fixie classes without a stand
 
 - Round 1: Done
 - Round 2: Blocked — open M2
+- Round 3: Done
 ## Parked
 
 2026-12-25 at merge: PR #49 conflicts with master. Conflicting files: .tools/timewarp/ganda/audit/line-cap-baseline.json Merge origin/master into the branch and resolve.

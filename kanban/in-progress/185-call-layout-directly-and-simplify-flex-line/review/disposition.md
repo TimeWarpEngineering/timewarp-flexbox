@@ -2,12 +2,12 @@
 
 **Date:** 2026-12-26
 **Outcome:** accepted-exceptions
-**Rounds:** 1
+**Rounds:** 3
 **Final open count:** 0
 
 ## Summary
 
-The review found no behavior defect. One whitespace nit is accepted as it stands.
+The review found no behavior defect. Round 2 found five line limits in `.editorconfig` that were not lowered with the audit baseline (M2, bug); fix pass 3 corrected them and round 3 confirmed it. One whitespace nit (M1) is accepted as it stands.
 
 ## Exception log
 
