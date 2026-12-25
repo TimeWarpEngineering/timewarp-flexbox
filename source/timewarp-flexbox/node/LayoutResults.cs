@@ -35,7 +35,7 @@ public sealed class LayoutResults
 
   internal void SetCachedMeasurement(int index, CachedMeasurement cachedMeasurement) => CachedMeasurements[index] = cachedMeasurement;
 
-  internal CachedMeasurement CachedLayoutCachedMeasurement { get; set; }
+  internal CachedMeasurement CachedLayoutCachedMeasurement { get; set; } = CachedMeasurement.EmptyCachedMeasurement;
   #endregion
 
   #region Layout Direction

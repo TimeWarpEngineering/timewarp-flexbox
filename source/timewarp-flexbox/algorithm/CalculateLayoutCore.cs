@@ -17,7 +17,7 @@
 // - Wrap-reverse flips positions after step 9.
 // - Line height: a child is re-measured with the line height, because it was only measured with the
 //   owner's height until the line was known.
-// - The wrapper delegates to CalculateLayout so the layout and measurement caches apply.
+// - Recursive calls go through CalculateLayoutInternal so the layout and measurement caches apply.
 #endregion
 
 namespace TimeWarp.Flexbox;
@@ -35,10 +35,8 @@ internal static class CalculateLayoutCore
       float ownerHeight,
       bool performLayout,
       int depth,
-      int generationCount)
+      uint generationCount)
   {
-    ArgumentNullException.ThrowIfNull(node);
-
     YogaAssert.Assert(
         node,
         !float.IsNaN(availableWidth) || widthSizingMode == SizingMode.MaxContent,
@@ -167,7 +165,7 @@ internal static class CalculateLayoutCore
         node, availableInnerWidth, availableInnerHeight,
         widthSizingMode, heightSizingMode,
         direction, mainAxisFlexDirection, performLayout,
-        depth, (uint)generationCount);
+        depth, generationCount);
 
     if (childCount > 1)
     {
@@ -198,7 +196,7 @@ internal static class CalculateLayoutCore
 
       pendingChildNode = flexLine.PendingChildNode;
 
-      if (flexLine.ItemsInFlowReadOnlyCollection.Count == 0 && pendingChildNode is null)
+      if (flexLine.ItemsInFlow.Count == 0 && pendingChildNode is null)
       {
         hasMoreChildren = false;
         continue;
@@ -244,15 +242,11 @@ internal static class CalculateLayoutCore
 
       if (!sizeBasedOnContent && !float.IsNaN(availableInnerMainDim))
       {
-        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
-        flexLineRunningLayout.RemainingFreeSpace = availableInnerMainDim - flexLine.SizeConsumed;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
+        flexLine.FlexLineRunningLayout.RemainingFreeSpace = availableInnerMainDim - flexLine.SizeConsumed;
       }
       else if (flexLine.SizeConsumed < 0)
       {
-        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
-        flexLineRunningLayout.RemainingFreeSpace = -flexLine.SizeConsumed;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
+        flexLine.FlexLineRunningLayout.RemainingFreeSpace = -flexLine.SizeConsumed;
       }
 
       if (!canSkipFlex)
@@ -261,7 +255,7 @@ internal static class CalculateLayoutCore
             node, flexLine, mainAxisFlexDirection, crossAxisFlexDirection, direction,
             ownerWidth, mainAxisOwnerSize, availableInnerMainDim, availableInnerCrossDim,
             availableInnerWidth, availableInnerHeight, mainAxisOverflows, crossDimSizingMode,
-            performLayout, depth, (uint)generationCount);
+            performLayout, depth, generationCount);
       }
 
       node.Layout.SetHadOverflow(node.Layout.HadOverflow || flexLine.FlexLineRunningLayout.RemainingFreeSpace < 0);
@@ -280,17 +274,13 @@ internal static class CalculateLayoutCore
 
       if (!isNodeFlexWrap && crossDimSizingMode == SizingMode.StretchFit)
       {
-        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
-        flexLineRunningLayout.CrossDim = availableInnerCrossDim;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
+        flexLine.FlexLineRunningLayout.CrossDim = availableInnerCrossDim;
       }
 
       if (!isNodeFlexWrap)
       {
-        FlexLineRunningLayout flexLineRunningLayout = flexLine.FlexLineRunningLayout;
-        flexLineRunningLayout.CrossDim = BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
+        flexLine.FlexLineRunningLayout.CrossDim = BoundAxis.BoundAxisValue(node, crossAxisFlexDirection, direction,
             flexLine.FlexLineRunningLayout.CrossDim + paddingAndBorderAxisCross, crossAxisOwnerSize, ownerWidth) - paddingAndBorderAxisCross;
-        flexLine.FlexLineRunningLayout = flexLineRunningLayout;
       }
 
       if (performLayout)
@@ -422,11 +412,11 @@ internal static class CalculateLayoutCore
       float availableInnerMainDim, float availableInnerCrossDim,
       float availableInnerWidth, float availableInnerHeight,
       float containerCrossAxis, float leadingPaddingAndBorderCross, float totalLineCrossDim,
-      int depth, int generationCount)
+      int depth, uint generationCount)
   {
-    for (int i = 0; i < flexLine.ItemsInFlowReadOnlyCollection.Count; i++)
+    for (int i = 0; i < flexLine.ItemsInFlow.Count; i++)
     {
-      Node childNode = flexLine.ItemsInFlowReadOnlyCollection[i];
+      Node childNode = flexLine.ItemsInFlow[i];
       float leadingCrossDim = leadingPaddingAndBorderCross;
       Align itemAlign = AlignUtils.ResolveChildAlignment(node, childNode);
 
@@ -466,7 +456,7 @@ internal static class CalculateLayoutCore
           SizingMode childHeightSizingMode = float.IsNaN(childHeight) || (isMainAxisRow && crossAxisDoesNotGrow)
               ? SizingMode.MaxContent : SizingMode.StretchFit;
 
-          CalculateLayoutInternal(childNode, childWidth, childHeight, direction,
+          CalculateLayout.CalculateLayoutInternal(childNode, childWidth, childHeight, direction,
               childWidthSizingMode, childHeightSizingMode,
               availableInnerWidth, availableInnerHeight, true,
               depth, generationCount);
@@ -513,7 +503,7 @@ internal static class CalculateLayoutCore
       float availableInnerWidth, float availableInnerHeight, float availableInnerCrossDim,
       float paddingAndBorderAxisCross, float crossAxisOwnerSize, float ownerWidth,
       float leadingPaddingAndBorderCross, float crossAxisGap, float totalLineCrossDim, int lineCount,
-      int depth, int generationCount)
+      int depth, uint generationCount)
   {
     float leadPerLine = 0;
     float currentLead = leadingPaddingAndBorderCross;
@@ -668,7 +658,7 @@ internal static class CalculateLayoutCore
                 if (!(Comparison.InexactEquals(stretchChildWidth, childNode.Layout.GetMeasuredDimension(Dimension.Width)) &&
                       Comparison.InexactEquals(stretchChildHeight, childNode.Layout.GetMeasuredDimension(Dimension.Height))))
                 {
-                  CalculateLayoutInternal(childNode, stretchChildWidth, stretchChildHeight, direction,
+                  CalculateLayout.CalculateLayoutInternal(childNode, stretchChildWidth, stretchChildHeight, direction,
                       SizingMode.StretchFit, SizingMode.StretchFit,
                       availableInnerWidth, availableInnerHeight, true,
                       depth, generationCount);
@@ -695,26 +685,5 @@ internal static class CalculateLayoutCore
 
       currentLead += leadPerLine + lineHeight;
     }
-  }
-
-  public static bool CalculateLayoutInternal(
-      Node node,
-      float availableWidth,
-      float availableHeight,
-      Direction ownerDirection,
-      SizingMode widthSizingMode,
-      SizingMode heightSizingMode,
-      float ownerWidth,
-      float ownerHeight,
-      bool performLayout,
-      int depth,
-      int generationCount)
-  {
-    ArgumentNullException.ThrowIfNull(node);
-
-    return CalculateLayout.CalculateLayoutInternal(
-        node, availableWidth, availableHeight, ownerDirection,
-        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight,
-        performLayout, depth, generationCount);
   }
 }

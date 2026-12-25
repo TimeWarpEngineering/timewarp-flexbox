@@ -7,8 +7,7 @@
 #endregion
 
 #region Design
-// - Init: the internal layout delegates are set here to break the circular dependency between
-//   FlexBasis, AbsoluteLayout and CalculateLayout.
+// - Flex basis, free space distribution and absolute positioning recurse through CalculateLayoutInternal.
 // - Generation count: incremented per layout pass so every dirty node is visited at least once;
 //   later visits are skipped when the inputs do not change. Exposed for tests.
 // - Cache: layout and measurement results are cached separately. A layout writes positions and
@@ -23,9 +22,9 @@ namespace TimeWarp.Flexbox;
 
 public static class CalculateLayout
 {
-  private static int GenerationCount;
+  private static uint GenerationCount;
 
-  internal static int CurrentGenerationCount => GenerationCount;
+  internal static uint CurrentGenerationCount => GenerationCount;
 
   public static void Calculate(
       Node node,
@@ -35,15 +34,7 @@ public static class CalculateLayout
   {
     ArgumentNullException.ThrowIfNull(node);
 
-    FlexBasis.CalculateLayoutInternalFunc ??= (node, availableWidth, availableHeight, ownerDirection,
-        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout,
-        depth, generationCount) =>
-        CalculateLayoutInternal(node, availableWidth, availableHeight, ownerDirection,
-            widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout,
-            depth, (int)generationCount);
-    AbsoluteLayout.CalculateLayoutInternal ??= CalculateLayoutInternal;
-
-    int generationCount = Interlocked.Increment(ref GenerationCount);
+    uint generationCount = Interlocked.Increment(ref GenerationCount);
 
     node.ProcessDimensions();
     Direction direction = node.ResolveDirection(ownerDirection);
@@ -126,7 +117,7 @@ public static class CalculateLayout
       float ownerHeight,
       bool performLayout,
       int depth,
-      int generationCount)
+      uint generationCount)
   {
     LayoutResults layoutResults = node.Layout;
 
@@ -139,15 +130,7 @@ public static class CalculateLayout
     if (needToVisitNode)
     {
       layoutResults.NextCachedMeasurementsIndex = 0;
-      layoutResults.CachedLayoutCachedMeasurement = new CachedMeasurement
-      {
-        AvailableWidth = -1,
-        AvailableHeight = -1,
-        WidthSizingMode = SizingMode.MaxContent,
-        HeightSizingMode = SizingMode.MaxContent,
-        ComputedWidth = -1,
-        ComputedHeight = -1
-      };
+      layoutResults.CachedLayoutCachedMeasurement = CachedMeasurement.EmptyCachedMeasurement;
     }
 
     CachedMeasurement? cachedResultsCachedMeasurement = null;
@@ -291,7 +274,7 @@ public static class CalculateLayout
       node.SetDirty(false);
     }
 
-    layoutResults.GenerationCount = (uint)generationCount;
+    layoutResults.GenerationCount = generationCount;
 
     return needToVisitNode || cachedResultsCachedMeasurement is null;
   }

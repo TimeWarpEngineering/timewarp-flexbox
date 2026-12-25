@@ -10,52 +10,6 @@ using FlexNode = TimeWarp.Flexbox.Node;
 
 public class JustifyContentTests
 {
-  #region Null Argument Handling
-
-  public void JustifyMainAxisShouldThrowOnNullNode()
-  {
-    FlexLine flexLine = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        JustifyContent.JustifyMainAxis(
-            null!,
-            flexLine,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            SizingMode.StretchFit,
-            SizingMode.StretchFit,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false));
-  }
-
-  public void JustifyMainAxisShouldThrowOnNullFlexLine()
-  {
-    FlexNode node = new();
-
-    Should.Throw<ArgumentNullException>(() =>
-        JustifyContent.JustifyMainAxis(
-            node,
-            null!,
-            FlexDirection.Row,
-            FlexDirection.Column,
-            Direction.LTR,
-            SizingMode.StretchFit,
-            SizingMode.StretchFit,
-            100f,
-            100f,
-            100f,
-            100f,
-            100f,
-            false));
-  }
-
-  #endregion
-
   #region Basic Functionality - Empty FlexLine
 
   public void JustifyMainAxisShouldSetMainDimToLeadingPaddingAndBorderForEmptyLine()

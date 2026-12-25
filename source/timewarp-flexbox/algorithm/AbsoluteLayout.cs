@@ -12,8 +12,7 @@
 // - Insets defined: use them to position the node.
 // - No insets: use the parent's justify-content and align-content; with neither set, the child sits at
 //   the start (by flex direction) of the leading flex line.
-// - Layout delegate: set by CalculateLayout at initialization so AbsoluteLayout can call back into it
-//   without a circular compile-time dependency.
+// - CalculateLayoutInternal measures an unsized child before laying it out at its resolved size.
 // - Width and height without a specified size derive from the opposing offsets when both are defined.
 // - Aspect ratio needs exactly one dimension defined (anchor) and the other flexible.
 // - A still-missing dimension is measured; if the owner size is defined, the child is constrained to it
@@ -33,10 +32,6 @@ namespace TimeWarp.Flexbox;
 
 internal static class AbsoluteLayout
 {
-  public static Func<Node, float, float, Direction, SizingMode, SizingMode, float, float, bool, int, int, bool>?
-      CalculateLayoutInternal
-  { get; set; }
-
   public static void LayoutAbsoluteChild(
       Node containingNode,
       Node node,
@@ -46,19 +41,8 @@ internal static class AbsoluteLayout
       SizingMode widthSizingMode,
       Direction direction,
       int depth,
-      int generationCount)
+      uint generationCount)
   {
-    ArgumentNullException.ThrowIfNull(containingNode);
-    ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(childNode);
-
-    if (CalculateLayoutInternal is null)
-    {
-      throw new InvalidOperationException(
-          "AbsoluteLayout.CalculateLayoutInternal must be set before calling LayoutAbsoluteChild. " +
-          "This is typically done by the CalculateLayout module during initialization.");
-    }
-
     FlexDirection mainAxisFlexDirection = node.Style.FlexDirection.ResolveDirection(direction);
     FlexDirection crossAxisFlexDirection = mainAxisFlexDirection.ResolveCrossDirection(direction);
     bool isMainAxisRow = mainAxisFlexDirection.IsRow();
@@ -168,7 +152,7 @@ internal static class AbsoluteLayout
         childWidthSizingMode = SizingMode.FitContent;
       }
 
-      CalculateLayoutInternal(
+      CalculateLayout.CalculateLayoutInternal(
           childNode,
           childWidth,
           childHeight,
@@ -187,7 +171,7 @@ internal static class AbsoluteLayout
           childNode.Style.ComputeMarginForAxis(FlexDirection.Column, containingBlockWidth);
     }
 
-    CalculateLayoutInternal(
+    CalculateLayout.CalculateLayoutInternal(
         childNode,
         childWidth,
         childHeight,
@@ -227,15 +211,12 @@ internal static class AbsoluteLayout
       SizingMode widthSizingMode,
       Direction currentNodeDirection,
       int currentDepth,
-      int generationCount,
+      uint generationCount,
       float currentNodeLeftOffsetFromContainingBlock,
       float currentNodeTopOffsetFromContainingBlock,
       float containingNodeAvailableInnerWidth,
       float containingNodeAvailableInnerHeight)
   {
-    ArgumentNullException.ThrowIfNull(containingNode);
-    ArgumentNullException.ThrowIfNull(currentNode);
-
     bool hasNewLayout = false;
 
     foreach (Node childNode in currentNode.LayoutLayoutableChildren)
