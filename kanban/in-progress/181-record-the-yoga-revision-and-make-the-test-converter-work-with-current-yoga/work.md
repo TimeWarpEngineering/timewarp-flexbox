@@ -115,3 +115,9 @@ Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 an
 - `StaticPositionTests.g.cs` — 62 passed.
 
 - `ganda repo audit --fix` passed after merging origin/master with 45 passes, zero failures and one informational warning about task 178’s live walk.
+
+## Parked
+
+2026-12-25 at verify: The task branch still conflicts with origin/master (1dedce563) in AGENTS.md, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
+
+No failing command output.
