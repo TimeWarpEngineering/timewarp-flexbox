@@ -5,6 +5,9 @@
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f1bffa72-b631-4410-ac9f-47615c5ad944, max-turns 120, artifacts verdict.json — 2026-12-25T17:30:33Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Blocked — 2026-12-25T17:38:09Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-25T17:43:39Z
+- Implementation: merged origin/master at 35ac715 and revalidated the release path (2026-12-26)
+- Implementation: merged origin/master at a1c394b and kept sample builds from packing over the tested package (2026-12-26)
+- Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a2ae50-f926-7393-bbd2-7824855439ba, max-turns 500, Done — 2026-12-25T18:13:04Z
 
 ## Goal (implementer restatement)
 
@@ -25,9 +28,24 @@ Task 174 recommendation T19 and both RR-tooling-02 reviews still applied. Task 1
 
 ## Results
 
-Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. After the AOT smoke test, CI checks the packaged DLL against the test output before uploading packages. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional.
+Releases now validate the tag and promote the verified package from successful master push CI at the release SHA. After the AOT smoke test, CI checks the packaged DLL against the test output before uploading packages. A missing API key, unavailable artifact or mismatched package set stops publication. The site rebuild remains optional. Sample builds keep GeneratePackageOnBuild false after verify-samples became runfile-only, so they cannot replace that package. The branch includes origin/master at a1c394b, and the line-cap baseline matches that tip.
 
 ### How to validate
+
+- Smoke — `GITHUB_EVENT_NAME=release ./bin/dev workflow` with no API key. Expect exit 1 and the message that a release requires `--api-key`, before any download. Passed, exit 1.
+- Smoke — `GITHUB_EVENT_NAME=release GITHUB_REF_NAME=v0.0.0-not-a-release ./bin/dev workflow --api-key dummy`. Expect exit 1 from `TagAssertion` before any download. Passed, exit 1: the tag does not match `v2.0.0-beta.6`.
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` passed after the dev CLI merge.
+- `./bin/dev build` passed with 0 warnings and 0 errors and produced `TimeWarp.Flexbox.2.0.0-beta.6.nupkg`.
+- `./bin/dev verify-samples` passed for layout-demo. The package SHA-256 stayed `a8338d00a73d90fb5061697b035cb33b9593f5b7476022800e7538da382e6d81`.
+- `./bin/dev test --filter StyleLengthTests.*` passed 20 tests. `test` has no `files` parameter. `StyleLengthTests.cs` has no `#if !JARIBU_MULTI` guard, so it is not a standalone runfile. CI runs the full suite.
+- `./bin/dev test --filter StyleSizeLengthTests.*` passed 9 tests. `StyleLengthTests.cs` holds this class and is not a standalone runfile. CI runs the full suite.
+- `./bin/dev test --filter StyleValuePoolTests.*` passed 22 tests. `StyleValuePoolTests.cs` has no `#if !JARIBU_MULTI` guard. CI runs the full suite.
+- `./bin/dev test --filter YGEnumsTests.*` passed 29 tests. `YGEnumsTests.cs` has no `#if !JARIBU_MULTI` guard. CI runs the full suite.
+- No test file names `WorkflowCommand` or `VerifySamplesCommand`. The generated `*.g.cs` suites are not standalone runfiles. CI runs them.
+- Smoke — Compare `lib/net11.0/TimeWarp.Flexbox.dll` in the package with `source/timewarp-flexbox/bin/Release/net11.0/TimeWarp.Flexbox.dll` and the test-output copy after build, verify-samples, and those tests. Expect one SHA-256 and an unchanged package file. All three DLLs hashed to `ea54c20f6943a5dacd1b1354c1ceb51950f9e2a01f3a60340527af0972826f6a`, and the package file stayed `a8338d00a73d90fb5061697b035cb33b9593f5b7476022800e7538da382e6d81`.
+- `ganda repo audit --fix` passed 46 checks with 0 failures and 0 warnings. `--fix` changed no file. `.editorconfig` and `line-cap-baseline.json` match the merged master tip a1c394b.
+
+### Earlier validation
 
 - Smoke — Run `GITHUB_EVENT_NAME=release ./bin/dev workflow` without a key and with a dummy key and wrong tag. Expect exit 1 before download in both cases. Both passed.
 - Smoke — With a matching tag and stubbed GitHub CLI and NuGet push, return a stale package, then the expected package containing marker bytes. Expect exit 1 with no push for the stale file and exit 0 with only the downloaded marker bytes pushed for the valid file. Both passed. No live publication or dispatch.
@@ -67,3 +85,5 @@ No product change: commit 0dc6126 already fixes M1 and 18c1a11 brings in the tas
 ## Blocked
 
 2026-12-25: Update the task branch with master’s task 180 changes from PR #43, including the LayoutHelpersTests.cs split, then rerun ganda repo audit --fix.
+
+Resolved 2026-12-26: commit 18c1a11 brought in that split. This walk then merged origin/master through a1c394b, including the generated-suite rename, the later line-cap shrink, and task 185. The audit above records that tree.
