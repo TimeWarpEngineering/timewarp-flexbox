@@ -24,6 +24,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Blocked — open M4
+- Round 3: Done
 ## Notes
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
@@ -41,6 +42,8 @@ Use TimeWarp.Amuru to read the Yoga revision and preserve Git diagnostics. Requi
 Round 1, roster `general`, effort 2, reviewed 78a88ba: fix pass needed for M1 and M2. Details are in `review/round-1/`.
 
 Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. Details are in `review/round-2/`.
+
+Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 open. Final counts are 3 fixed (1 bug, 1 suggestion, 1 nit) and 1 wontfix (nit M3). Details are in `review/round-3/`.
 
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
