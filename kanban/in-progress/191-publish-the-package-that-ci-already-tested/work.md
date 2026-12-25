@@ -3,6 +3,7 @@
 - Implementation by Codex on 2026-12-26 in the task 191 claim.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:27:25Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f1bffa72-b631-4410-ac9f-47615c5ad944, max-turns 120, artifacts verdict.json — 2026-12-25T17:30:33Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Blocked — 2026-12-25T17:38:09Z
 
 ## Goal (implementer restatement)
 
@@ -42,3 +43,7 @@ Releases now validate the tag and promote the verified package from successful m
 - `./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'` passed one Release test. The package SHA-256 stayed unchanged. No test file references VerifySamplesCommand or WorkflowCommand. CI runs the full suite.
 - Smoke — Compare the package entry `lib/net11.0/TimeWarp.Flexbox.dll` with `source/timewarp-flexbox/bin/Release/net11.0/TimeWarp.Flexbox.dll` and the DLL in the test output after those steps. Expect identical SHA-256 values. All three were `8a62e16b3859c3d67bd765f786a35e42b91761e94fe3d7022fafe4c28edf005f`. The workflow shell check passed and rejected a mismatched test DLL in a temporary fixture.
 - `ganda repo audit --fix` blocked on source-file-line-cap. The workflow passed after converting the hash check to PowerShell and repeating both fixtures. Master removed the LayoutHelpersTests.cs baseline with task 180 in PR #43. Trying the smaller baseline alone left the branch's 509-line file above the 500-line cap. Restored the original baseline pending a branch update with task 180's split and associated Yoga fix.
+
+## Blocked
+
+2026-12-25: Update the task branch with master’s task 180 changes from PR #43, including the LayoutHelpersTests.cs split, then rerun ganda repo audit --fix.
