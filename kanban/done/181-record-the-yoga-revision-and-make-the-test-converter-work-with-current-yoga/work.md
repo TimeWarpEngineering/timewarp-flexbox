@@ -226,12 +226,6 @@ Merged origin/master at edafd87. Smoke by comparing the line limits in both file
 - `./bin/dev test --filter 'Generated.*'` passed all 542 tests across the 25 files listed above.
 - `ganda repo audit --fix` passed 45 checks with zero failures and one informational warning about active walks for tasks 191 and 192.
 
-## Parked
-
-2026-12-25 at verify: The task branch still conflicts with origin/master (75d45694e) in .editorconfig, .tools/timewarp/ganda/audit/line-cap-baseline.json, and the audit-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
-
-No failing command output.
-
 ## Blocked
 
 2026-12-25: 7 rounds, M6, M7 still open (raise --review-rounds or mark findings fixed or wontfix in review/round-7/verdict.json)
