@@ -16,6 +16,11 @@ Delete documentation about a different product.
 
 2026-12-26 · Implementer for task 192.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T17:24:24Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 0c64b854-48e0-4846-bbf7-d637f6f6870f, max-turns 200, artifacts verdict.json — 2026-12-25T17:25:43Z
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
