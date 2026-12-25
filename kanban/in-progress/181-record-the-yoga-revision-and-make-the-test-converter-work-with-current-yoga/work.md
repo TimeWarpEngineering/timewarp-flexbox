@@ -26,6 +26,7 @@ Record the Yoga revision and make the test converter work with current Yoga
 - Round 1: Blocked — open M1, M2
 - Round 2: Blocked — open M4
 - Round 3: Done
+- Round 4: Blocked — open M5, M6
 ## Notes
 
 Task 174 T8 and its algorithm and conformance findings informed this change. The four later Yoga commits are documented against task 175's implementation commit on its separate branch. They do not change the fixture baseline.
@@ -48,10 +49,14 @@ Round 2, roster `general`, effort 1, reviewed cf5f828: fix pass needed for M4. D
 
 Round 3, roster `general`, effort 2, reviewed b203055: accepted-exceptions, 0 open. Final counts are 3 fixed (1 bug, 1 suggestion, 1 nit) and 1 wontfix (nit M3). Details are in `review/round-3/`.
 
+Round 4, roster `general`, effort 1, reviewed 94d4fbd: fix pass needed for M5 and M6. M3 is now fixed. Details are in `review/round-4/`.
+
 - M1 (suggestion, fixed): the converter wrote the recorded revision into the headers without checking which Yoga commit the checkout is at. It now stops before writing on a mismatch, and `--check` warns.
 - M2 (nit, fixed): the baseline date was in the Purpose region, away from the `PortRevision` value it describes. It is removed.
-- M3 (nit, wontfix): the converter says task 175's fixes are ported, but PR #37 is still open. This becomes true when it merges, so merge #37 first.
+- M3 (nit, fixed): the converter says task 175's fixes are ported. PR #37 merged as fe05826, so this is now true.
 - M4 (bug, fixed): replaced the banned process API with Amuru `Shell.Builder` and forwarded captured Git errors to stderr.
+- M5 (suggestion, open): `AGENTS.md` on master tells task 181 to replace its temporary Yoga revision link, and this branch does not.
+- M6 (nit, open): `.editorconfig` still allows 622 and 554 lines for two test files whose baseline entries this branch removes.
 
 ### How to validate
 
