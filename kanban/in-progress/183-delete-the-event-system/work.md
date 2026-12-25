@@ -14,6 +14,7 @@ Delete the event system. Only tests subscribe to the event system, and every pub
 ## Session
 
 2026-12-25. Checked task 174 recommendation T11 and RR-node-05 against the current publish sites and subscribers. Compared layout and measurement with Yoga d0396793b301 in yoga/algorithm/CalculateLayout.cpp.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:39:53Z
 
 ## Results
 
