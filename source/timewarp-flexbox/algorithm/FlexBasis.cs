@@ -38,8 +38,6 @@ internal delegate bool CalculateLayoutInternalFunc(
     float ownerWidth,
     float ownerHeight,
     bool performLayout,
-    LayoutPassReason layoutPassReason,
-    LayoutData layoutMarkerLayoutData,
     int depth,
     uint generationCount);
 
@@ -57,13 +55,11 @@ internal static class FlexBasis
       float ownerHeight,
       SizingMode heightSizingMode,
       Direction direction,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
     ArgumentNullException.ThrowIfNull(childNode);
-    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     FlexDirection mainAxisFlexDirection = node.Style.FlexDirection.ResolveDirection(direction);
     bool isMainAxisRow = mainAxisFlexDirection.IsRow();
@@ -235,8 +231,6 @@ internal static class FlexBasis
           ownerWidth,
           ownerHeight,
           false,
-          LayoutPassReason.MeasureChild,
-          layoutMarkerLayoutData,
           depth,
           generationCount);
 
@@ -258,12 +252,10 @@ internal static class FlexBasis
       Direction direction,
       FlexDirection mainAxisFlexDirection,
       bool performLayout,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       uint generationCount)
   {
     ArgumentNullException.ThrowIfNull(node);
-    ArgumentNullException.ThrowIfNull(layoutMarkerLayoutData);
 
     float totalOuterFlexBasis = 0.0f;
     Node? singleFlexChildNode = null;
@@ -344,7 +336,6 @@ internal static class FlexBasis
             availableInnerHeight,
             heightSizingMode,
             direction,
-            layoutMarkerLayoutData,
             depth + 1,
             generationCount);
       }

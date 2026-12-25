@@ -10,10 +10,10 @@
 
 ## Checklist
 
-- [ ] **Change:** use `init` properties, then delete `Version` and the invalidation check where nothing needs them.
+- [x] **Change:** use `init` properties, then delete `Version` and the invalidation check where nothing needs them.
       `SetConfig` must still drop a cached layout when the new config changes the result. Use `Node` and `Config` in
       the clone and log callbacks instead of `object`.
-- [ ] **Tests:** `ScaleChangeTests.cs` and `ConfigTests.cs` change a config after use. They must build a new config and
+- [x] **Tests:** `ScaleChangeTests.cs` and `ConfigTests.cs` change a config after use. They must build a new config and
       call `SetConfig`.
 
 ## Constraints

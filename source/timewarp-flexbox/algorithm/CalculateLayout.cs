@@ -36,15 +36,12 @@ public static class CalculateLayout
     ArgumentNullException.ThrowIfNull(node);
 
     FlexBasis.CalculateLayoutInternalFunc ??= (node, availableWidth, availableHeight, ownerDirection,
-        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, layoutPassReason,
-        layoutMarkerLayoutData, depth, generationCount) =>
+        widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout,
+        depth, generationCount) =>
         CalculateLayoutInternal(node, availableWidth, availableHeight, ownerDirection,
-            widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout, layoutPassReason,
-            layoutMarkerLayoutData, depth, (int)generationCount);
+            widthSizingMode, heightSizingMode, ownerWidth, ownerHeight, performLayout,
+            depth, (int)generationCount);
     AbsoluteLayout.CalculateLayoutInternal ??= CalculateLayoutInternal;
-
-    YogaEvent.PublishLayoutPassStart(node);
-    LayoutData markerLayoutData = new();
 
     int generationCount = Interlocked.Increment(ref GenerationCount);
 
@@ -110,16 +107,12 @@ public static class CalculateLayout
             ownerWidth,
             ownerHeight,
             performLayout: true,
-            LayoutPassReason.Initial,
-            markerLayoutData,
             depth: 0,
             generationCount))
     {
       node.SetPosition(node.Layout.Direction, ownerWidth, ownerHeight);
       PixelGrid.RoundLayoutResultsToPixelGrid(node, 0.0f, 0.0f);
     }
-
-    YogaEvent.PublishLayoutPassEnd(node, markerLayoutData);
   }
 
   internal static bool CalculateLayoutInternal(
@@ -132,8 +125,6 @@ public static class CalculateLayout
       float ownerWidth,
       float ownerHeight,
       bool performLayout,
-      LayoutPassReason layoutPassReason,
-      LayoutData layoutMarkerLayoutData,
       int depth,
       int generationCount)
   {
@@ -240,15 +231,6 @@ public static class CalculateLayout
     {
       layoutResults.SetMeasuredDimension(Dimension.Width, cachedResultsCachedMeasurement.Value.ComputedWidth);
       layoutResults.SetMeasuredDimension(Dimension.Height, cachedResultsCachedMeasurement.Value.ComputedHeight);
-
-      if (performLayout)
-      {
-        layoutMarkerLayoutData.CachedLayouts++;
-      }
-      else
-      {
-        layoutMarkerLayoutData.CachedMeasures++;
-      }
     }
     else
     {
@@ -262,8 +244,6 @@ public static class CalculateLayout
           ownerWidth,
           ownerHeight,
           performLayout,
-          layoutPassReason,
-          layoutMarkerLayoutData,
           depth,
           generationCount);
 
@@ -272,10 +252,6 @@ public static class CalculateLayout
 
       if (cachedResultsCachedMeasurement is null)
       {
-        layoutMarkerLayoutData.MaxMeasureCache = Math.Max(
-            layoutMarkerLayoutData.MaxMeasureCache,
-            layoutResults.NextCachedMeasurementsIndex + 1);
-
         if (layoutResults.NextCachedMeasurementsIndex == LayoutResults.MaxCachedMeasurements)
         {
           layoutResults.NextCachedMeasurementsIndex = 0;
@@ -318,22 +294,6 @@ public static class CalculateLayout
     }
 
     layoutResults.GenerationCount = (uint)generationCount;
-
-    LayoutType layoutType;
-    if (performLayout)
-    {
-      layoutType = !needToVisitNode && cachedResultsCachedMeasurement?.Equals(layoutResults.CachedLayoutCachedMeasurement) == true
-          ? LayoutType.CachedLayout
-          : LayoutType.Layout;
-    }
-    else
-    {
-      layoutType = cachedResultsCachedMeasurement is not null
-          ? LayoutType.CachedMeasure
-          : LayoutType.Measure;
-    }
-
-    YogaEvent.PublishNodeLayout(node, layoutType);
 
     return needToVisitNode || cachedResultsCachedMeasurement is null;
   }
