@@ -4,6 +4,10 @@
 
 `Config` can change after nodes use it, which needs version checks everywhere, and its callbacks pass `object`.
 
+## Depends on
+
+- 182
+
 ## Checklist
 
 - [ ] **Change:** use `init` properties, then delete `Version` and the invalidation check where nothing needs them.
