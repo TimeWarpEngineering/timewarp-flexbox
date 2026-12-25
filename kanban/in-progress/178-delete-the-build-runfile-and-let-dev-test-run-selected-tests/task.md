@@ -6,11 +6,11 @@
 
 ## Checklist
 
-- [ ] **Change:** delete `runfiles/build.cs`, which reports success when the build fails. `dev build` replaces it. Add
+- [x] **Change:** delete `runfiles/build.cs`, which reports success when the build fails. `dev build` replaces it. Add
       a filter option to `dev test`. Then delete `runfiles/test.cs` and `.config/dotnet-tools.json`.
-- [ ] **Also:** delete `runfiles/overview.md`, which describes these scripts. It is one of the 24 files in
+- [x] **Also:** delete `runfiles/overview.md`, which describes these scripts. It is one of the 24 files in
       RR-consumer-04.
-- [ ] **Check:** task 177 describes how to filter tests. Whichever of task 177 and task 178 lands second updates that text.
+- [x] **Check:** task 177 describes how to filter tests. Whichever of task 177 and task 178 lands second updates that text.
 
 ## Constraints
 
