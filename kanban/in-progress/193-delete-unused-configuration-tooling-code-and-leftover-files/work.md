@@ -36,6 +36,7 @@ Delete unused configuration, tooling code, and leftover files
 - Round 1: Blocked — open M1
 - Round 2: Done
 - Round 3: Done
+- Round 4: Done
 ## Notes
 
 Checked task 174's T21 recommendation, dispositions and linked findings against this tree. Removed the empty Global Usings Analyzer heading with its settings. The shared props still set the package path and test flags. The sole sample passes `--html {out}`. Neither test tree references `VerifySamplesCommand`, `SampleDiscovery` or `SampleEntry`, so there are no covering test files to run locally. CI runs the Fixie suite.
@@ -79,9 +80,9 @@ Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`. Expect the upda
 
 ### Review disposition
 
-- Outcome: `clean` after 3 rounds. Reviewer roster was `general` (effort 3, then 1, then 1).
-- Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised. Round 3 found no new findings.
-- Record: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, and `review/round-3/merged.md`.
+- Outcome: `clean` after 4 rounds. Reviewer roster was `general` (effort 3, then 1 for each later round).
+- Final counts: 1 nit fixed (M1), 0 open, 0 wontfix. No bugs or suggestions were raised. Rounds 2, 3 and 4 found no new findings. Round 4 (reviewer-claude) also reread the full task diff against `5602d79`, because the round 3 reviewer was not independent of the fix author.
+- Record: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/merged.md`, and `review/round-4/merged.md`.
 
 ## Parked
 
