@@ -2,6 +2,7 @@
 
 - Implementation on 2026-12-25 in the task 178 claim.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-25T16:09:28Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 96dff51e-587e-4b31-9fb9-f97e64514705, max-turns 120, artifacts verdict.json, disposition.md — 2026-12-25T16:11:32Z
 
 ## Goal (implementer restatement)
 
@@ -12,6 +13,10 @@
 - Delete `runfiles/overview.md`, which describes these scripts.
 - Task 177 describes how to filter tests. Whichever of task 177 and task 178 lands second updates that text.
 - Audit baselines may only shrink. Lower an entry in `.tools/timewarp/ganda/audit/` when this deletes what it counts.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -29,3 +34,11 @@ Removed the build script that printed success after failures. Use `./bin/dev bui
 - Smoke with `./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'`, `./bin/dev test --filter 'YGValueTests.*'` and `./bin/dev test --filter '*SamePercent*'`. Expect 1, 37 and 1 passing tests in YGValueTests.cs. All three counts matched.
 - Smoke with `./bin/dev test --filter 'NoSuchTest178.*'`. Expect no matches and exit 1. Confirmed.
 - `ganda repo audit --fix` passed all 46 checks with no warnings.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general` (Claude Opus 5.6). Reviewed commit 280706032361e9f997179198cf3e9a23f46a9e27.
+- Counts: 0 open, 0 fixed, 1 wontfix (nit M1).
+- Disposition: `accepted-exceptions`. M1: `./bin/dev test --filter` with no value, or an empty value, runs the whole suite instead of reporting an error. It runs more tests than asked and never hides a failure, so it does not hold the walk.
+- Follow-up: PR #36 (task 177) still tells readers to use `dotnet tool restore` and `dotnet fixie`. Whichever of the two pull requests merges second must change AGENTS.md to `./bin/dev test --filter`.
+- Files: `review/review-framework.md` and `review/round-1/`.
