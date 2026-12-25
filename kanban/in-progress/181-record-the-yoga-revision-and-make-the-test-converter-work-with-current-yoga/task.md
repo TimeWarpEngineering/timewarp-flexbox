@@ -42,3 +42,9 @@ The branch only conflicts with origin/master in AGENTS.md, because task 178 merg
 ```text
 Master moved again (tasks 184 and 188). The branch conflicts with origin/master only in .editorconfig and .tools/timewarp/ganda/audit/line-cap-baseline.json. First merge origin/master into the task branch and resolve those two files: keep the lower limits of origin/master, keep this task's removal of the limits for the old generated .cs files, and add no new or higher limits. Run the tests that cover the merged files, commit and push. The earlier review findings are fixed and approved, so do not reopen them unless the merge brings one back.
 ```
+
+2026-12-25
+
+```text
+Fix the two findings that review round 7 left open: M7 (the converter and immutable Config) and M6 (the two outdated line limits in .editorconfig, for CalculateLayoutTests.cs and FlexDistributionTests.cs). First merge origin/master into the task branch, which has no conflicts now, and keep its lower line limits. Add no new or higher limits. Run the converter with --check and the tests that cover the change, commit and push. M1 to M5 are fixed, so do not reopen them.
+```
