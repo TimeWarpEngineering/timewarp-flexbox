@@ -18,7 +18,7 @@ public class CloneNodeTests
 {
   private static void RecursivelyAssertProperNodeOwnership(FlexNode node)
   {
-    for (int i = 0; i < node.GetChildCount(); ++i)
+    for (int i = 0; i < node.ChildCount; ++i)
     {
       FlexNode childNode = node.GetChild(i);
       childNode.Owner.ShouldBeSameAs(node);

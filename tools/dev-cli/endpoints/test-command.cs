@@ -17,7 +17,7 @@ namespace DevCli.Commands;
 [NuruRoute("test", Description = "Run the test suite")]
 internal sealed class TestCommand : ICommand<Unit>
 {
-  [Option("filter", "f", Description = "Run matching Fixie tests without coverage (e.g. 'YGValueTests.*')")]
+  [Option("filter", "f", Description = "Run matching Fixie tests without coverage (e.g. 'StyleLengthTests.*')")]
   public string? Filter { get; set; }
 
   [Option("quiet", "q", Description = "Hide test output unless the command fails")]

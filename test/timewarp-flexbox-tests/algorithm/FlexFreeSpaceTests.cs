@@ -31,7 +31,7 @@ public class FlexFreeSpaceTests
       }
 
       childNode.Style.SetBorder(Edge.All, StyleLength.Points(item.Border));
-      rootNode.InsertChild(childNode, rootNode.GetChildCount());
+      rootNode.InsertChild(childNode, rootNode.ChildCount);
     }
 
     foreach (Direction direction in new[] { Direction.LTR, Direction.RTL })
@@ -171,7 +171,7 @@ public class FlexFreeSpaceTests
     {
       FlexNode childNode = new(config);
       childNode.SetMeasureFunc((_, _, _, _, _) => new YGSize(1, height));
-      rootNode.InsertChild(childNode, rootNode.GetChildCount());
+      rootNode.InsertChild(childNode, rootNode.ChildCount);
     }
 
     rootNode.GetChild(0).Style.SetMargin(Edge.Bottom, StyleLength.Points(100));

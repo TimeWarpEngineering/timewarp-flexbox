@@ -182,9 +182,9 @@ From the repository root, run `./bin/dev test` for the full suite with coverage.
 Pass a quoted Fixie pattern to run selected tests without coverage.
 
 ```bash
-./bin/dev test --filter 'YGValueTests.SupportsEqualitySamePercentValuesAreEqual'
-./bin/dev test --filter 'YGValueTests.*'
-./bin/dev test --filter '*SamePercent*'
+./bin/dev test --filter 'StyleLengthTests.PointsCreatesPointValue'
+./bin/dev test --filter 'StyleLengthTests.*'
+./bin/dev test --filter '*PointsCreates*'
 ```
 
 ---

@@ -73,9 +73,6 @@
       "RCS1102": 1,
       "RCS1163": 1
     },
-    "test/timewarp-flexbox-tests/node/LayoutResultsTests.cs": {
-      "CS1718": 1
-    },
     "test/timewarp-flexbox-tests/numeric/FloatOptionalTests.cs": {
       "CA2242": 1,
       "CS1718": 1
