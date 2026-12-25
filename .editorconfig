@@ -439,9 +439,9 @@ package-pin-currency.ceiling = Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-rosly
 # splitting them invents boundaries the port does not have. max_lines is the recorded
 # count, so the build fails if a baselined file grows. Every other file keeps 500.
 [source/timewarp-flexbox/algorithm/AbsoluteLayout.cs]
-dotnet_diagnostic.TWA0038.max_lines = 550
+dotnet_diagnostic.TWA0038.max_lines = 531
 [source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs]
-dotnet_diagnostic.TWA0038.max_lines = 720
+dotnet_diagnostic.TWA0038.max_lines = 689
 [source/timewarp-flexbox/node/Node.cs]
 dotnet_diagnostic.TWA0038.max_lines = 861
 [source/timewarp-flexbox/style/Style.cs]
@@ -451,10 +451,10 @@ dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 857
 [test/timewarp-flexbox-tests/algorithm/FlexBasisTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 689
+dotnet_diagnostic.TWA0038.max_lines = 568
 [test/timewarp-flexbox-tests/algorithm/JustifyContentTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 560
+dotnet_diagnostic.TWA0038.max_lines = 514
 [test/timewarp-flexbox-tests/algorithm/MeasureNodeTests.cs]
-dotnet_diagnostic.TWA0038.max_lines = 575
+dotnet_diagnostic.TWA0038.max_lines = 533
 [test/timewarp-flexbox-tests/algorithm/MeasureTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 936
