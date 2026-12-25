@@ -53,9 +53,6 @@
     "source/timewarp-flexbox/numeric/FloatOptional.cs": {
       "CA2231": 1
     },
-    "source/timewarp-flexbox/style/SmallValueBuffer.cs": {
-      "CA1815": 3
-    },
     "test/Directory.Build.props": {
       "CA1050": 1,
       "CA1515": 1,

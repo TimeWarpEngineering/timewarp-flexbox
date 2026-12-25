@@ -429,9 +429,9 @@ dotnet_diagnostic.TWA0038.max_lines = 531
 [source/timewarp-flexbox/algorithm/CalculateLayoutCore.cs]
 dotnet_diagnostic.TWA0038.max_lines = 689
 [source/timewarp-flexbox/node/Node.cs]
-dotnet_diagnostic.TWA0038.max_lines = 861
+dotnet_diagnostic.TWA0038.max_lines = 717
 [source/timewarp-flexbox/style/Style.cs]
-dotnet_diagnostic.TWA0038.max_lines = 736
+dotnet_diagnostic.TWA0038.max_lines = 673
 [test/timewarp-flexbox-tests/algorithm/AlignBaselineTests.cs]
 dotnet_diagnostic.TWA0038.max_lines = 701
 [test/timewarp-flexbox-tests/algorithm/AspectRatioTests.cs]
