@@ -240,7 +240,7 @@ internal sealed class WorkflowCommand : ICommand<Unit>
         }
 
         Terminal.WriteLine($"Downloading {runArtifact.Name} from CI run {ciRunSummary.DatabaseId} at {sha}");
-        int exitCode = await Gh.Run().Download(ciRunSummary.DatabaseId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        int exitCode = await Gh.Run().Download(ciRunSummary.DatabaseId)
           .WithName(runArtifact.Name)
           .WithDirectory(destination)
           .WithNoValidation()
